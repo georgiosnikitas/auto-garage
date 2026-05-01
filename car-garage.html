@@ -1678,7 +1678,24 @@
     renderAppointments();
   }
 
+  function purgeStaleArchivedAppointments() {
+    const before = state.archivedAppointments.length;
+    state.archivedAppointments = state.archivedAppointments.filter(a => {
+      const v = getVehicle(a.vehicleId);
+      if (!v) return false; // όχημα δεν υπάρχει πια
+      // Αν υπάρχει νεότερο service για το όχημα, η αρχειοθετημένη εγγραφή είναι ξεπερασμένη
+      const hasNewerService = state.visits.some(vi =>
+        vi.vehicleId === a.vehicleId &&
+        (vi.type === 'Μικρό Service' || vi.type === 'Γενικό Service') &&
+        vi.date && new Date(vi.date) > new Date(a.lastVisitDate)
+      );
+      return !hasNewerService;
+    });
+    if (state.archivedAppointments.length !== before) saveState();
+  }
+
   function renderAppointmentsArchive() {
+    purgeStaleArchivedAppointments();
     const tbody = document.getElementById('appointments-archive-tbody');
     const list = [...state.archivedAppointments].sort((a, b) =>
       String(b.archivedAt).localeCompare(String(a.archivedAt))
