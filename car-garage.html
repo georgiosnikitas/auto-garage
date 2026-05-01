@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Διαχείριση Συνεργείου Αυτοκινήτων</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg-1: #0f172a;
+    --bg-2: #1e293b;
+    --bg-glow-1: #312e81;
+    --bg-glow-2: #831843;
+    --header-bg: rgba(15, 23, 42, 0.7);
+    --card: rgba(255, 255, 255, 0.08);
+    --card-solid: #1e293b;
+    --input-bg: rgba(0, 0, 0, 0.25);
+    --thead-bg: rgba(0, 0, 0, 0.2);
+    --hover-bg: rgba(255, 255, 255, 0.04);
+    --border: rgba(255, 255, 255, 0.12);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #6366f1;
+    --accent-2: #8b5cf6;
+    --accent-grad: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --shadow: 0 10px 30px rgba(0,0,0,0.3);
+    --modal-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    --overlay: rgba(0, 0, 0, 0.6);
+    --badge-indigo-bg: rgba(99, 102, 241, 0.2);
+    --badge-indigo-fg: #a5b4fc;
+    --badge-amber-bg: rgba(245, 158, 11, 0.2);
+    --badge-amber-fg: #fcd34d;
+    --badge-emerald-bg: rgba(16, 185, 129, 0.2);
+    --badge-emerald-fg: #6ee7b7;
+    --badge-rose-bg: rgba(239, 68, 68, 0.2);
+    --badge-rose-fg: #fca5a5;
+  }
+
+  [data-theme="light"] {
+    --bg-1: #f1f5f9;
+    --bg-2: #e2e8f0;
+    --bg-glow-1: #c7d2fe;
+    --bg-glow-2: #fbcfe8;
+    --header-bg: rgba(255, 255, 255, 0.75);
+    --card: rgba(255, 255, 255, 0.7);
+    --card-solid: #ffffff;
+    --input-bg: #ffffff;
+    --thead-bg: rgba(15, 23, 42, 0.04);
+    --hover-bg: rgba(15, 23, 42, 0.04);
+    --border: rgba(15, 23, 42, 0.1);
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #6366f1;
+    --accent-2: #8b5cf6;
+    --accent-grad: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    --modal-shadow: 0 20px 60px rgba(15, 23, 42, 0.18);
+    --overlay: rgba(15, 23, 42, 0.4);
+    --badge-indigo-bg: rgba(99, 102, 241, 0.12);
+    --badge-indigo-fg: #4338ca;
+    --badge-amber-bg: rgba(245, 158, 11, 0.15);
+    --badge-amber-fg: #b45309;
+    --badge-emerald-bg: rgba(16, 185, 129, 0.15);
+    --badge-emerald-fg: #047857;
+    --badge-rose-bg: rgba(239, 68, 68, 0.15);
+    --badge-rose-fg: #b91c1c;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: radial-gradient(circle at 20% 0%, var(--bg-glow-1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 100%, var(--bg-glow-2) 0%, transparent 50%),
+                linear-gradient(135deg, var(--bg-1), var(--bg-2));
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+    transition: color 0.25s, background 0.25s;
+  }
+
+  header {
+    padding: 24px 32px;
+    background: var(--header-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .logo-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--accent-grad);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    box-shadow: 0 4px 14px rgba(139, 92, 246, 0.4);
+  }
+
+  .logo-text {
+    background: var(--accent-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  nav {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .nav-btn {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 10px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { color: var(--text); border-color: var(--accent); }
+  .nav-btn.active {
+    background: var(--accent-grad);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+  }
+
+  main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 32px;
+  }
+
+  .view { display: none; animation: fadeIn 0.3s; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .page-title { font-size: 1.75rem; font-weight: 700; margin: 0; }
+  .page-subtitle { color: var(--muted); margin: 4px 0 0; font-size: 0.95rem; }
+
+  .toolbar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 240px;
+    padding: 12px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 0.95rem;
+    transition: all 0.2s;
+  }
+  .search-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+  }
+  .search-input::placeholder { color: var(--muted); }
+
+  .btn {
+    padding: 12px 22px;
+    border-radius: 10px;
+    border: none;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-primary {
+    background: var(--accent-grad);
+    color: white;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(99, 102, 241, 0.5); }
+  .btn-secondary {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--accent); }
+  .btn-danger {
+    background: rgba(239, 68, 68, 0.15);
+    color: var(--danger);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+  }
+  .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+  .btn-sm { padding: 6px 12px; font-size: 0.85rem; }
+
+  .card {
+    background: var(--card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  thead {
+    background: var(--thead-bg);
+  }
+  th {
+    text-align: left;
+    padding: 14px 16px;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+  }
+  th.sortable {
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.15s;
+  }
+  th.sortable:hover { color: var(--text); }
+  th.sortable::after {
+    content: ' ⇅';
+    opacity: 0.4;
+    font-size: 0.75rem;
+  }
+  th.sortable.sort-asc::after { content: ' ↑'; opacity: 1; color: var(--accent); }
+  th.sortable.sort-desc::after { content: ' ↓'; opacity: 1; color: var(--accent); }
+  td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.95rem;
+  }
+  tbody tr { transition: background 0.15s; }
+  tbody tr:hover { background: var(--hover-bg); }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .empty {
+    padding: 60px 20px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 3rem; margin-bottom: 12px; opacity: 0.5; }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--overlay);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.2s;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: var(--card-solid);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--modal-shadow);
+    animation: slideUp 0.25s;
+  }
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-title { font-size: 1.25rem; font-weight: 700; margin: 0; }
+  .modal-close {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 1.5rem;
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    transition: all 0.15s;
+  }
+  .modal-close:hover { background: var(--card); color: var(--text); }
+  .modal-body { padding: 24px; }
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  .form-group { margin-bottom: 16px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 11px 14px;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+  }
+  textarea { resize: vertical; min-height: 80px; }
+  select option { background: var(--card-solid); }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--badge-indigo-bg);
+    color: var(--badge-indigo-fg);
+  }
+  .badge-small { background: var(--badge-amber-bg); color: var(--badge-amber-fg); }
+  .badge-general { background: var(--badge-emerald-bg); color: var(--badge-emerald-fg); }
+  .badge-damage { background: var(--badge-rose-bg); color: var(--badge-rose-fg); }
+  .badge-link { cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; border: 1px solid transparent; }
+  .badge-link:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(99,102,241,0.25); border-color: var(--accent); }
+
+  .theme-toggle {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .theme-toggle:hover { border-color: var(--accent); transform: rotate(15deg); }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .stat-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-value { font-size: 1.6rem; font-weight: 700; margin-top: 4px; }
+  .stat-value.accent {
+    background: var(--accent-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .vehicle-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .vehicle-stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .vehicle-stat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .vehicle-stat-title { font-weight: 700; font-size: 1.05rem; }
+  .vehicle-stat-sub { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+  .year-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 0.95rem;
+  }
+  .year-label { color: var(--muted); }
+  .year-amount { font-weight: 600; }
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    font-weight: 700;
+  }
+
+  .scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  /* Searchable combobox */
+  .combo { position: relative; }
+  .combo-input { width: 100%; }
+  .combo-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: var(--card-solid);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    max-height: 240px;
+    overflow-y: auto;
+    z-index: 10;
+    box-shadow: var(--shadow);
+    display: none;
+  }
+  .combo.open .combo-list { display: block; }
+  .combo-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .combo-item:last-child { border-bottom: none; }
+  .combo-item:hover, .combo-item.active {
+    background: var(--accent-grad);
+    color: white;
+  }
+  .combo-item.empty {
+    color: var(--muted);
+    cursor: default;
+    font-style: italic;
+  }
+  .combo-item.empty:hover { background: transparent; color: var(--muted); }
+
+  /* ========== TABLET ========== */
+  @media (max-width: 900px) {
+    main { padding: 24px 20px; }
+    header { padding: 16px 20px; }
+    .nav-btn { padding: 9px 14px; font-size: 0.9rem; }
+  }
+
+  /* ========== MOBILE ========== */
+  @media (max-width: 720px) {
+    header {
+      padding: 14px 16px;
+      gap: 12px;
+    }
+    .logo { font-size: 1.2rem; gap: 10px; }
+    .logo-icon { width: 38px; height: 38px; font-size: 1.25rem; }
+    .logo-text + div { display: none; }
+
+    nav {
+      width: 100%;
+      gap: 6px;
+      justify-content: space-between;
+    }
+    .nav-btn,
+    nav .theme-toggle {
+      flex: 1;
+      padding: 0;
+      height: 44px;
+      width: auto;
+      min-width: 0;
+      font-size: 1.25rem;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-label { display: none; }
+    .nav-icon { font-size: 1.25rem; }
+
+    main { padding: 16px 12px; }
+
+    .page-header {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .page-header > div { text-align: left; }
+    .page-header .btn { width: 100%; justify-content: center; }
+    .page-title { font-size: 1.4rem; }
+    .page-subtitle { font-size: 0.85rem; }
+
+    .toolbar { gap: 10px; }
+    .search-input { min-width: 0; width: 100%; padding: 11px 14px; }
+
+    .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stat-card { padding: 14px; }
+    .stat-label { font-size: 0.7rem; }
+    .stat-value { font-size: 1.25rem; }
+
+    /* Tables -> stacked cards */
+    .card { background: transparent; border: none; box-shadow: none; }
+    .scroll-x { overflow: visible; }
+    table, thead, tbody, tr, td { display: block; width: 100%; }
+    thead { display: none; }
+    tbody tr {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 12px;
+      padding: 6px 4px;
+      box-shadow: var(--shadow);
+    }
+    tbody tr:hover { background: var(--card); }
+    td {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+      text-align: right;
+    }
+    td:last-child { border-bottom: none; }
+    td::before {
+      content: attr(data-label);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      font-weight: 600;
+      flex-shrink: 0;
+      text-align: left;
+    }
+    td[data-label="Ενέργειες"] { justify-content: flex-end; }
+    .actions { justify-content: flex-end; }
+    .btn-sm { padding: 8px 12px; font-size: 0.85rem; }
+
+    /* Empty state inside table on mobile */
+    tbody tr.empty-row { background: transparent; border: none; box-shadow: none; }
+    tbody tr.empty-row td { display: block; border: none; text-align: center; }
+    tbody tr.empty-row td::before { display: none; }
+
+    .vehicle-stats { grid-template-columns: 1fr; gap: 14px; }
+    .vehicle-stat-card { padding: 16px; }
+
+    .modal-overlay { padding: 0; align-items: flex-end; }
+    .modal {
+      max-width: 100%;
+      max-height: 95vh;
+      border-radius: 16px 16px 0 0;
+    }
+    .modal-header { padding: 16px 18px; }
+    .modal-body { padding: 18px; }
+    .modal-footer {
+      padding: 14px 18px;
+      flex-direction: column-reverse;
+    }
+    .modal-footer .btn { width: 100%; justify-content: center; }
+  }
+
+  @media (max-width: 380px) {
+    .nav-btn { font-size: 0.72rem; padding: 9px 4px; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🔧</div>
+    <div>
+      <div class="logo-text">Auto Garage</div>
+      <div style="font-size: 0.75rem; color: var(--muted); font-weight: 400;">Σύστημα Διαχείρισης</div>
+    </div>
+  </div>
+  <nav>
+    <button class="nav-btn active" data-view="customers"><span class="nav-icon">👤</span><span class="nav-label"> Πελάτες</span></button>
+    <button class="nav-btn" data-view="vehicles"><span class="nav-icon">🚗</span><span class="nav-label"> Οχήματα</span></button>
+    <button class="nav-btn" data-view="visits"><span class="nav-icon">🛠️</span><span class="nav-label"> Επισκέψεις</span></button>
+    <button class="nav-btn" data-view="appointments"><span class="nav-icon">📅</span><span class="nav-label"> Ραντεβού</span></button>
+    <button class="nav-btn" data-view="reports"><span class="nav-icon">📊</span><span class="nav-label"> Στατιστικά</span></button>
+    <button class="theme-toggle" id="export-btn" title="Εξαγωγή δεδομένων (JSON)" aria-label="Εξαγωγή δεδομένων">⬇️</button>
+    <button class="theme-toggle" id="import-btn" title="Εισαγωγή δεδομένων (JSON)" aria-label="Εισαγωγή δεδομένων">⬆️</button>
+    <input type="file" id="import-file" accept="application/json,.json" style="display:none">
+    <button class="theme-toggle" id="theme-toggle" title="Εναλλαγή θέματος" aria-label="Εναλλαγή θέματος">🌙</button>
+  </nav>
+</header>
+
+<main>
+  <!-- CUSTOMERS -->
+  <section id="view-customers" class="view active">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Πελάτες</h1>
+        <p class="page-subtitle">Διαχείριση των πελατών του συνεργείου</p>
+      </div>
+      <button class="btn btn-primary" onclick="openCustomerModal()">＋ Νέος Πελάτης</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Σύνολο Πελατών</div>
+        <div class="stat-value accent" id="stat-customers">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Σύνολο Οχημάτων</div>
+        <div class="stat-value" id="stat-vehicles">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Επισκέψεις</div>
+        <div class="stat-value" id="stat-visits">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Συνολικά Έσοδα</div>
+        <div class="stat-value accent" id="stat-revenue">0,00 €</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="search-customers" class="search-input" placeholder="🔍 Αναζήτηση με όνομα, επίθετο ή τηλέφωνο..." />
+    </div>
+
+    <div class="card scroll-x">
+      <table>
+        <thead>
+          <tr>
+            <th class="sortable" data-sort="customers:lastName">Επίθετο</th>
+            <th class="sortable" data-sort="customers:firstName">Όνομα</th>
+            <th class="sortable" data-sort="customers:phone">Κινητό</th>
+            <th class="sortable" data-sort="customers:vehicleCount">Οχήματα</th>
+            <th>Ενέργειες</th>
+          </tr>
+        </thead>
+        <tbody id="customers-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- VEHICLES -->
+  <section id="view-vehicles" class="view">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Οχήματα</h1>
+        <p class="page-subtitle">Καταχώρηση και διαχείριση οχημάτων</p>
+      </div>
+      <button class="btn btn-primary" onclick="openVehicleModal()">＋ Νέο Όχημα</button>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="search-vehicles" class="search-input" placeholder="🔍 Αναζήτηση πινακίδα, πλαίσιο, μάρκα, μοντέλο, πελάτης..." />
+    </div>
+
+    <div class="card scroll-x">
+      <table>
+        <thead>
+          <tr>
+            <th class="sortable" data-sort="vehicles:plate">Πινακίδα</th>
+            <th class="sortable" data-sort="vehicles:brandModel">Μάρκα / Μοντέλο</th>
+            <th class="sortable" data-sort="vehicles:customer">Πελάτης</th>
+            <th class="sortable" data-sort="vehicles:visitCount">Επισκέψεις</th>
+            <th>Ενέργειες</th>
+          </tr>
+        </thead>
+        <tbody id="vehicles-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- VISITS -->
+  <section id="view-visits" class="view">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Επισκέψεις Επισκευών</h1>
+        <p class="page-subtitle">Service και επιπλέον εργασίες</p>
+      </div>
+      <button class="btn btn-primary" onclick="openVisitModal()">＋ Νέα Επίσκεψη</button>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="search-visits" class="search-input" placeholder="🔍 Αναζήτηση πελάτης, όχημα, τύπος, εργασίες..." />
+    </div>
+
+    <div class="card scroll-x">
+      <table>
+        <thead>
+          <tr>
+            <th class="sortable" data-sort="visits:date">Ημ/νία</th>
+            <th class="sortable" data-sort="visits:customer">Πελάτης</th>
+            <th class="sortable" data-sort="visits:vehicle">Όχημα</th>
+            <th class="sortable" data-sort="visits:type">Τύπος</th>
+            <th class="sortable" data-sort="visits:amount">Ποσό</th>
+            <th>Ενέργειες</th>
+          </tr>
+        </thead>
+        <tbody id="visits-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- APPOINTMENTS -->
+  <section id="view-appointments" class="view">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Ραντεβού</h1>
+        <p class="page-subtitle">Οχήματα που χρειάζονται service (τελευταίο service + 1 έτος)</p>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="search-appointments" class="search-input" placeholder="🔍 Αναζήτηση πινακίδα, όχημα, πελάτης, τηλέφωνο..." />
+    </div>
+
+    <div class="card scroll-x">
+      <table>
+        <thead>
+          <tr>
+            <th class="sortable" data-sort="appointments:dueDate">Επόμενο Ραντεβού</th>
+            <th class="sortable" data-sort="appointments:plate">Πινακίδα</th>
+            <th class="sortable" data-sort="appointments:brandModel">Μάρκα / Μοντέλο</th>
+            <th class="sortable" data-sort="appointments:customer">Πελάτης</th>
+            <th class="sortable" data-sort="appointments:phone">Κινητό</th>
+            <th class="sortable" data-sort="appointments:lastVisit">Τελευταία Επίσκεψη</th>
+            <th class="sortable" data-sort="appointments:type">Τύπος Επίσκεψης</th>
+            <th>Ενέργειες</th>
+          </tr>
+        </thead>
+        <tbody id="appointments-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="page-header" style="margin-top:32px">
+      <div>
+        <h2 class="page-title" style="font-size:1.25rem">🗄️ Αρχειοθετημένα Ραντεβού</h2>
+        <p class="page-subtitle">Παλιές υπενθυμίσεις που έχουν αρχειοθετηθεί</p>
+      </div>
+    </div>
+
+    <div class="card scroll-x">
+      <table>
+        <thead>
+          <tr>
+            <th>Επόμενο Ραντεβού</th>
+            <th>Πινακίδα</th>
+            <th>Μάρκα / Μοντέλο</th>
+            <th>Πελάτης</th>
+            <th>Κινητό</th>
+            <th>Τελευταία Επίσκεψη</th>
+            <th>Τύπος Επίσκεψης</th>
+            <th>Ενέργειες</th>
+          </tr>
+        </thead>
+        <tbody id="appointments-archive-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- REPORTS -->
+  <section id="view-reports" class="view">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Στατιστικά Οχημάτων</h1>
+        <p class="page-subtitle">Συνολικό ποσό και ποσά ανά έτος για κάθε όχημα</p>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="search-reports" class="search-input" placeholder="🔍 Αναζήτηση όχημα ή πελάτης..." />
+    </div>
+
+    <div id="reports-container" class="vehicle-stats"></div>
+  </section>
+</main>
+
+<!-- Customer Modal -->
+<div class="modal-overlay" id="customer-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="customer-modal-title">Νέος Πελάτης</h2>
+      <button class="modal-close" onclick="closeModal('customer-modal')">×</button>
+    </div>
+    <form id="customer-form">
+      <div class="modal-body">
+        <input type="hidden" id="customer-id" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>Επίθετο *</label>
+            <input type="text" id="customer-lastName" required />
+          </div>
+          <div class="form-group">
+            <label>Όνομα *</label>
+            <input type="text" id="customer-firstName" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Κινητό Τηλέφωνο *</label>
+          <input type="tel" id="customer-phone" required />
+        </div>
+        <div class="form-group" id="customer-createdAt-row" style="display:none">
+          <label>Ημερομηνία Δημιουργίας</label>
+          <div id="customer-createdAt" style="padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--muted);font-size:0.95rem"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('customer-modal')">Άκυρο</button>
+        <button type="submit" class="btn btn-primary">Αποθήκευση</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Vehicle Modal -->
+<div class="modal-overlay" id="vehicle-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="vehicle-modal-title">Νέο Όχημα</h2>
+      <button class="modal-close" onclick="closeModal('vehicle-modal')">×</button>
+    </div>
+    <form id="vehicle-form">
+      <div class="modal-body">
+        <input type="hidden" id="vehicle-id" />
+        <div class="form-group">
+          <label>Πελάτης *</label>
+          <div class="combo" id="vehicle-customer-combo">
+            <input type="text" id="vehicle-customer-search" class="combo-input" placeholder="Πληκτρολογήστε για αναζήτηση..." autocomplete="off" />
+            <input type="hidden" id="vehicle-customerId" />
+            <div class="combo-list" id="vehicle-customer-list"></div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Αριθμός Πινακίδας *</label>
+            <input type="text" id="vehicle-plate" required style="text-transform: uppercase;" />
+          </div>
+          <div class="form-group">
+            <label>Αριθμός Πλαισίου *</label>
+            <input type="text" id="vehicle-vin" required style="text-transform: uppercase;" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Μάρκα *</label>
+            <input type="text" id="vehicle-brand" required />
+          </div>
+          <div class="form-group">
+            <label>Μοντέλο *</label>
+            <input type="text" id="vehicle-model" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Ημ/νία Παραγωγής *</label>
+            <input type="date" id="vehicle-productionDate" required />
+          </div>
+          <div class="form-group">
+            <label>Κυβικά (cc) *</label>
+            <input type="number" id="vehicle-cc" min="0" required />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('vehicle-modal')">Άκυρο</button>
+        <button type="submit" class="btn btn-primary">Αποθήκευση</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Visit Modal -->
+<div class="modal-overlay" id="visit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="visit-modal-title">Νέα Επίσκεψη</h2>
+      <button class="modal-close" onclick="closeModal('visit-modal')">×</button>
+    </div>
+    <form id="visit-form">
+      <div class="modal-body">
+        <input type="hidden" id="visit-id" />
+        <div class="form-group">
+          <label>Πελάτης *</label>
+          <div class="combo" id="visit-customer-combo">
+            <input type="text" id="visit-customer-search" class="combo-input" placeholder="Πληκτρολογήστε για αναζήτηση..." autocomplete="off" />
+            <input type="hidden" id="visit-customerId" />
+            <div class="combo-list" id="visit-customer-list"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Όχημα *</label>
+          <select id="visit-vehicleId" required></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Τύπος Επίσκεψης *</label>
+            <select id="visit-type" required>
+              <option value="Μικρό Service">Μικρό Service</option>
+              <option value="Γενικό Service">Γενικό Service</option>
+              <option value="Βλάβη">Βλάβη</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Ημερομηνία *</label>
+            <input type="date" id="visit-date" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Πρόσθετες Εργασίες</label>
+          <textarea id="visit-extraWork" placeholder="π.χ. Αλλαγή τακάκια, ευθυγράμμιση..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Χιλιόμετρα *</label>
+            <input type="number" id="visit-mileage" min="0" step="1" required />
+          </div>
+          <div class="form-group">
+            <label>Ποσό (€) *</label>
+            <input type="number" id="visit-amount" min="0" step="0.01" required />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('visit-modal')">Άκυρο</button>
+        <button type="submit" class="btn btn-primary">Αποθήκευση</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // ========== THEME ==========
+  const THEME_KEY = 'autoGarageTheme';
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    const btn = document.getElementById('theme-toggle');
+    if (btn) btn.textContent = theme === 'light' ? '🌙' : '☀️';
+  }
+  (function initTheme() {
+    const saved = localStorage.getItem(THEME_KEY);
+    const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    applyTheme(saved || (prefersLight ? 'light' : 'dark'));
+  })();
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+    const next = current === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
+  });
+
+  // ========== STATE ==========
+  const STORAGE_KEY = 'autoGarageData_v1';
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.archivedAppointments)) parsed.archivedAppointments = [];
+        return parsed;
+      }
+    } catch (e) { console.warn(e); }
+    return { customers: [], vehicles: [], visits: [], archivedAppointments: [] };
+  }
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+  // ========== SORT STATE ==========
+  const sortState = {
+    customers: { key: 'lastName', dir: 'asc' },
+    vehicles: { key: 'plate', dir: 'asc' },
+    visits: { key: 'date', dir: 'desc' },
+    appointments: { key: 'dueDate', dir: 'asc' },
+  };
+
+  function compareValues(a, b, dir) {
+    const mult = dir === 'desc' ? -1 : 1;
+    if (a == null && b == null) return 0;
+    if (a == null) return 1;
+    if (b == null) return -1;
+    if (typeof a === 'number' && typeof b === 'number') return (a - b) * mult;
+    return String(a).localeCompare(String(b), 'el', { numeric: true }) * mult;
+  }
+
+  function handleSortClick(view, key) {
+    const s = sortState[view];
+    if (s.key === key) {
+      s.dir = s.dir === 'asc' ? 'desc' : 'asc';
+    } else {
+      s.key = key;
+      s.dir = 'asc';
+    }
+    if (view === 'customers') renderCustomers();
+    else if (view === 'vehicles') renderVehicles();
+    else if (view === 'visits') renderVisits();
+    else if (view === 'appointments') renderAppointments();
+  }
+
+  function applySortIndicators(view) {
+    const s = sortState[view];
+    document.querySelectorAll(`th.sortable[data-sort^="${view}:"]`).forEach(th => {
+      th.classList.remove('sort-asc', 'sort-desc');
+      const key = th.dataset.sort.split(':')[1];
+      if (key === s.key) th.classList.add(s.dir === 'asc' ? 'sort-asc' : 'sort-desc');
+    });
+  }
+
+  document.querySelectorAll('th.sortable').forEach(th => {
+    th.addEventListener('click', () => {
+      const [view, key] = th.dataset.sort.split(':');
+      handleSortClick(view, key);
+    });
+  });
+
+  // ========== UTILS ==========
+  function fmtMoney(n) {
+    return (Number(n) || 0).toLocaleString('el-GR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  }
+  function fmtDate(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    if (isNaN(d)) return iso;
+    return d.toLocaleDateString('el-GR');
+  }
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+  }
+  function getCustomer(id) { return state.customers.find(c => c.id === id); }
+  function getVehicle(id) { return state.vehicles.find(v => v.id === id); }
+  function customerName(c) { return c ? `${c.lastName} ${c.firstName}` : '—'; }
+  function vehicleLabel(v) { return v ? `${v.plate} — ${v.brand} ${v.model}` : '—'; }
+
+  // ========== CUSTOMER COMBOBOX (type-as-you-search) ==========
+  function setupCustomerCombo(comboId, searchId, hiddenId, listId, onChange) {
+    const combo = document.getElementById(comboId);
+    const oldSearch = document.getElementById(searchId);
+    const hidden = document.getElementById(hiddenId);
+    const oldList = document.getElementById(listId);
+
+    // Clone to drop any previous event handlers
+    const search = oldSearch.cloneNode(true);
+    oldSearch.parentNode.replaceChild(search, oldSearch);
+    const list = oldList.cloneNode(false);
+    oldList.parentNode.replaceChild(list, oldList);
+
+    const sortedCustomers = [...state.customers].sort((a, b) => {
+      const cmp = a.lastName.localeCompare(b.lastName, 'el');
+      return cmp !== 0 ? cmp : a.firstName.localeCompare(b.firstName, 'el');
+    });
+
+    let activeIdx = -1;
+    let filtered = [];
+
+    function render() {
+      const q = search.value.toLowerCase().trim();
+      filtered = sortedCustomers.filter(c => {
+        if (!q) return true;
+        return (c.firstName + ' ' + c.lastName + ' ' + c.phone).toLowerCase().includes(q);
+      });
+      if (!filtered.length) {
+        list.innerHTML = '<div class="combo-item empty">Κανένας πελάτης</div>';
+      } else {
+        list.innerHTML = filtered.map((c, i) =>
+          `<div class="combo-item${i === activeIdx ? ' active' : ''}" data-id="${c.id}">${escapeHtml(customerName(c))} — ${escapeHtml(c.phone)}</div>`
+        ).join('');
+      }
+    }
+
+    function selectItem(c) {
+      hidden.value = c.id;
+      search.value = customerName(c);
+      combo.classList.remove('open');
+      if (onChange) onChange(c.id);
+    }
+
+    search.addEventListener('focus', () => {
+      activeIdx = -1;
+      render();
+      combo.classList.add('open');
+    });
+    search.addEventListener('input', () => {
+      activeIdx = -1;
+      hidden.value = '';
+      render();
+      combo.classList.add('open');
+      if (onChange) onChange('');
+    });
+    search.addEventListener('keydown', (e) => {
+      if (!combo.classList.contains('open') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        combo.classList.add('open');
+        render();
+      }
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (!filtered.length) return;
+        activeIdx = (activeIdx + 1) % filtered.length;
+        render();
+        const el = list.querySelector('.combo-item.active');
+        if (el) el.scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!filtered.length) return;
+        activeIdx = (activeIdx - 1 + filtered.length) % filtered.length;
+        render();
+        const el = list.querySelector('.combo-item.active');
+        if (el) el.scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter') {
+        if (activeIdx >= 0 && filtered[activeIdx]) {
+          e.preventDefault();
+          selectItem(filtered[activeIdx]);
+        }
+      } else if (e.key === 'Escape') {
+        combo.classList.remove('open');
+      }
+    });
+    list.addEventListener('mousedown', (e) => {
+      const item = e.target.closest('.combo-item');
+      if (!item || item.classList.contains('empty')) return;
+      e.preventDefault();
+      const c = sortedCustomers.find(x => x.id === item.dataset.id);
+      if (c) selectItem(c);
+    });
+    const outsideHandler = (e) => {
+      if (!combo.contains(e.target)) combo.classList.remove('open');
+    };
+    document.addEventListener('mousedown', outsideHandler);
+
+    return {
+      setValue(customerId) {
+        const c = sortedCustomers.find(x => x.id === customerId);
+        if (c) {
+          hidden.value = c.id;
+          search.value = customerName(c);
+        } else {
+          hidden.value = '';
+          search.value = '';
+        }
+      },
+      clear() {
+        hidden.value = '';
+        search.value = '';
+        combo.classList.remove('open');
+      }
+    };
+  }
+
+  // ========== NAVIGATION ==========
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('view-' + btn.dataset.view).classList.add('active');
+      renderAll();
+    });
+  });
+
+  // ========== MODAL ==========
+  function openModal(id) { document.getElementById(id).classList.add('active'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+  document.querySelectorAll('.modal-overlay').forEach(o => {
+    o.addEventListener('click', e => { if (e.target === o) o.classList.remove('active'); });
+  });
+
+  // ========== CUSTOMERS ==========
+  function openCustomerModal(id) {
+    const f = document.getElementById('customer-form');
+    f.reset();
+    document.getElementById('customer-id').value = '';
+    const createdRow = document.getElementById('customer-createdAt-row');
+    createdRow.style.display = 'none';
+    if (id) {
+      const c = getCustomer(id);
+      if (!c) return;
+      document.getElementById('customer-modal-title').textContent = 'Επεξεργασία Πελάτη';
+      document.getElementById('customer-id').value = c.id;
+      document.getElementById('customer-firstName').value = c.firstName;
+      document.getElementById('customer-lastName').value = c.lastName;
+      document.getElementById('customer-phone').value = c.phone;
+      if (c.createdAt) {
+        document.getElementById('customer-createdAt').textContent = fmtDate(c.createdAt);
+        createdRow.style.display = '';
+      }
+    } else {
+      document.getElementById('customer-modal-title').textContent = 'Νέος Πελάτης';
+    }
+    openModal('customer-modal');
+  }
+
+  document.getElementById('customer-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = document.getElementById('customer-id').value;
+    const data = {
+      firstName: document.getElementById('customer-firstName').value.trim(),
+      lastName: document.getElementById('customer-lastName').value.trim(),
+      phone: document.getElementById('customer-phone').value.trim(),
+    };
+    if (id) {
+      const c = getCustomer(id);
+      Object.assign(c, data);
+    } else {
+      state.customers.push({ id: uid(), ...data, createdAt: new Date().toISOString() });
+    }
+    saveState();
+    closeModal('customer-modal');
+    renderAll();
+  });
+
+  function deleteCustomer(id) {
+    const vehicleCount = state.vehicles.filter(v => v.customerId === id).length;
+    const msg = vehicleCount > 0
+      ? `Ο πελάτης έχει ${vehicleCount} όχημα(τα). Θα διαγραφούν επίσης τα οχήματα και οι επισκέψεις. Συνέχεια;`
+      : 'Διαγραφή πελάτη;';
+    if (!confirm(msg)) return;
+    const vehIds = state.vehicles.filter(v => v.customerId === id).map(v => v.id);
+    state.visits = state.visits.filter(vi => vi.customerId !== id && !vehIds.includes(vi.vehicleId));
+    state.vehicles = state.vehicles.filter(v => v.customerId !== id);
+    state.customers = state.customers.filter(c => c.id !== id);
+    saveState();
+    renderAll();
+  }
+
+  function renderCustomers() {
+    applySortIndicators('customers');
+    const q = document.getElementById('search-customers').value.toLowerCase().trim();
+    const tbody = document.getElementById('customers-tbody');
+    const s = sortState.customers;
+    const list = state.customers.filter(c => {
+      if (!q) return true;
+      return (c.firstName + ' ' + c.lastName + ' ' + c.phone).toLowerCase().includes(q);
+    }).sort((a, b) => {
+      const get = (c) => {
+        if (s.key === 'vehicleCount') return state.vehicles.filter(v => v.customerId === c.id).length;
+        return c[s.key];
+      };
+      return compareValues(get(a), get(b), s.dir);
+    });
+
+    if (!list.length) {
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="5"><div class="empty"><div class="empty-icon">👤</div>Δεν βρέθηκαν πελάτες</div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = list.map(c => {
+      const vCount = state.vehicles.filter(v => v.customerId === c.id).length;
+      return `<tr>
+        <td data-label="Επίθετο">${escapeHtml(c.lastName)}</td>
+        <td data-label="Όνομα">${escapeHtml(c.firstName)}</td>
+        <td data-label="Κινητό"><a href="tel:${escapeHtml(c.phone.replace(/\s+/g, ''))}" style="color:var(--accent);text-decoration:none;font-weight:500">📞 ${escapeHtml(c.phone)}</a></td>
+        <td data-label="Οχήματα"><span class="badge badge-link" title="Προβολή οχημάτων" onclick="goToVehiclesForCustomer('${c.id}')">${vCount} όχημα${vCount === 1 ? '' : 'τα'}</span></td>
+        <td data-label="Ενέργειες"><div class="actions">
+          <button class="btn btn-secondary btn-sm" onclick="openCustomerModal('${c.id}')">✏️ Επεξεργασία</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteCustomer('${c.id}')">🗑️</button>
+        </div></td>
+      </tr>`;
+    }).join('');
+  }
+  document.getElementById('search-customers').addEventListener('input', renderCustomers);
+
+  // ========== VEHICLES ==========
+  function openVehicleModal(id) {
+    if (!state.customers.length) {
+      alert('Παρακαλώ προσθέστε πρώτα έναν πελάτη.');
+      return;
+    }
+    const f = document.getElementById('vehicle-form');
+    f.reset();
+    document.getElementById('vehicle-id').value = '';
+    const vehCustCombo = setupCustomerCombo('vehicle-customer-combo', 'vehicle-customer-search', 'vehicle-customerId', 'vehicle-customer-list');
+
+    if (id) {
+      const v = getVehicle(id);
+      if (!v) return;
+      document.getElementById('vehicle-modal-title').textContent = 'Επεξεργασία Οχήματος';
+      document.getElementById('vehicle-id').value = v.id;
+      vehCustCombo.setValue(v.customerId);
+      document.getElementById('vehicle-plate').value = v.plate;
+      document.getElementById('vehicle-vin').value = v.vin;
+      document.getElementById('vehicle-brand').value = v.brand;
+      document.getElementById('vehicle-model').value = v.model;
+      document.getElementById('vehicle-productionDate').value = v.productionDate;
+      document.getElementById('vehicle-cc').value = v.cc;
+    } else {
+      document.getElementById('vehicle-modal-title').textContent = 'Νέο Όχημα';
+    }
+    openModal('vehicle-modal');
+  }
+
+  document.getElementById('vehicle-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = document.getElementById('vehicle-id').value;
+    const data = {
+      customerId: document.getElementById('vehicle-customerId').value,
+      plate: document.getElementById('vehicle-plate').value.trim().toUpperCase(),
+      vin: document.getElementById('vehicle-vin').value.trim().toUpperCase(),
+      brand: document.getElementById('vehicle-brand').value.trim(),
+      model: document.getElementById('vehicle-model').value.trim(),
+      productionDate: document.getElementById('vehicle-productionDate').value,
+      cc: Number(document.getElementById('vehicle-cc').value),
+    };
+    if (!data.customerId) { alert('Επιλέξτε πελάτη.'); return; }
+    if (id) {
+      const v = getVehicle(id);
+      Object.assign(v, data);
+    } else {
+      state.vehicles.push({ id: uid(), ...data, createdAt: new Date().toISOString() });
+    }
+    saveState();
+    closeModal('vehicle-modal');
+    renderAll();
+  });
+
+  function deleteVehicle(id) {
+    const visitCount = state.visits.filter(v => v.vehicleId === id).length;
+    const msg = visitCount > 0
+      ? `Το όχημα έχει ${visitCount} επίσκεψη(εις). Θα διαγραφούν επίσης. Συνέχεια;`
+      : 'Διαγραφή οχήματος;';
+    if (!confirm(msg)) return;
+    state.visits = state.visits.filter(v => v.vehicleId !== id);
+    state.vehicles = state.vehicles.filter(v => v.id !== id);
+    saveState();
+    renderAll();
+  }
+
+  function renderVehicles() {
+    applySortIndicators('vehicles');
+    const q = document.getElementById('search-vehicles').value.toLowerCase().trim();
+    const tbody = document.getElementById('vehicles-tbody');
+    const s = sortState.vehicles;
+    const list = state.vehicles.filter(v => {
+      if (!q) return true;
+      const c = getCustomer(v.customerId);
+      const blob = `${v.plate} ${v.vin} ${v.brand} ${v.model} ${customerName(c)}`.toLowerCase();
+      return blob.includes(q);
+    }).sort((a, b) => {
+      const get = (v) => {
+        switch (s.key) {
+          case 'brandModel': return `${v.brand} ${v.model}`;
+          case 'customer': return customerName(getCustomer(v.customerId));
+          case 'year': return v.productionDate ? new Date(v.productionDate).getFullYear() : 0;
+          case 'cc': return Number(v.cc) || 0;
+          case 'visitCount': return state.visits.filter(vi => vi.vehicleId === v.id).length;
+          default: return v[s.key];
+        }
+      };
+      return compareValues(get(a), get(b), s.dir);
+    });
+
+    if (!list.length) {
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="5"><div class="empty"><div class="empty-icon">🚗</div>Δεν βρέθηκαν οχήματα</div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = list.map(v => {
+      const c = getCustomer(v.customerId);
+      const year = v.productionDate ? new Date(v.productionDate).getFullYear() : '—';
+      const visitCount = state.visits.filter(vi => vi.vehicleId === v.id).length;
+      return `<tr>
+        <td data-label="Πινακίδα"><strong>${escapeHtml(v.plate)}</strong></td>
+        <td data-label="Μάρκα / Μοντέλο">${escapeHtml(v.brand)} ${escapeHtml(v.model)}</td>
+        <td data-label="Πελάτης">${escapeHtml(customerName(c))}</td>
+        <td data-label="Επισκέψεις"><span class="badge badge-link" title="Προβολή επισκέψεων" onclick="goToVisitsForVehicle('${v.id}')">${visitCount} επίσκεψη${visitCount === 1 ? '' : 'εις'}</span></td>
+        <td data-label="Ενέργειες"><div class="actions">
+          <button class="btn btn-secondary btn-sm" onclick="openVehicleModal('${v.id}')">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteVehicle('${v.id}')">🗑️</button>
+        </div></td>
+      </tr>`;
+    }).join('');
+  }
+  document.getElementById('search-vehicles').addEventListener('input', renderVehicles);
+
+  // ========== VISITS ==========
+  function openVisitModal(id) {
+    if (!state.vehicles.length) {
+      alert('Παρακαλώ προσθέστε πρώτα ένα όχημα.');
+      return;
+    }
+    const f = document.getElementById('visit-form');
+    f.reset();
+    document.getElementById('visit-id').value = '';
+
+    const vehSel = document.getElementById('visit-vehicleId');
+    vehSel.innerHTML = '<option value="">-- Επιλέξτε όχημα --</option>';
+
+    function updateVehicleOptions(cid) {
+      const vehs = state.vehicles.filter(v => v.customerId === cid);
+      vehSel.innerHTML = '<option value="">-- Επιλέξτε όχημα --</option>' +
+        vehs.map(v => `<option value="${v.id}">${escapeHtml(vehicleLabel(v))}</option>`).join('');
+    }
+
+    const visitCustCombo = setupCustomerCombo('visit-customer-combo', 'visit-customer-search', 'visit-customerId', 'visit-customer-list', updateVehicleOptions);
+
+    if (id) {
+      const vi = state.visits.find(x => x.id === id);
+      if (!vi) return;
+      document.getElementById('visit-modal-title').textContent = 'Επεξεργασία Επίσκεψης';
+      document.getElementById('visit-id').value = vi.id;
+      visitCustCombo.setValue(vi.customerId);
+      updateVehicleOptions(vi.customerId);
+      document.getElementById('visit-vehicleId').value = vi.vehicleId;
+      document.getElementById('visit-type').value = vi.type;
+      document.getElementById('visit-date').value = vi.date;
+      document.getElementById('visit-extraWork').value = vi.extraWork || '';
+      document.getElementById('visit-amount').value = vi.amount;
+      document.getElementById('visit-mileage').value = vi.mileage ?? '';
+    } else {
+      document.getElementById('visit-modal-title').textContent = 'Νέα Επίσκεψη';
+      document.getElementById('visit-date').value = new Date().toISOString().slice(0, 10);
+    }
+    openModal('visit-modal');
+  }
+
+  document.getElementById('visit-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = document.getElementById('visit-id').value;
+    const data = {
+      customerId: document.getElementById('visit-customerId').value,
+      vehicleId: document.getElementById('visit-vehicleId').value,
+      type: document.getElementById('visit-type').value,
+      extraWork: document.getElementById('visit-extraWork').value.trim(),
+      amount: Number(document.getElementById('visit-amount').value),
+      mileage: Number(document.getElementById('visit-mileage').value),
+      date: document.getElementById('visit-date').value,
+    };
+    if (!data.vehicleId) { alert('Επιλέξτε όχημα.'); return; }
+    if (!data.customerId) { alert('Επιλέξτε πελάτη.'); return; }
+    if (id) {
+      const vi = state.visits.find(x => x.id === id);
+      Object.assign(vi, data);
+    } else {
+      state.visits.push({ id: uid(), ...data, createdAt: new Date().toISOString() });
+    }
+    saveState();
+    closeModal('visit-modal');
+    renderAll();
+  });
+
+  function deleteVisit(id) {
+    if (!confirm('Διαγραφή επίσκεψης;')) return;
+    state.visits = state.visits.filter(v => v.id !== id);
+    saveState();
+    renderAll();
+  }
+
+  function renderVisits() {
+    applySortIndicators('visits');
+    const q = document.getElementById('search-visits').value.toLowerCase().trim();
+    const tbody = document.getElementById('visits-tbody');
+    const s = sortState.visits;
+    const list = state.visits.filter(vi => {
+      if (!q) return true;
+      const c = getCustomer(vi.customerId);
+      const v = getVehicle(vi.vehicleId);
+      const blob = `${customerName(c)} ${vehicleLabel(v)} ${vi.type} ${vi.extraWork || ''}`.toLowerCase();
+      return blob.includes(q);
+    }).sort((a, b) => {
+      const get = (vi) => {
+        switch (s.key) {
+          case 'customer': return customerName(getCustomer(vi.customerId));
+          case 'vehicle': return vehicleLabel(getVehicle(vi.vehicleId));
+          case 'amount': return Number(vi.amount) || 0;
+          case 'mileage': return Number(vi.mileage) || 0;
+          default: return vi[s.key] || '';
+        }
+      };
+      return compareValues(get(a), get(b), s.dir);
+    });
+
+    if (!list.length) {
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="6"><div class="empty"><div class="empty-icon">🛠️</div>Δεν βρέθηκαν επισκέψεις</div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = list.map(vi => {
+      const c = getCustomer(vi.customerId);
+      const v = getVehicle(vi.vehicleId);
+      const badgeCls = vi.type === 'Μικρό Service' ? 'badge-small'
+                      : vi.type === 'Γενικό Service' ? 'badge-general'
+                      : 'badge-damage';
+      return `<tr>
+        <td data-label="Ημ/νία">${fmtDate(vi.date)}</td>
+        <td data-label="Πελάτης">${escapeHtml(customerName(c))}</td>
+        <td data-label="Όχημα">${escapeHtml(vehicleLabel(v))}</td>
+        <td data-label="Τύπος"><span class="badge ${badgeCls}">${escapeHtml(vi.type)}</span></td>
+        <td data-label="Ποσό"><strong>${fmtMoney(vi.amount)}</strong></td>
+        <td data-label="Ενέργειες"><div class="actions">
+          <button class="btn btn-secondary btn-sm" onclick="openVisitModal('${vi.id}')">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteVisit('${vi.id}')">🗑️</button>
+        </div></td>
+      </tr>`;
+    }).join('');
+  }
+  document.getElementById('search-visits').addEventListener('input', renderVisits);
+
+  // ========== APPOINTMENTS ==========
+  function renderAppointments() {
+    applySortIndicators('appointments');
+    const q = document.getElementById('search-appointments').value.toLowerCase().trim();
+    const tbody = document.getElementById('appointments-tbody');
+    const s = sortState.appointments;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // Build list: for each vehicle, find latest service visit (Μικρό/Γενικό Service).
+    // Include only those whose lastService + 1 year is due (<= today).
+    const items = [];
+    state.vehicles.forEach(v => {
+      const services = state.visits.filter(vi =>
+        vi.vehicleId === v.id &&
+        (vi.type === 'Μικρό Service' || vi.type === 'Γενικό Service') &&
+        vi.date
+      );
+      if (!services.length) return;
+      const last = services.reduce((a, b) =>
+        new Date(a.date) > new Date(b.date) ? a : b
+      );
+      const lastDate = new Date(last.date);
+      const dueDate = new Date(lastDate);
+      dueDate.setFullYear(dueDate.getFullYear() + 1);
+      if (dueDate > today) return; // not yet due
+      if (isArchived(v.id, last.date)) return; // already archived
+      const c = getCustomer(v.customerId);
+      items.push({
+        vehicle: v,
+        customer: c,
+        lastVisitDate: last.date,
+        type: last.type,
+        dueDate: dueDate.toISOString().slice(0, 10),
+      });
+    });
+
+    const filtered = items.filter(it => {
+      if (!q) return true;
+      const blob = `${it.vehicle.plate} ${it.vehicle.brand} ${it.vehicle.model} ${customerName(it.customer)} ${it.customer ? it.customer.phone || '' : ''} ${it.type}`.toLowerCase();
+      return blob.includes(q);
+    }).sort((a, b) => {
+      const get = (it) => {
+        switch (s.key) {
+          case 'plate': return it.vehicle.plate;
+          case 'brandModel': return `${it.vehicle.brand} ${it.vehicle.model}`;
+          case 'customer': return customerName(it.customer);
+          case 'phone': return it.customer ? (it.customer.phone || '') : '';
+          case 'lastVisit': return it.lastVisitDate;
+          case 'type': return it.type;
+          case 'dueDate':
+          default: return it.dueDate;
+        }
+      };
+      return compareValues(get(a), get(b), s.dir);
+    });
+
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="8"><div class="empty"><div class="empty-icon">📅</div>Δεν υπάρχουν εκκρεμή ραντεβού</div></td></tr>`;
+      renderAppointmentsArchive();
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(it => {
+      const v = it.vehicle;
+      const c = it.customer;
+      const badgeCls = it.type === 'Μικρό Service' ? 'badge-small'
+                      : it.type === 'Γενικό Service' ? 'badge-general'
+                      : 'badge-damage';
+      const dueD = new Date(it.dueDate);
+      const overdueDays = Math.floor((today - dueD) / 86400000);
+      const dueBadge = overdueDays > 0
+        ? `<span class="badge badge-damage" title="Καθυστέρηση">${fmtDate(it.dueDate)} • ${overdueDays} ημ.</span>`
+        : `<span class="badge badge-small">${fmtDate(it.dueDate)} • σήμερα</span>`;
+      const phoneCell = (() => {
+        if (!c || !c.phone) return '—';
+        const phoneRaw = String(c.phone).replace(/\s+/g, '');
+        const msg = `Γεια σας, σας υπενθυμίζουμε ότι το όχημά σας ${v.brand} ${v.model} με πινακίδα ${v.plate} χρειάζεται service (τελευταία επίσκεψη: ${fmtDate(it.lastVisitDate)} - ${it.type}). Πότε σας εξυπηρετεί να κλείσουμε ραντεβού;`;
+        const viberHref = `viber://chat?number=${encodeURIComponent(phoneRaw)}&text=${encodeURIComponent(msg)}`;
+        const smsHref = `sms:${phoneRaw}?body=${encodeURIComponent(msg)}`;
+        return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <a href="tel:${escapeHtml(phoneRaw)}" title="Κλήση" style="color:var(--accent);text-decoration:none;font-weight:500">📞 ${escapeHtml(c.phone)}</a>
+          <a href="${escapeHtml(viberHref)}" title="Αποστολή μηνύματος Viber" style="text-decoration:none;font-size:1.5rem;line-height:1">💬</a>
+          <a href="${escapeHtml(smsHref)}" title="Αποστολή SMS" style="text-decoration:none;font-size:1.5rem;line-height:1">✉️</a>
+        </div>`;
+      })();
+      return `<tr>
+        <td data-label="Επόμενο Ραντεβού">${dueBadge}</td>
+        <td data-label="Πινακίδα"><strong>${escapeHtml(v.plate)}</strong></td>
+        <td data-label="Μάρκα / Μοντέλο">${escapeHtml(v.brand)} ${escapeHtml(v.model)}</td>
+        <td data-label="Πελάτης">${escapeHtml(customerName(c))}</td>
+        <td data-label="Κινητό">${phoneCell}</td>
+        <td data-label="Τελευταία Επίσκεψη">${fmtDate(it.lastVisitDate)}</td>
+        <td data-label="Τύπος Επίσκεψης"><span class="badge ${badgeCls}">${escapeHtml(it.type)}</span></td>
+        <td data-label="Ενέργειες"><div class="actions"><button class="btn btn-secondary btn-sm" title="Αρχειοθέτηση" onclick="archiveAppointment('${v.id}','${it.lastVisitDate}','${escapeHtml(it.type)}')">🗄️</button></div></td>
+      </tr>`;
+    }).join('');
+
+    renderAppointmentsArchive();
+  }
+
+  function isArchived(vehicleId, lastVisitDate) {
+    return state.archivedAppointments.some(a => a.vehicleId === vehicleId && a.lastVisitDate === lastVisitDate);
+  }
+
+  function archiveAppointment(vehicleId, lastVisitDate, type) {
+    if (isArchived(vehicleId, lastVisitDate)) return;
+    state.archivedAppointments.push({
+      id: uid(),
+      vehicleId,
+      lastVisitDate,
+      type,
+      archivedAt: new Date().toISOString(),
+    });
+    saveState();
+    renderAppointments();
+  }
+
+  function unarchiveAppointment(id) {
+    state.archivedAppointments = state.archivedAppointments.filter(a => a.id !== id);
+    saveState();
+    renderAppointments();
+  }
+
+  function renderAppointmentsArchive() {
+    const tbody = document.getElementById('appointments-archive-tbody');
+    const list = [...state.archivedAppointments].sort((a, b) =>
+      String(b.archivedAt).localeCompare(String(a.archivedAt))
+    );
+    if (!list.length) {
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="8"><div class="empty"><div class="empty-icon">🗄️</div>Δεν υπάρχουν αρχειοθετημένα ραντεβού</div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = list.map(a => {
+      const v = getVehicle(a.vehicleId);
+      const c = v ? getCustomer(v.customerId) : null;
+      const badgeCls = a.type === 'Μικρό Service' ? 'badge-small'
+                      : a.type === 'Γενικό Service' ? 'badge-general'
+                      : 'badge-damage';
+      const dueDate = (() => {
+        if (!a.lastVisitDate) return '—';
+        const d = new Date(a.lastVisitDate);
+        d.setFullYear(d.getFullYear() + 1);
+        return fmtDate(d.toISOString());
+      })();
+      const phoneCell = (() => {
+        if (!c || !c.phone || !v) return '—';
+        const phoneRaw = String(c.phone).replace(/\s+/g, '');
+        const msg = `Γεια σας, σας υπενθυμίζουμε ότι το όχημά σας ${v.brand} ${v.model} με πινακίδα ${v.plate} χρειάζεται service (τελευταία επίσκεψη: ${fmtDate(a.lastVisitDate)} - ${a.type}). Πότε σας εξυπηρετεί να κλείσουμε ραντεβού;`;
+        const viberHref = `viber://chat?number=${encodeURIComponent(phoneRaw)}&text=${encodeURIComponent(msg)}`;
+        const smsHref = `sms:${phoneRaw}?body=${encodeURIComponent(msg)}`;
+        return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <a href="tel:${escapeHtml(phoneRaw)}" title="Κλήση" style="color:var(--accent);text-decoration:none;font-weight:500">📞 ${escapeHtml(c.phone)}</a>
+          <a href="${escapeHtml(viberHref)}" title="Αποστολή μηνύματος Viber" style="text-decoration:none;font-size:1.5rem;line-height:1">💬</a>
+          <a href="${escapeHtml(smsHref)}" title="Αποστολή SMS" style="text-decoration:none;font-size:1.5rem;line-height:1">✉️</a>
+        </div>`;
+      })();
+      return `<tr>
+        <td data-label="Επόμενο Ραντεβού">${dueDate}</td>
+        <td data-label="Πινακίδα"><strong>${escapeHtml(v ? v.plate : '—')}</strong></td>
+        <td data-label="Μάρκα / Μοντέλο">${escapeHtml(v ? `${v.brand} ${v.model}` : '—')}</td>
+        <td data-label="Πελάτης">${escapeHtml(customerName(c))}</td>
+        <td data-label="Κινητό">${phoneCell}</td>
+        <td data-label="Τελευταία Επίσκεψη">${fmtDate(a.lastVisitDate)}</td>
+        <td data-label="Τύπος Επίσκεψης"><span class="badge ${badgeCls}">${escapeHtml(a.type)}</span></td>
+        <td data-label="Ενέργειες"><div class="actions">
+          <button class="btn btn-secondary btn-sm" title="Επαναφορά" onclick="unarchiveAppointment('${a.id}')">↩️</button>
+        </div></td>
+      </tr>`;
+    }).join('');
+  }
+  document.getElementById('search-appointments').addEventListener('input', renderAppointments);
+
+  // ========== REPORTS ==========
+  function renderReports() {
+    const q = document.getElementById('search-reports').value.toLowerCase().trim();
+    const container = document.getElementById('reports-container');
+    const list = state.vehicles.filter(v => {
+      if (!q) return true;
+      const c = getCustomer(v.customerId);
+      return `${v.plate} ${v.brand} ${v.model} ${customerName(c)}`.toLowerCase().includes(q);
+    });
+
+    if (!list.length) {
+      container.innerHTML = `<div class="empty"><div class="empty-icon">📊</div>Δεν υπάρχουν οχήματα</div>`;
+      return;
+    }
+
+    container.innerHTML = list.map(v => {
+      const c = getCustomer(v.customerId);
+      const visits = state.visits.filter(vi => vi.vehicleId === v.id);
+      const total = visits.reduce((s, vi) => s + (Number(vi.amount) || 0), 0);
+      const byYear = {};
+      visits.forEach(vi => {
+        const y = vi.date ? new Date(vi.date).getFullYear() : 'Άγνωστο';
+        byYear[y] = (byYear[y] || 0) + (Number(vi.amount) || 0);
+      });
+      const years = Object.keys(byYear).sort((a, b) => b.localeCompare(a));
+
+      const yearRows = years.length
+        ? years.map(y => `<div class="year-row"><span class="year-label">📅 ${y}</span><span class="year-amount">${fmtMoney(byYear[y])}</span></div>`).join('')
+        : `<div class="year-row" style="color:var(--muted)">Καμία επίσκεψη</div>`;
+
+      return `<div class="vehicle-stat-card">
+        <div class="vehicle-stat-header">
+          <div>
+            <div class="vehicle-stat-title">🚗 ${escapeHtml(v.plate)}</div>
+            <div class="vehicle-stat-sub">${escapeHtml(v.brand)} ${escapeHtml(v.model)} • ${escapeHtml(customerName(c))}</div>
+          </div>
+        </div>
+        ${yearRows}
+        <div class="total-row">
+          <span>Σύνολο</span>
+          <span style="background:var(--accent-grad);-webkit-background-clip:text;background-clip:text;color:transparent">${fmtMoney(total)}</span>
+        </div>
+        <div style="margin-top:8px"><span class="badge badge-link" title="Προβολή επισκέψεων" onclick="goToVisitsForVehicle('${v.id}')">${visits.length} επισκέψεις</span></div>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('search-reports').addEventListener('input', renderReports);
+
+  // ========== STATS ==========
+  function renderStats() {
+    document.getElementById('stat-customers').textContent = state.customers.length;
+    document.getElementById('stat-vehicles').textContent = state.vehicles.length;
+    document.getElementById('stat-visits').textContent = state.visits.length;
+    const revenue = state.visits.reduce((s, v) => s + (Number(v.amount) || 0), 0);
+    document.getElementById('stat-revenue').textContent = fmtMoney(revenue);
+  }
+
+  // ========== RENDER ALL ==========
+  function renderAll() {
+    renderStats();
+    renderCustomers();
+    renderVehicles();
+    renderVisits();
+    renderAppointments();
+    renderReports();
+  }
+
+  // ========== CROSS-VIEW NAVIGATION ==========
+  function switchView(viewName) {
+    document.querySelectorAll('.nav-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.view === viewName);
+    });
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    const target = document.getElementById('view-' + viewName);
+    if (target) target.classList.add('active');
+  }
+
+  function goToVehiclesForCustomer(customerId) {
+    const c = getCustomer(customerId);
+    if (!c) return;
+    switchView('vehicles');
+    const input = document.getElementById('search-vehicles');
+    input.value = customerName(c);
+    renderVehicles();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goToVisitsForVehicle(vehicleId) {
+    const v = getVehicle(vehicleId);
+    if (!v) return;
+    switchView('visits');
+    const input = document.getElementById('search-visits');
+    input.value = v.plate;
+    renderVisits();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Seed demo data on first load
+  (function seed() {
+    if (state.customers.length || state.vehicles.length || state.visits.length) return;
+
+    const firstNames = ['Γιώργος','Μαρία','Νίκος','Ελένη','Δημήτρης','Σοφία','Κώστας','Άννα','Παναγιώτης','Κατερίνα','Γιάννης','Χριστίνα','Στέλιος','Ευαγγελία','Αντώνης','Δέσποινα','Μιχάλης','Ιωάννα','Θανάσης','Αγγελική','Βασίλης','Ζωή','Πέτρος','Φωτεινή','Ανδρέας','Ραφαέλα','Λευτέρης','Όλγα','Σπύρος','Βάσω'];
+    const lastNames = ['Παπαδόπουλος','Ιωάννου','Γεωργίου','Αντωνίου','Νικολάου','Δημητρίου','Κωνσταντίνου','Παππάς','Βασιλείου','Αθανασίου','Μακρής','Οικονόμου','Σταυρόπουλος','Πέτρου','Καραγιάννης','Μιχαηλίδης','Φωτίου','Σπανός','Λαζαρίδης','Παυλόπουλος','Χατζής','Ροδίτης','Μανωλάς','Κουτσούκος','Ανδρέου','Σαμαράς','Τσιάρας','Βλάχος','Καλογερής','Μπαλτάς'];
+    const brands = [
+      ['Toyota', ['Yaris','Corolla','Auris','RAV4','Aygo','C-HR']],
+      ['Volkswagen', ['Golf','Polo','Passat','Tiguan','T-Roc']],
+      ['Audi', ['A3','A4','A6','Q3','Q5']],
+      ['BMW', ['116i','118d','320d','X1','X3']],
+      ['Mercedes', ['A180','C200','E220','GLA','CLA']],
+      ['Opel', ['Corsa','Astra','Insignia','Mokka']],
+      ['Ford', ['Fiesta','Focus','Kuga','Puma']],
+      ['Peugeot', ['208','308','2008','3008']],
+      ['Citroen', ['C3','C4','Berlingo']],
+      ['Fiat', ['Panda','500','Tipo','Punto']],
+      ['Nissan', ['Micra','Qashqai','Juke']],
+      ['Hyundai', ['i10','i20','i30','Tucson']],
+      ['Kia', ['Picanto','Rio','Ceed','Sportage']],
+      ['Skoda', ['Fabia','Octavia','Karoq']],
+      ['Seat', ['Ibiza','Leon','Arona']]
+    ];
+    const ccOptions = [1000, 1200, 1300, 1400, 1500, 1600, 1800, 2000, 2200, 2500];
+    const smallTasks = ['Αλλαγή λαδιών & φίλτρων','Έλεγχος υγρών','Αλλαγή φίλτρου αέρα','Αλλαγή φίλτρου καμπίνας','Έλεγχος φρένων','Συμπλήρωση υγρών'];
+    const generalTasks = ['Ιμάντας χρονισμού','Τακάκια εμπρός & πίσω','Δισκόπλακες','Ευθυγράμμιση','Ζυγοστάθμιση','Αμορτισέρ','Αλλαγή μπαταρίας','Μπουζί & πολλαπλασιαστές','Ψυγείο νερού','Συμπλέκτης'];
+    const extraExtras = ['', '', 'Έλεγχος ΚΤΕΟ','Καθαρισμός injection','Αλλαγή ελαστικών','Αλλαγή υαλοκαθαριστήρων','Διάγνωση OBD'];
+
+    function rand(n) { return Math.floor(Math.random() * n); }
+    function pick(arr) { return arr[rand(arr.length)]; }
+    function randPhone() {
+      const prefixes = ['694','697','698','699','693','695','690'];
+      let p = pick(prefixes);
+      for (let i = 0; i < 7; i++) p += rand(10);
+      return p;
+    }
+    function randPlate() {
+      const letters = 'ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ';
+      let s = '';
+      for (let i = 0; i < 3; i++) s += letters[rand(letters.length)];
+      s += '-';
+      for (let i = 0; i < 4; i++) s += rand(10);
+      return s;
+    }
+    function randVin() {
+      const chars = 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789';
+      let s = '';
+      for (let i = 0; i < 17; i++) s += chars[rand(chars.length)];
+      return s;
+    }
+    function randDate(startYear, endYear) {
+      const start = new Date(startYear, 0, 1).getTime();
+      const end = new Date(endYear, 11, 31).getTime();
+      return new Date(start + Math.random() * (end - start));
+    }
+    function isoDate(d) { return d.toISOString().slice(0, 10); }
+
+    // 30 unique customers
+    const usedNames = new Set();
+    for (let i = 0; i < 30; i++) {
+      let fn, ln, key;
+      do {
+        fn = pick(firstNames);
+        ln = pick(lastNames);
+        key = fn + '|' + ln;
+      } while (usedNames.has(key));
+      usedNames.add(key);
+      state.customers.push({
+        id: uid(),
+        firstName: fn,
+        lastName: ln,
+        phone: randPhone(),
+        createdAt: randDate(2022, 2025).toISOString()
+      });
+    }
+
+    // 40 vehicles distributed across customers
+    const usedPlates = new Set();
+    for (let i = 0; i < 40; i++) {
+      const customer = state.customers[rand(state.customers.length)];
+      const [brand, models] = pick(brands);
+      let plate;
+      do { plate = randPlate(); } while (usedPlates.has(plate));
+      usedPlates.add(plate);
+      state.vehicles.push({
+        id: uid(),
+        customerId: customer.id,
+        plate,
+        vin: randVin(),
+        brand,
+        model: pick(models),
+        productionDate: isoDate(randDate(2008, 2024)),
+        cc: pick(ccOptions),
+        createdAt: new Date().toISOString()
+      });
+    }
+
+    // Ensure every customer has at least one vehicle (reassign some if needed)
+    state.customers.forEach(c => {
+      if (!state.vehicles.some(v => v.customerId === c.id)) {
+        const v = state.vehicles[rand(state.vehicles.length)];
+        v.customerId = c.id;
+      }
+    });
+
+    // 200 visits across 2022..2026
+    for (let i = 0; i < 200; i++) {
+      const veh = state.vehicles[rand(state.vehicles.length)];
+      const isSmall = Math.random() < 0.6;
+      const type = isSmall ? 'Μικρό Service' : 'Γενικό Service';
+      const baseTask = isSmall ? pick(smallTasks) : pick(generalTasks);
+      const extra = pick(extraExtras);
+      const extraWork = extra ? `${baseTask}, ${extra}` : baseTask;
+      const amount = isSmall
+        ? 60 + rand(120)            // 60–179
+        : 200 + rand(601);          // 200–800
+      state.visits.push({
+        id: uid(),
+        customerId: veh.customerId,
+        vehicleId: veh.id,
+        type,
+        extraWork,
+        amount,
+        date: isoDate(randDate(2022, 2026)),
+        createdAt: new Date().toISOString()
+      });
+    }
+
+    saveState();
+  })();
+
+  // ========== EXPORT / IMPORT ==========
+  function exportData() {
+    const payload = {
+      app: 'autoGarage',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      data: state
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    a.href = url;
+    a.download = `auto-garage-backup-${ts}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function importData(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        const incoming = parsed && parsed.data ? parsed.data : parsed;
+        if (!incoming || !Array.isArray(incoming.customers) || !Array.isArray(incoming.vehicles) || !Array.isArray(incoming.visits)) {
+          alert('Μη έγκυρο αρχείο: λείπουν τα πεδία customers/vehicles/visits.');
+          return;
+        }
+        if (!confirm('Η εισαγωγή θα αντικαταστήσει όλα τα τρέχοντα δεδομένα. Συνέχεια;')) return;
+        state = {
+          customers: incoming.customers,
+          vehicles: incoming.vehicles,
+          visits: incoming.visits,
+          archivedAppointments: Array.isArray(incoming.archivedAppointments) ? incoming.archivedAppointments : []
+        };
+        saveState();
+        renderAll();
+        alert('Η εισαγωγή ολοκληρώθηκε επιτυχώς.');
+      } catch (err) {
+        console.error(err);
+        alert('Σφάλμα ανάγνωσης JSON: ' + err.message);
+      }
+    };
+    reader.onerror = () => alert('Αδυναμία ανάγνωσης αρχείου.');
+    reader.readAsText(file);
+  }
+
+  document.getElementById('export-btn').addEventListener('click', exportData);
+  document.getElementById('import-btn').addEventListener('click', () => {
+    document.getElementById('import-file').click();
+  });
+  document.getElementById('import-file').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (file) importData(file);
+    e.target.value = '';
+  });
+
+  renderAll();
+</script>
+</body>
+</html>
