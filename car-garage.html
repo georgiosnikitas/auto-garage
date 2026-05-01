@@ -1295,6 +1295,27 @@
       '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
     }[c]));
   }
+  function normalizePhoneForLinks(phone) {
+    let value = String(phone || '').trim().replaceAll(/[^\d+]/g, '');
+    value = value.replaceAll(/(?!^)\+/g, '');
+    if (value.startsWith('00')) value = '+' + value.slice(2);
+    if (value.startsWith('30')) value = '+' + value;
+    if (!value.startsWith('+') && value.length === 10 && value.startsWith('6')) value = '+30' + value;
+    return value;
+  }
+  function viberChatHref(phone) {
+    const normalized = normalizePhoneForLinks(phone);
+    return normalized ? `viber://chat?number=${encodeURIComponent(normalized)}` : '';
+  }
+  function isIOSDevice() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+  function smsHref(phone, message = '') {
+    const normalized = normalizePhoneForLinks(phone);
+    if (!normalized) return '';
+    const bodySeparator = isIOSDevice() ? '&' : '?';
+    return message ? `sms:${normalized}${bodySeparator}body=${encodeURIComponent(message)}` : `sms:${normalized}`;
+  }
   function badgeClassForVisitType(type) {
     if (type === 'Μικρό Service') return 'badge-small';
     if (type === 'Γενικό Service') return 'badge-general';
@@ -1529,12 +1550,12 @@
     const pg = getPageSlice(list, 'customers');
     tbody.innerHTML = pg.slice.map(c => {
       const vCount = state.vehicles.filter(v => v.customerId === c.id).length;
-      const phoneRaw = String(c.phone || '').replaceAll(/\s+/g, '');
+      const phoneRaw = normalizePhoneForLinks(c.phone);
       const phoneCell = phoneRaw
         ? `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
             <a href="tel:${escapeHtml(phoneRaw)}" title="Κλήση" style="color:var(--accent);text-decoration:none;font-weight:500">📞 ${escapeHtml(c.phone)}</a>
-            <a href="viber://chat?number=${encodeURIComponent(phoneRaw)}" title="Αποστολή μηνύματος Viber" style="text-decoration:none;font-size:1.5rem;line-height:1">💬</a>
-            <a href="sms:${escapeHtml(phoneRaw)}" title="Αποστολή SMS" style="text-decoration:none;font-size:1.5rem;line-height:1">✉️</a>
+            <a href="${escapeHtml(viberChatHref(c.phone))}" title="Αποστολή μηνύματος Viber" style="text-decoration:none;font-size:1.5rem;line-height:1">💬</a>
+            <a href="${escapeHtml(smsHref(c.phone))}" title="Αποστολή SMS" style="text-decoration:none;font-size:1.5rem;line-height:1">✉️</a>
           </div>`
         : '—';
       return `<tr>
@@ -1870,14 +1891,14 @@
         : `<span class="badge badge-small">${fmtDate(it.dueDate)} • σήμερα</span>`;
       const phoneCell = (() => {
         if (!c || !c.phone) return '—';
-        const phoneRaw = String(c.phone).replaceAll(/\s+/g, '');
+        const phoneRaw = normalizePhoneForLinks(c.phone);
         const msg = `Γεια σας, σας υπενθυμίζουμε ότι το όχημά σας ${v.brand} ${v.model} με πινακίδα ${v.plate} χρειάζεται service (τελευταία επίσκεψη: ${fmtDate(it.lastVisitDate)} - ${it.type}). Πότε σας εξυπηρετεί να κλείσουμε ραντεβού;`;
-        const viberHref = `viber://chat?number=${encodeURIComponent(phoneRaw)}&text=${encodeURIComponent(msg)}`;
-        const smsHref = `sms:${phoneRaw}?body=${encodeURIComponent(msg)}`;
+        const viberHref = viberChatHref(c.phone);
+        const smsLink = smsHref(c.phone, msg);
         return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <a href="tel:${escapeHtml(phoneRaw)}" title="Κλήση" style="color:var(--accent);text-decoration:none;font-weight:500">📞 ${escapeHtml(c.phone)}</a>
           <a href="${escapeHtml(viberHref)}" title="Αποστολή μηνύματος Viber" style="text-decoration:none;font-size:1.5rem;line-height:1">💬</a>
-          <a href="${escapeHtml(smsHref)}" title="Αποστολή SMS" style="text-decoration:none;font-size:1.5rem;line-height:1">✉️</a>
+          <a href="${escapeHtml(smsLink)}" title="Αποστολή SMS" style="text-decoration:none;font-size:1.5rem;line-height:1">✉️</a>
         </div>`;
       })();
       return `<tr>
@@ -1971,14 +1992,14 @@
       })();
       const phoneCell = (() => {
         if (!c || !c.phone || !v) return '—';
-        const phoneRaw = String(c.phone).replaceAll(/\s+/g, '');
+        const phoneRaw = normalizePhoneForLinks(c.phone);
         const msg = `Γεια σας, σας υπενθυμίζουμε ότι το όχημά σας ${v.brand} ${v.model} με πινακίδα ${v.plate} χρειάζεται service (τελευταία επίσκεψη: ${fmtDate(a.lastVisitDate)} - ${a.type}). Πότε σας εξυπηρετεί να κλείσουμε ραντεβού;`;
-        const viberHref = `viber://chat?number=${encodeURIComponent(phoneRaw)}&text=${encodeURIComponent(msg)}`;
-        const smsHref = `sms:${phoneRaw}?body=${encodeURIComponent(msg)}`;
+        const viberHref = viberChatHref(c.phone);
+        const smsLink = smsHref(c.phone, msg);
         return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <a href="tel:${escapeHtml(phoneRaw)}" title="Κλήση" style="color:var(--accent);text-decoration:none;font-weight:500">📞 ${escapeHtml(c.phone)}</a>
           <a href="${escapeHtml(viberHref)}" title="Αποστολή μηνύματος Viber" style="text-decoration:none;font-size:1.5rem;line-height:1">💬</a>
-          <a href="${escapeHtml(smsHref)}" title="Αποστολή SMS" style="text-decoration:none;font-size:1.5rem;line-height:1">✉️</a>
+          <a href="${escapeHtml(smsLink)}" title="Αποστολή SMS" style="text-decoration:none;font-size:1.5rem;line-height:1">✉️</a>
         </div>`;
       })();
       return `<tr>
