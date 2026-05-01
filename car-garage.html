@@ -787,7 +787,6 @@
             <th class="sortable" data-sort="appointments:customer">Πελάτης</th>
             <th class="sortable" data-sort="appointments:phone">Κινητό</th>
             <th class="sortable" data-sort="appointments:lastVisit">Τελευταία Επίσκεψη</th>
-            <th class="sortable" data-sort="appointments:type">Τύπος Επίσκεψης</th>
             <th>Ενέργειες</th>
           </tr>
         </thead>
@@ -812,7 +811,6 @@
             <th>Πελάτης</th>
             <th>Κινητό</th>
             <th>Τελευταία Επίσκεψη</th>
-            <th>Τύπος Επίσκεψης</th>
             <th>Ενέργειες</th>
           </tr>
         </thead>
@@ -1615,7 +1613,7 @@
     });
 
     if (!filtered.length) {
-      tbody.innerHTML = `<tr class="empty-row"><td colspan="8"><div class="empty"><div class="empty-icon">📅</div>Δεν υπάρχουν εκκρεμή ραντεβού</div></td></tr>`;
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="7"><div class="empty"><div class="empty-icon">📅</div>Δεν υπάρχουν εκκρεμή ραντεβού</div></td></tr>`;
       renderAppointmentsArchive();
       return;
     }
@@ -1650,7 +1648,6 @@
         <td data-label="Πελάτης">${escapeHtml(customerName(c))}</td>
         <td data-label="Κινητό">${phoneCell}</td>
         <td data-label="Τελευταία Επίσκεψη">${fmtDate(it.lastVisitDate)}</td>
-        <td data-label="Τύπος Επίσκεψης"><span class="badge ${badgeCls}">${escapeHtml(it.type)}</span></td>
         <td data-label="Ενέργειες"><div class="actions"><button class="btn btn-secondary btn-sm" title="Αρχειοθέτηση" onclick="archiveAppointment('${v.id}','${it.lastVisitDate}','${escapeHtml(it.type)}')">🗄️</button></div></td>
       </tr>`;
     }).join('');
@@ -1687,7 +1684,7 @@
       String(b.archivedAt).localeCompare(String(a.archivedAt))
     );
     if (!list.length) {
-      tbody.innerHTML = `<tr class="empty-row"><td colspan="8"><div class="empty"><div class="empty-icon">🗄️</div>Δεν υπάρχουν αρχειοθετημένα ραντεβού</div></td></tr>`;
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="7"><div class="empty"><div class="empty-icon">🗄️</div>Δεν υπάρχουν αρχειοθετημένα ραντεβού</div></td></tr>`;
       return;
     }
     tbody.innerHTML = list.map(a => {
@@ -1721,7 +1718,6 @@
         <td data-label="Πελάτης">${escapeHtml(customerName(c))}</td>
         <td data-label="Κινητό">${phoneCell}</td>
         <td data-label="Τελευταία Επίσκεψη">${fmtDate(a.lastVisitDate)}</td>
-        <td data-label="Τύπος Επίσκεψης"><span class="badge ${badgeCls}">${escapeHtml(a.type)}</span></td>
         <td data-label="Ενέργειες"><div class="actions">
           <button class="btn btn-secondary btn-sm" title="Επαναφορά" onclick="unarchiveAppointment('${a.id}')">↩️</button>
         </div></td>
