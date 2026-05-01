@@ -200,6 +200,70 @@
   }
   .search-input::placeholder { color: var(--muted); }
 
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 16px 0 24px;
+    flex-wrap: wrap;
+  }
+  .pagination .page-info {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 0 8px;
+  }
+  .pagination button {
+    padding: 8px 14px;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.15s;
+    min-width: 40px;
+  }
+  .pagination button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .pagination button.active {
+    background: var(--accent-grad);
+    color: white;
+    border-color: transparent;
+  }
+  .pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .collapsible { border-top: 1px solid var(--border); padding-top: 16px; }
+  .collapsible-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: transparent;
+    border: none;
+    padding: 8px 4px;
+    cursor: pointer;
+    color: var(--text);
+    text-align: left;
+  }
+  .collapsible-header:hover .page-title { color: var(--accent); }
+  .collapsible-chevron {
+    display: inline-block;
+    transition: transform 0.2s ease;
+    color: var(--muted);
+    font-size: 0.85rem;
+    width: 16px;
+    flex-shrink: 0;
+  }
+  .collapsible:not(.collapsed) > .collapsible-header .collapsible-chevron {
+    transform: rotate(90deg);
+  }
+  .collapsible-title { display: flex; flex-direction: column; gap: 4px; }
+  .collapsible-title .page-title { margin: 0; transition: color 0.15s; }
+  .collapsible-title .page-subtitle { margin: 0; }
+  .collapsible-body { margin-top: 16px; }
+  .collapsible.collapsed > .collapsible-body { display: none; }
+
   .btn {
     padding: 12px 22px;
     border-radius: 10px;
@@ -701,6 +765,7 @@
         <tbody id="customers-tbody"></tbody>
       </table>
     </div>
+    <div class="pagination" id="pagination-customers"></div>
   </section>
 
   <!-- VEHICLES -->
@@ -731,6 +796,7 @@
         <tbody id="vehicles-tbody"></tbody>
       </table>
     </div>
+    <div class="pagination" id="pagination-vehicles"></div>
   </section>
 
   <!-- VISITS -->
@@ -762,6 +828,7 @@
         <tbody id="visits-tbody"></tbody>
       </table>
     </div>
+    <div class="pagination" id="pagination-visits"></div>
   </section>
 
   <!-- APPOINTMENTS -->
@@ -793,29 +860,39 @@
         <tbody id="appointments-tbody"></tbody>
       </table>
     </div>
+    <div class="pagination" id="pagination-appointments"></div>
 
-    <div class="page-header" style="margin-top:32px">
-      <div>
-        <h2 class="page-title" style="font-size:1.25rem">🗄️ Αρχειοθετημένα Ραντεβού</h2>
-        <p class="page-subtitle">Παλιές υπενθυμίσεις που έχουν αρχειοθετηθεί</p>
+    <div id="archive-section" class="collapsible collapsed" style="margin-top:32px">
+      <button type="button" class="collapsible-header" id="archive-toggle" aria-expanded="false" aria-controls="archive-body">
+        <span class="collapsible-chevron">▶</span>
+        <span class="collapsible-title">
+          <span class="page-title" style="font-size:1.25rem">🗄️ Αρχειοθετημένα Ραντεβού</span>
+          <span class="page-subtitle">Παλιές υπενθυμίσεις που έχουν αρχειοθετηθεί <span id="archive-count" class="badge" style="margin-left:8px"></span></span>
+        </span>
+      </button>
+      <div class="collapsible-body" id="archive-body">
+        <div class="toolbar">
+          <input type="text" id="search-archive" class="search-input" placeholder="🔍 Αναζήτηση πινακίδα, όχημα, πελάτης, τηλέφωνο..." />
+        </div>
+
+        <div class="card scroll-x">
+          <table>
+            <thead>
+              <tr>
+                <th>Επόμενο Ραντεβού</th>
+                <th>Πινακίδα</th>
+                <th>Μάρκα / Μοντέλο</th>
+                <th>Πελάτης</th>
+                <th>Κινητό</th>
+                <th>Τελευταία Επίσκεψη</th>
+                <th>Ενέργειες</th>
+              </tr>
+            </thead>
+            <tbody id="appointments-archive-tbody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="pagination-archive"></div>
       </div>
-    </div>
-
-    <div class="card scroll-x">
-      <table>
-        <thead>
-          <tr>
-            <th>Επόμενο Ραντεβού</th>
-            <th>Πινακίδα</th>
-            <th>Μάρκα / Μοντέλο</th>
-            <th>Πελάτης</th>
-            <th>Κινητό</th>
-            <th>Τελευταία Επίσκεψη</th>
-            <th>Ενέργειες</th>
-          </tr>
-        </thead>
-        <tbody id="appointments-archive-tbody"></tbody>
-      </table>
     </div>
   </section>
 
@@ -1037,6 +1114,66 @@
     appointments: { key: 'dueDate', dir: 'asc' },
   };
 
+  // ========== PAGINATION ==========
+  const PAGE_SIZE = 100;
+  const pageState = {
+    customers: 1,
+    vehicles: 1,
+    visits: 1,
+    appointments: 1,
+    archive: 1,
+  };
+  const pageRenderers = {
+    customers: () => renderCustomers(),
+    vehicles: () => renderVehicles(),
+    visits: () => renderVisits(),
+    appointments: () => renderAppointments(),
+    archive: () => renderAppointmentsArchive(),
+  };
+  function getPageSlice(list, key) {
+    const total = list.length;
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (pageState[key] > totalPages) pageState[key] = totalPages;
+    if (pageState[key] < 1) pageState[key] = 1;
+    const page = pageState[key];
+    const start = (page - 1) * PAGE_SIZE;
+    return { slice: list.slice(start, start + PAGE_SIZE), total, totalPages, page, start };
+  }
+  function setPage(key, page) {
+    pageState[key] = page;
+    pageRenderers[key]();
+  }
+  window.setPage = setPage;
+  function renderPagination(key, total, totalPages, page, start) {
+    const container = document.getElementById('pagination-' + key);
+    if (!container) return;
+    if (total <= PAGE_SIZE) {
+      container.innerHTML = '';
+      return;
+    }
+    const end = Math.min(start + PAGE_SIZE, total);
+    // Build numeric page buttons (window of up to 5 around current)
+    const pages = [];
+    let from = Math.max(1, page - 2);
+    let to = Math.min(totalPages, from + 4);
+    from = Math.max(1, to - 4);
+    if (from > 1) pages.push(1);
+    if (from > 2) pages.push('…');
+    for (let i = from; i <= to; i++) pages.push(i);
+    if (to < totalPages - 1) pages.push('…');
+    if (to < totalPages) pages.push(totalPages);
+    const numBtns = pages.map(p => {
+      if (p === '…') return `<span class="page-info">…</span>`;
+      return `<button class="${p === page ? 'active' : ''}" onclick="setPage('${key}',${p})">${p}</button>`;
+    }).join('');
+    container.innerHTML = `
+      <button onclick="setPage('${key}',${page - 1})" ${page <= 1 ? 'disabled' : ''}>‹</button>
+      ${numBtns}
+      <button onclick="setPage('${key}',${page + 1})" ${page >= totalPages ? 'disabled' : ''}>›</button>
+      <span class="page-info">${start + 1}–${end} από ${total}</span>
+    `;
+  }
+
   function compareValues(a, b, dir) {
     const mult = dir === 'desc' ? -1 : 1;
     if (a == null && b == null) return 0;
@@ -1054,6 +1191,7 @@
       s.key = key;
       s.dir = 'asc';
     }
+    if (pageState[view] !== undefined) pageState[view] = 1;
     if (view === 'customers') renderCustomers();
     else if (view === 'vehicles') renderVehicles();
     else if (view === 'visits') renderVisits();
@@ -1304,9 +1442,11 @@
 
     if (!list.length) {
       tbody.innerHTML = `<tr class="empty-row"><td colspan="5"><div class="empty"><div class="empty-icon">👤</div>Δεν βρέθηκαν πελάτες</div></td></tr>`;
+      renderPagination('customers', 0, 1, 1, 0);
       return;
     }
-    tbody.innerHTML = list.map(c => {
+    const pg = getPageSlice(list, 'customers');
+    tbody.innerHTML = pg.slice.map(c => {
       const vCount = state.vehicles.filter(v => v.customerId === c.id).length;
       const phoneRaw = String(c.phone || '').replace(/\s+/g, '');
       const phoneCell = phoneRaw
@@ -1327,8 +1467,9 @@
         </div></td>
       </tr>`;
     }).join('');
+    renderPagination('customers', pg.total, pg.totalPages, pg.page, pg.start);
   }
-  document.getElementById('search-customers').addEventListener('input', renderCustomers);
+  document.getElementById('search-customers').addEventListener('input', () => { pageState.customers = 1; renderCustomers(); });
 
   // ========== VEHICLES ==========
   function openVehicleModal(id) {
@@ -1421,9 +1562,11 @@
 
     if (!list.length) {
       tbody.innerHTML = `<tr class="empty-row"><td colspan="5"><div class="empty"><div class="empty-icon">🚗</div>Δεν βρέθηκαν οχήματα</div></td></tr>`;
+      renderPagination('vehicles', 0, 1, 1, 0);
       return;
     }
-    tbody.innerHTML = list.map(v => {
+    const pg = getPageSlice(list, 'vehicles');
+    tbody.innerHTML = pg.slice.map(v => {
       const c = getCustomer(v.customerId);
       const year = v.productionDate ? new Date(v.productionDate).getFullYear() : '—';
       const visitCount = state.visits.filter(vi => vi.vehicleId === v.id).length;
@@ -1438,8 +1581,9 @@
         </div></td>
       </tr>`;
     }).join('');
+    renderPagination('vehicles', pg.total, pg.totalPages, pg.page, pg.start);
   }
-  document.getElementById('search-vehicles').addEventListener('input', renderVehicles);
+  document.getElementById('search-vehicles').addEventListener('input', () => { pageState.vehicles = 1; renderVehicles(); });
 
   // ========== VISITS ==========
   function openVisitModal(id) {
@@ -1540,9 +1684,11 @@
 
     if (!list.length) {
       tbody.innerHTML = `<tr class="empty-row"><td colspan="6"><div class="empty"><div class="empty-icon">🛠️</div>Δεν βρέθηκαν επισκέψεις</div></td></tr>`;
+      renderPagination('visits', 0, 1, 1, 0);
       return;
     }
-    tbody.innerHTML = list.map(vi => {
+    const pg = getPageSlice(list, 'visits');
+    tbody.innerHTML = pg.slice.map(vi => {
       const c = getCustomer(vi.customerId);
       const v = getVehicle(vi.vehicleId);
       const badgeCls = vi.type === 'Μικρό Service' ? 'badge-small'
@@ -1560,8 +1706,9 @@
         </div></td>
       </tr>`;
     }).join('');
+    renderPagination('visits', pg.total, pg.totalPages, pg.page, pg.start);
   }
-  document.getElementById('search-visits').addEventListener('input', renderVisits);
+  document.getElementById('search-visits').addEventListener('input', () => { pageState.visits = 1; renderVisits(); });
 
   // ========== APPOINTMENTS ==========
   function renderAppointments() {
@@ -1622,11 +1769,13 @@
 
     if (!filtered.length) {
       tbody.innerHTML = `<tr class="empty-row"><td colspan="7"><div class="empty"><div class="empty-icon">📅</div>Δεν υπάρχουν εκκρεμή ραντεβού</div></td></tr>`;
+      renderPagination('appointments', 0, 1, 1, 0);
       renderAppointmentsArchive();
       return;
     }
 
-    tbody.innerHTML = filtered.map(it => {
+    const pg = getPageSlice(filtered, 'appointments');
+    tbody.innerHTML = pg.slice.map(it => {
       const v = it.vehicle;
       const c = it.customer;
       const badgeCls = it.type === 'Μικρό Service' ? 'badge-small'
@@ -1659,6 +1808,7 @@
         <td data-label="Ενέργειες"><div class="actions"><button class="btn btn-secondary btn-sm" title="Αρχειοθέτηση" onclick="archiveAppointment('${v.id}','${it.lastVisitDate}','${escapeHtml(it.type)}')">🗄️</button></div></td>
       </tr>`;
     }).join('');
+    renderPagination('appointments', pg.total, pg.totalPages, pg.page, pg.start);
 
     renderAppointmentsArchive();
   }
@@ -1705,14 +1855,30 @@
   function renderAppointmentsArchive() {
     purgeStaleArchivedAppointments();
     const tbody = document.getElementById('appointments-archive-tbody');
+    const countEl = document.getElementById('archive-count');
+    if (countEl) {
+      const n = state.archivedAppointments.length;
+      countEl.textContent = n ? `${n}` : '';
+      countEl.style.display = n ? '' : 'none';
+    }
+    const searchEl = document.getElementById('search-archive');
+    const q = searchEl ? searchEl.value.toLowerCase().trim() : '';
     const list = [...state.archivedAppointments].sort((a, b) =>
       String(b.archivedAt).localeCompare(String(a.archivedAt))
-    );
+    ).filter(a => {
+      if (!q) return true;
+      const v = getVehicle(a.vehicleId);
+      const c = v ? getCustomer(v.customerId) : null;
+      const blob = `${v ? v.plate : ''} ${v ? v.brand + ' ' + v.model : ''} ${customerName(c)} ${c ? c.phone || '' : ''} ${a.type}`.toLowerCase();
+      return blob.includes(q);
+    });
     if (!list.length) {
       tbody.innerHTML = `<tr class="empty-row"><td colspan="7"><div class="empty"><div class="empty-icon">🗄️</div>Δεν υπάρχουν αρχειοθετημένα ραντεβού</div></td></tr>`;
+      renderPagination('archive', 0, 1, 1, 0);
       return;
     }
-    tbody.innerHTML = list.map(a => {
+    const pg = getPageSlice(list, 'archive');
+    tbody.innerHTML = pg.slice.map(a => {
       const v = getVehicle(a.vehicleId);
       const c = v ? getCustomer(v.customerId) : null;
       const badgeCls = a.type === 'Μικρό Service' ? 'badge-small'
@@ -1748,8 +1914,16 @@
         </div></td>
       </tr>`;
     }).join('');
+    renderPagination('archive', pg.total, pg.totalPages, pg.page, pg.start);
   }
-  document.getElementById('search-appointments').addEventListener('input', renderAppointments);
+  document.getElementById('search-appointments').addEventListener('input', () => { pageState.appointments = 1; renderAppointments(); });
+  document.getElementById('search-archive').addEventListener('input', () => { pageState.archive = 1; renderAppointmentsArchive(); });
+  document.getElementById('archive-toggle').addEventListener('click', () => {
+    const sec = document.getElementById('archive-section');
+    const btn = document.getElementById('archive-toggle');
+    const collapsed = sec.classList.toggle('collapsed');
+    btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  });
 
   // ========== REPORTS ==========
   function renderReports() {
