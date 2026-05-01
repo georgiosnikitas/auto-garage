@@ -1308,10 +1308,18 @@
     }
     tbody.innerHTML = list.map(c => {
       const vCount = state.vehicles.filter(v => v.customerId === c.id).length;
+      const phoneRaw = String(c.phone || '').replace(/\s+/g, '');
+      const phoneCell = phoneRaw
+        ? `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <a href="tel:${escapeHtml(phoneRaw)}" title="Κλήση" style="color:var(--accent);text-decoration:none;font-weight:500">📞 ${escapeHtml(c.phone)}</a>
+            <a href="viber://chat?number=${encodeURIComponent(phoneRaw)}" title="Αποστολή μηνύματος Viber" style="text-decoration:none;font-size:1.5rem;line-height:1">💬</a>
+            <a href="sms:${escapeHtml(phoneRaw)}" title="Αποστολή SMS" style="text-decoration:none;font-size:1.5rem;line-height:1">✉️</a>
+          </div>`
+        : '—';
       return `<tr>
         <td data-label="Επίθετο">${escapeHtml(c.lastName)}</td>
         <td data-label="Όνομα">${escapeHtml(c.firstName)}</td>
-        <td data-label="Κινητό"><a href="tel:${escapeHtml(c.phone.replace(/\s+/g, ''))}" style="color:var(--accent);text-decoration:none;font-weight:500">📞 ${escapeHtml(c.phone)}</a></td>
+        <td data-label="Κινητό">${phoneCell}</td>
         <td data-label="Οχήματα"><span class="badge badge-link" title="Προβολή οχημάτων" onclick="goToVehiclesForCustomer('${c.id}')">${vCount} όχημα${vCount === 1 ? '' : 'τα'}</span></td>
         <td data-label="Ενέργειες"><div class="actions">
           <button class="btn btn-secondary btn-sm" onclick="openCustomerModal('${c.id}')">✏️ Επεξεργασία</button>
