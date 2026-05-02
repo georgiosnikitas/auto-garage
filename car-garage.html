@@ -454,6 +454,27 @@
   .badge-link { cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; border: 1px solid transparent; }
   .badge-link:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(99,102,241,0.25); border-color: var(--accent); }
 
+  .phone-cell { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .phone-call { color: var(--accent); text-decoration: none; font-weight: 500; }
+  .phone-icon { text-decoration: none; font-size: 1.5rem; line-height: 1; }
+  .created-display {
+    padding: 11px 14px;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .archive-title { font-size: 1.25rem; }
+  .archive-count { margin-left: 8px; }
+  .report-total-amount {
+    background: var(--accent-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .report-card-footer { margin-top: 8px; }
+
   .theme-toggle {
     background: var(--card);
     border: 1px solid var(--border);
@@ -758,7 +779,7 @@
         <h1 class="page-title">Πελάτες</h1>
         <p class="page-subtitle">Διαχείριση των πελατών του συνεργείου</p>
       </div>
-      <button class="btn btn-primary" onclick="openCustomerModal()">＋ Νέος Πελάτης</button>
+      <button class="btn btn-primary" data-action="new-customer">＋ Νέος Πελάτης</button>
     </div>
 
     <div class="toolbar">
@@ -789,7 +810,7 @@
         <h1 class="page-title">Οχήματα</h1>
         <p class="page-subtitle">Καταχώρηση και διαχείριση οχημάτων</p>
       </div>
-      <button class="btn btn-primary" onclick="openVehicleModal()">＋ Νέο Όχημα</button>
+      <button class="btn btn-primary" data-action="new-vehicle">＋ Νέο Όχημα</button>
     </div>
 
     <div class="toolbar">
@@ -820,7 +841,7 @@
         <h1 class="page-title">Επισκέψεις Επισκευών</h1>
         <p class="page-subtitle">Service και επιπλέον εργασίες</p>
       </div>
-      <button class="btn btn-primary" onclick="openVisitModal()">＋ Νέα Επίσκεψη</button>
+      <button class="btn btn-primary" data-action="new-visit">＋ Νέα Επίσκεψη</button>
     </div>
 
     <div class="toolbar">
@@ -880,8 +901,8 @@
       <button type="button" class="collapsible-header" id="archive-toggle" aria-expanded="false" aria-controls="archive-body">
         <span class="collapsible-chevron">▶</span>
         <span class="collapsible-title">
-          <span class="page-title" style="font-size:1.25rem">🗄️ Αρχειοθετημένα Ραντεβού</span>
-          <span class="page-subtitle">Παλιές υπενθυμίσεις που έχουν αρχειοθετηθεί <span id="archive-count" class="badge" style="margin-left:8px"></span></span>
+          <span class="page-title archive-title">🗄️ Αρχειοθετημένα Ραντεβού</span>
+          <span class="page-subtitle">Παλιές υπενθυμίσεις που έχουν αρχειοθετηθεί <span id="archive-count" class="badge archive-count"></span></span>
         </span>
       </button>
       <div class="collapsible-body" id="archive-body">
@@ -958,7 +979,7 @@
   <div class="modal">
     <div class="modal-header">
       <h2 class="modal-title" id="customer-modal-title">Νέος Πελάτης</h2>
-      <button class="modal-close" onclick="closeModal('customer-modal')">×</button>
+      <button class="modal-close" data-action="close-modal" data-modal="customer-modal" aria-label="Κλείσιμο">×</button>
     </div>
     <form id="customer-form">
       <div class="modal-body">
@@ -979,11 +1000,11 @@
         </div>
         <div class="form-group" id="customer-createdAt-row" style="display:none">
           <div class="field-label">Ημερομηνία Δημιουργίας</div>
-          <div id="customer-createdAt" style="padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--muted);font-size:0.95rem"></div>
+          <div id="customer-createdAt" class="created-display"></div>
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" onclick="closeModal('customer-modal')">Άκυρο</button>
+        <button type="button" class="btn btn-secondary" data-action="close-modal" data-modal="customer-modal">Άκυρο</button>
         <button type="submit" class="btn btn-primary">Αποθήκευση</button>
       </div>
     </form>
@@ -995,7 +1016,7 @@
   <div class="modal">
     <div class="modal-header">
       <h2 class="modal-title" id="vehicle-modal-title">Νέο Όχημα</h2>
-      <button class="modal-close" onclick="closeModal('vehicle-modal')">×</button>
+      <button class="modal-close" data-action="close-modal" data-modal="vehicle-modal" aria-label="Κλείσιμο">×</button>
     </div>
     <form id="vehicle-form">
       <div class="modal-body">
@@ -1040,11 +1061,11 @@
         </div>
         <div class="form-group" id="vehicle-createdAt-row" style="display:none">
           <div class="field-label">Ημερομηνία Δημιουργίας</div>
-          <div id="vehicle-createdAt" style="padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--muted);font-size:0.95rem"></div>
+          <div id="vehicle-createdAt" class="created-display"></div>
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" onclick="closeModal('vehicle-modal')">Άκυρο</button>
+        <button type="button" class="btn btn-secondary" data-action="close-modal" data-modal="vehicle-modal">Άκυρο</button>
         <button type="submit" class="btn btn-primary">Αποθήκευση</button>
       </div>
     </form>
@@ -1056,7 +1077,7 @@
   <div class="modal">
     <div class="modal-header">
       <h2 class="modal-title" id="visit-modal-title">Νέα Επίσκεψη</h2>
-      <button class="modal-close" onclick="closeModal('visit-modal')">×</button>
+      <button class="modal-close" data-action="close-modal" data-modal="visit-modal" aria-label="Κλείσιμο">×</button>
     </div>
     <form id="visit-form">
       <div class="modal-body">
@@ -1103,7 +1124,7 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" onclick="closeModal('visit-modal')">Άκυρο</button>
+        <button type="button" class="btn btn-secondary" data-action="close-modal" data-modal="visit-modal">Άκυρο</button>
         <button type="submit" class="btn btn-primary">Αποθήκευση</button>
       </div>
     </form>
@@ -1145,9 +1166,34 @@
     return { customers: [], vehicles: [], visits: [], archivedAppointments: [] };
   }
   function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (err) {
+      console.error('saveState failed', err);
+      alert('Αποτυχία αποθήκευσης στον τοπικό χώρο: ' + (err && err.message ? err.message : err));
+    }
   }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+  function debounce(fn, ms = 150) {
+    let t;
+    return function (...args) {
+      clearTimeout(t);
+      t = setTimeout(() => fn.apply(this, args), ms);
+    };
+  }
+
+  // Parse a date value as local time. Plain "YYYY-MM-DD" strings are
+  // otherwise interpreted as UTC by the Date constructor, which can shift
+  // the displayed day in non-zero timezones.
+  function parseLocalDate(value) {
+    if (!value) return null;
+    const str = String(value);
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(str);
+    if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    const d = new Date(str);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
 
   function cleanText(value) { return String(value ?? '').trim(); }
   function cleanNumber(value, fallback = 0) {
@@ -1259,7 +1305,6 @@
     pageState[key] = page;
     pageRenderers[key]();
   }
-  globalThis.setPage = setPage;
   function renderPagination(key, total, totalPages, page, start) {
     const container = document.getElementById('pagination-' + key);
     if (!container) return;
@@ -1280,12 +1325,12 @@
     if (to < totalPages) pages.push(totalPages);
     const numBtns = pages.map(p => {
       if (p === '…') return `<span class="page-info">…</span>`;
-      return `<button class="${p === page ? 'active' : ''}" onclick="setPage('${key}',${p})">${p}</button>`;
+      return `<button class="${p === page ? 'active' : ''}" data-action="page" data-key="${escapeHtml(key)}" data-page="${p}">${p}</button>`;
     }).join('');
     container.innerHTML = `
-      <button onclick="setPage('${key}',${page - 1})" ${page <= 1 ? 'disabled' : ''}>‹</button>
+      <button data-action="page" data-key="${escapeHtml(key)}" data-page="${page - 1}" ${page <= 1 ? 'disabled' : ''} aria-label="Προηγούμενη σελίδα">‹</button>
       ${numBtns}
-      <button onclick="setPage('${key}',${page + 1})" ${page >= totalPages ? 'disabled' : ''}>›</button>
+      <button data-action="page" data-key="${escapeHtml(key)}" data-page="${page + 1}" ${page >= totalPages ? 'disabled' : ''} aria-label="Επόμενη σελίδα">›</button>
       <span class="page-info">${start + 1}–${end} από ${total}</span>
     `;
   }
@@ -1336,14 +1381,13 @@
   }
   function fmtDate(iso) {
     if (!iso) return '-';
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return iso;
-    return d.toLocaleDateString('el-GR');
+    const d = parseLocalDate(iso);
+    return d ? d.toLocaleDateString('el-GR') : iso;
   }
   function getYear(value) {
     if (!value) return '';
-    const d = new Date(value);
-    if (!Number.isNaN(d.getTime())) return String(d.getFullYear());
+    const d = parseLocalDate(value);
+    if (d) return String(d.getFullYear());
     const match = String(value).match(/^(\d{4})/);
     return match ? match[1] : '';
   }
@@ -1378,27 +1422,47 @@
     if (type === 'Γενικό Service') return 'badge-general';
     return 'badge-damage';
   }
-  function getCustomer(id) { return state.customers.find(c => c.id === id); }
-  function getVehicle(id) { return state.vehicles.find(v => v.id === id); }
+
+  // ========== INDEXES (rebuilt on each renderAll) ==========
+  let customersById = new Map();
+  let vehiclesById = new Map();
+  let vehiclesByCustomer = new Map();
+  let visitsByVehicle = new Map();
+
+  function rebuildIndexes() {
+    customersById = new Map(state.customers.map(c => [c.id, c]));
+    vehiclesById = new Map(state.vehicles.map(v => [v.id, v]));
+    vehiclesByCustomer = new Map();
+    for (const v of state.vehicles) {
+      const arr = vehiclesByCustomer.get(v.customerId);
+      if (arr) arr.push(v); else vehiclesByCustomer.set(v.customerId, [v]);
+    }
+    visitsByVehicle = new Map();
+    for (const vi of state.visits) {
+      const arr = visitsByVehicle.get(vi.vehicleId);
+      if (arr) arr.push(vi); else visitsByVehicle.set(vi.vehicleId, [vi]);
+    }
+  }
+  rebuildIndexes();
+
+  function getCustomer(id) { return customersById.get(id); }
+  function getVehicle(id) { return vehiclesById.get(id); }
+  function vehiclesOfCustomer(id) { return vehiclesByCustomer.get(id) || []; }
+  function visitsOfVehicle(id) { return visitsByVehicle.get(id) || []; }
   function customerName(c) { return c ? `${c.lastName} ${c.firstName}` : '—'; }
   function vehicleLabel(v) { return v ? `${v.plate} — ${v.brand} ${v.model}` : '—'; }
 
   // ========== CUSTOMER COMBOBOX (type-as-you-search) ==========
   function setupCustomerCombo(comboId, searchId, hiddenId, listId, onChange) {
     const combo = document.getElementById(comboId);
-    const oldSearch = document.getElementById(searchId);
+    const search = document.getElementById(searchId);
     const hidden = document.getElementById(hiddenId);
-    const oldList = document.getElementById(listId);
+    const list = document.getElementById(listId);
 
+    // Abort previous listeners attached to these elements
     if (combo._comboAbort) combo._comboAbort.abort();
     const controller = new AbortController();
     combo._comboAbort = controller;
-
-    // Clone to drop any previous event handlers
-    const search = oldSearch.cloneNode(true);
-    oldSearch.parentNode.replaceChild(search, oldSearch);
-    const list = oldList.cloneNode(false);
-    oldList.parentNode.replaceChild(list, oldList);
 
     const sortedCustomers = [...state.customers].sort((a, b) => {
       const cmp = a.lastName.localeCompare(b.lastName, 'el');
@@ -1525,6 +1589,10 @@
   document.querySelectorAll('.modal-overlay').forEach(o => {
     o.addEventListener('click', e => { if (e.target === o) o.classList.remove('active'); });
   });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('.modal-overlay.active').forEach(o => o.classList.remove('active'));
+  });
 
   // ========== CUSTOMERS ==========
   function openCustomerModal(id) {
@@ -1571,12 +1639,12 @@
   });
 
   function deleteCustomer(id) {
-    const vehicleCount = state.vehicles.filter(v => v.customerId === id).length;
+    const vehicleCount = vehiclesOfCustomer(id).length;
     const msg = vehicleCount > 0
       ? `Ο πελάτης έχει ${vehicleCount} όχημα(τα). Θα διαγραφούν επίσης τα οχήματα και οι επισκέψεις. Συνέχεια;`
       : 'Διαγραφή πελάτη;';
     if (!confirm(msg)) return;
-    const vehIds = new Set(state.vehicles.filter(v => v.customerId === id).map(v => v.id));
+    const vehIds = new Set(vehiclesOfCustomer(id).map(v => v.id));
     state.visits = state.visits.filter(vi => vi.customerId !== id && !vehIds.has(vi.vehicleId));
     state.vehicles = state.vehicles.filter(v => v.customerId !== id);
     state.customers = state.customers.filter(c => c.id !== id);
@@ -1595,7 +1663,7 @@
       return (c.firstName + ' ' + c.lastName + ' ' + c.phone).toLowerCase().includes(q);
     }).sort((a, b) => {
       const get = (c) => {
-        if (s.key === 'vehicleCount') return state.vehicles.filter(v => v.customerId === c.id).length;
+        if (s.key === 'vehicleCount') return vehiclesOfCustomer(c.id).length;
         return c[s.key];
       };
       return compareValues(get(a), get(b), s.dir);
@@ -1608,13 +1676,13 @@
     }
     const pg = getPageSlice(list, 'customers');
     tbody.innerHTML = pg.slice.map(c => {
-      const vCount = state.vehicles.filter(v => v.customerId === c.id).length;
+      const vCount = vehiclesOfCustomer(c.id).length;
       const phoneRaw = normalizePhoneForLinks(c.phone);
       const phoneCell = phoneRaw
-        ? `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <a href="tel:${escapeHtml(phoneRaw)}" title="Κλήση" style="color:var(--accent);text-decoration:none;font-weight:500">📞 ${escapeHtml(c.phone)}</a>
-            <a href="${escapeHtml(viberChatHref(c.phone))}" title="Αποστολή μηνύματος Viber" style="text-decoration:none;font-size:1.5rem;line-height:1">💬</a>
-            <a href="${escapeHtml(smsHref(c.phone))}" title="Αποστολή SMS" style="text-decoration:none;font-size:1.5rem;line-height:1">✉️</a>
+        ? `<div class="phone-cell">
+            <a href="tel:${escapeHtml(phoneRaw)}" title="Κλήση" aria-label="Κλήση" class="phone-call">📞 ${escapeHtml(c.phone)}</a>
+            <a href="${escapeHtml(viberChatHref(c.phone))}" title="Αποστολή μηνύματος Viber" aria-label="Μήνυμα Viber" class="phone-icon">💬</a>
+            <a href="${escapeHtml(smsHref(c.phone))}" title="Αποστολή SMS" aria-label="Μήνυμα SMS" class="phone-icon">✉️</a>
           </div>`
         : '—';
       return `<tr>
@@ -1630,7 +1698,7 @@
     }).join('');
     renderPagination('customers', pg.total, pg.totalPages, pg.page, pg.start);
   }
-  document.getElementById('search-customers').addEventListener('input', () => { pageState.customers = 1; renderCustomers(); });
+  document.getElementById('search-customers').addEventListener('input', debounce(() => { pageState.customers = 1; renderCustomers(); }, 120));
 
   // ========== VEHICLES ==========
   function openVehicleModal(id) {
@@ -1680,6 +1748,10 @@
       cc: Number(document.getElementById('vehicle-cc').value),
     };
     if (!data.customerId) { alert('Επιλέξτε πελάτη.'); return; }
+    if (data.plate) {
+      const dup = state.vehicles.find(v => v.id !== id && v.plate === data.plate);
+      if (dup && !confirm(`Υπάρχει ήδη όχημα με πινακίδα ${data.plate}. Συνέχεια;`)) return;
+    }
     if (id) {
       const v = getVehicle(id);
       if (!v) return;
@@ -1699,7 +1771,7 @@
   });
 
   function deleteVehicle(id) {
-    const visitCount = state.visits.filter(v => v.vehicleId === id).length;
+    const visitCount = visitsOfVehicle(id).length;
     const msg = visitCount > 0
       ? `Το όχημα έχει ${visitCount} επίσκεψη(εις). Θα διαγραφούν επίσης. Συνέχεια;`
       : 'Διαγραφή οχήματος;';
@@ -1728,7 +1800,7 @@
           case 'customer': return customerName(getCustomer(v.customerId));
           case 'year': return v.productionDate ? new Date(v.productionDate).getFullYear() : 0;
           case 'cc': return Number(v.cc) || 0;
-          case 'visitCount': return state.visits.filter(vi => vi.vehicleId === v.id).length;
+          case 'visitCount': return visitsOfVehicle(v.id).length;
           default: return v[s.key];
         }
       };
@@ -1743,7 +1815,7 @@
     const pg = getPageSlice(list, 'vehicles');
     tbody.innerHTML = pg.slice.map(v => {
       const c = getCustomer(v.customerId);
-      const visitCount = state.visits.filter(vi => vi.vehicleId === v.id).length;
+      const visitCount = visitsOfVehicle(v.id).length;
       return `<tr>
         <td data-label="Πινακίδα"><strong>${escapeHtml(v.plate)}</strong></td>
         <td data-label="Μάρκα / Μοντέλο">${escapeHtml(v.brand)} ${escapeHtml(v.model)}</td>
@@ -1757,7 +1829,7 @@
     }).join('');
     renderPagination('vehicles', pg.total, pg.totalPages, pg.page, pg.start);
   }
-  document.getElementById('search-vehicles').addEventListener('input', () => { pageState.vehicles = 1; renderVehicles(); });
+  document.getElementById('search-vehicles').addEventListener('input', debounce(() => { pageState.vehicles = 1; renderVehicles(); }, 120));
 
   // ========== VISITS ==========
   function openVisitModal(id) {
@@ -1773,7 +1845,7 @@
     vehSel.innerHTML = '<option value="">-- Επιλέξτε όχημα --</option>';
 
     function updateVehicleOptions(cid) {
-      const vehs = state.vehicles.filter(v => v.customerId === cid);
+      const vehs = vehiclesOfCustomer(cid);
       vehSel.innerHTML = '<option value="">-- Επιλέξτε όχημα --</option>' +
         vehs.map(v => `<option value="${escapeHtml(v.id)}">${escapeHtml(vehicleLabel(v))}</option>`).join('');
     }
@@ -1816,6 +1888,7 @@
     if (!data.customerId) { alert('Επιλέξτε πελάτη.'); return; }
     if (id) {
       const vi = state.visits.find(x => x.id === id);
+      if (!vi) return;
       Object.assign(vi, data);
     } else {
       state.visits.push({ id: uid(), ...data, createdAt: new Date().toISOString() });
@@ -1881,7 +1954,7 @@
     }).join('');
     renderPagination('visits', pg.total, pg.totalPages, pg.page, pg.start);
   }
-  document.getElementById('search-visits').addEventListener('input', () => { pageState.visits = 1; renderVisits(); });
+  document.getElementById('search-visits').addEventListener('input', debounce(() => { pageState.visits = 1; renderVisits(); }, 120));
 
   // ========== APPOINTMENTS ==========
   function renderAppointments() {
@@ -1896,27 +1969,29 @@
     // Include only those whose lastService + 1 year is due (<= today).
     const items = [];
     state.vehicles.forEach(v => {
-      const services = state.visits.filter(vi =>
-        vi.vehicleId === v.id &&
+      const services = visitsOfVehicle(v.id).filter(vi =>
         (vi.type === 'Μικρό Service' || vi.type === 'Γενικό Service') &&
         vi.date
       );
       if (!services.length) return;
       const last = services.reduce((a, b) =>
-        new Date(a.date) > new Date(b.date) ? a : b
+        (parseLocalDate(a.date) || 0) > (parseLocalDate(b.date) || 0) ? a : b
       );
-      const lastDate = new Date(last.date);
+      const lastDate = parseLocalDate(last.date);
+      if (!lastDate) return;
       const dueDate = new Date(lastDate);
       dueDate.setFullYear(dueDate.getFullYear() + 1);
       if (dueDate > today) return; // not yet due
       if (isArchived(v.id, last.date)) return; // already archived
       const c = getCustomer(v.customerId);
+      const m = dueDate.getMonth() + 1;
+      const d = dueDate.getDate();
       items.push({
         vehicle: v,
         customer: c,
         lastVisitDate: last.date,
         type: last.type,
-        dueDate: dueDate.toISOString().slice(0, 10),
+        dueDate: `${dueDate.getFullYear()}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,
       });
     });
 
@@ -1951,8 +2026,8 @@
     tbody.innerHTML = pg.slice.map(it => {
       const v = it.vehicle;
       const c = it.customer;
-      const dueD = new Date(it.dueDate);
-      const overdueDays = Math.floor((today - dueD) / 86400000);
+      const dueD = parseLocalDate(it.dueDate);
+      const overdueDays = dueD ? Math.floor((today - dueD) / 86400000) : 0;
       const dueBadge = overdueDays > 0
         ? `<span class="badge badge-damage" title="Καθυστέρηση">${fmtDate(it.dueDate)} • ${overdueDays} ημ.</span>`
         : `<span class="badge badge-small">${fmtDate(it.dueDate)} • σήμερα</span>`;
@@ -1962,10 +2037,10 @@
         const msg = `Γεια σας, σας υπενθυμίζουμε ότι το όχημά σας ${v.brand} ${v.model} με πινακίδα ${v.plate} χρειάζεται service (τελευταία επίσκεψη: ${fmtDate(it.lastVisitDate)} - ${it.type}). Πότε σας εξυπηρετεί να κλείσουμε ραντεβού;`;
         const viberHref = viberChatHref(c.phone);
         const smsLink = smsHref(c.phone, msg);
-        return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          <a href="tel:${escapeHtml(phoneRaw)}" title="Κλήση" style="color:var(--accent);text-decoration:none;font-weight:500">📞 ${escapeHtml(c.phone)}</a>
-          <a href="${escapeHtml(viberHref)}" title="Αποστολή μηνύματος Viber" style="text-decoration:none;font-size:1.5rem;line-height:1">💬</a>
-          <a href="${escapeHtml(smsLink)}" title="Αποστολή SMS" style="text-decoration:none;font-size:1.5rem;line-height:1">✉️</a>
+        return `<div class="phone-cell">
+          <a href="tel:${escapeHtml(phoneRaw)}" title="Κλήση" aria-label="Κλήση" class="phone-call">📞 ${escapeHtml(c.phone)}</a>
+          <a href="${escapeHtml(viberHref)}" title="Αποστολή μηνύματος Viber" aria-label="Μήνυμα Viber" class="phone-icon">💬</a>
+          <a href="${escapeHtml(smsLink)}" title="Αποστολή SMS" aria-label="Μήνυμα SMS" class="phone-icon">✉️</a>
         </div>`;
       })();
       return `<tr>
@@ -2012,11 +2087,12 @@
       const v = getVehicle(a.vehicleId);
       if (!v) return false; // όχημα δεν υπάρχει πια
       // Αν υπάρχει νεότερο service για το όχημα, η αρχειοθετημένη εγγραφή είναι ξεπερασμένη
-      const hasNewerService = state.visits.some(vi =>
-        vi.vehicleId === a.vehicleId &&
-        (vi.type === 'Μικρό Service' || vi.type === 'Γενικό Service') &&
-        vi.date && new Date(vi.date) > new Date(a.lastVisitDate)
-      );
+      const archivedDate = parseLocalDate(a.lastVisitDate);
+      const hasNewerService = visitsOfVehicle(a.vehicleId).some(vi => {
+        if (vi.type !== 'Μικρό Service' && vi.type !== 'Γενικό Service') return false;
+        const d = parseLocalDate(vi.date);
+        return d && archivedDate && d > archivedDate;
+      });
       return !hasNewerService;
     });
     if (state.archivedAppointments.length !== before) saveState();
@@ -2053,9 +2129,10 @@
       const c = v ? getCustomer(v.customerId) : null;
       const dueDate = (() => {
         if (!a.lastVisitDate) return '—';
-        const d = new Date(a.lastVisitDate);
+        const d = parseLocalDate(a.lastVisitDate);
+        if (!d) return '—';
         d.setFullYear(d.getFullYear() + 1);
-        return fmtDate(d.toISOString());
+        return d.toLocaleDateString('el-GR');
       })();
       const phoneCell = (() => {
         if (!c || !c.phone || !v) return '—';
@@ -2063,10 +2140,10 @@
         const msg = `Γεια σας, σας υπενθυμίζουμε ότι το όχημά σας ${v.brand} ${v.model} με πινακίδα ${v.plate} χρειάζεται service (τελευταία επίσκεψη: ${fmtDate(a.lastVisitDate)} - ${a.type}). Πότε σας εξυπηρετεί να κλείσουμε ραντεβού;`;
         const viberHref = viberChatHref(c.phone);
         const smsLink = smsHref(c.phone, msg);
-        return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          <a href="tel:${escapeHtml(phoneRaw)}" title="Κλήση" style="color:var(--accent);text-decoration:none;font-weight:500">📞 ${escapeHtml(c.phone)}</a>
-          <a href="${escapeHtml(viberHref)}" title="Αποστολή μηνύματος Viber" style="text-decoration:none;font-size:1.5rem;line-height:1">💬</a>
-          <a href="${escapeHtml(smsLink)}" title="Αποστολή SMS" style="text-decoration:none;font-size:1.5rem;line-height:1">✉️</a>
+        return `<div class="phone-cell">
+          <a href="tel:${escapeHtml(phoneRaw)}" title="Κλήση" aria-label="Κλήση" class="phone-call">📞 ${escapeHtml(c.phone)}</a>
+          <a href="${escapeHtml(viberHref)}" title="Αποστολή μηνύματος Viber" aria-label="Μήνυμα Viber" class="phone-icon">💬</a>
+          <a href="${escapeHtml(smsLink)}" title="Αποστολή SMS" aria-label="Μήνυμα SMS" class="phone-icon">✉️</a>
         </div>`;
       })();
       return `<tr>
@@ -2083,8 +2160,8 @@
     }).join('');
     renderPagination('archive', pg.total, pg.totalPages, pg.page, pg.start);
   }
-  document.getElementById('search-appointments').addEventListener('input', () => { pageState.appointments = 1; renderAppointments(); });
-  document.getElementById('search-archive').addEventListener('input', () => { pageState.archive = 1; renderAppointmentsArchive(); });
+  document.getElementById('search-appointments').addEventListener('input', debounce(() => { pageState.appointments = 1; renderAppointments(); }, 120));
+  document.getElementById('search-archive').addEventListener('input', debounce(() => { pageState.archive = 1; renderAppointmentsArchive(); }, 120));
   document.getElementById('archive-toggle').addEventListener('click', () => {
     const sec = document.getElementById('archive-section');
     const btn = document.getElementById('archive-toggle');
@@ -2109,11 +2186,12 @@
 
     container.innerHTML = list.map(v => {
       const c = getCustomer(v.customerId);
-      const visits = state.visits.filter(vi => vi.vehicleId === v.id);
+      const visits = visitsOfVehicle(v.id);
       const total = visits.reduce((s, vi) => s + (Number(vi.amount) || 0), 0);
       const byYear = {};
       visits.forEach(vi => {
-        const y = vi.date ? new Date(vi.date).getFullYear() : 'Άγνωστο';
+        const d = parseLocalDate(vi.date);
+        const y = d ? d.getFullYear() : 'Άγνωστο';
         byYear[y] = (byYear[y] || 0) + (Number(vi.amount) || 0);
       });
       const years = Object.keys(byYear).sort((a, b) => b.localeCompare(a));
@@ -2132,31 +2210,39 @@
         ${yearRows}
         <div class="total-row">
           <span>Σύνολο</span>
-          <span style="background:var(--accent-grad);-webkit-background-clip:text;background-clip:text;color:transparent">${fmtMoney(total)}</span>
+          <span class="report-total-amount">${fmtMoney(total)}</span>
         </div>
-        <div style="margin-top:8px"><span class="badge badge-link" title="Προβολή επισκέψεων" data-action="visits-for-vehicle" data-id="${escapeHtml(v.id)}">${visits.length} επισκέψεις</span></div>
+        <div class="report-card-footer"><span class="badge badge-link" title="Προβολή επισκέψεων" data-action="visits-for-vehicle" data-id="${escapeHtml(v.id)}">${visits.length} επισκέψεις</span></div>
       </div>`;
     }).join('');
   }
-  document.getElementById('search-reports').addEventListener('input', renderReports);
+  document.getElementById('search-reports').addEventListener('input', debounce(renderReports, 120));
 
+  const actionHandlers = {
+    'new-customer': () => openCustomerModal(),
+    'new-vehicle': () => openVehicleModal(),
+    'new-visit': () => openVisitModal(),
+    'close-modal': el => closeModal(el.dataset.modal),
+    'page': el => setPage(el.dataset.key, Number(el.dataset.page)),
+    'vehicles-for-customer': el => goToVehiclesForCustomer(el.dataset.id),
+    'edit-customer': el => openCustomerModal(el.dataset.id),
+    'delete-customer': el => deleteCustomer(el.dataset.id),
+    'visits-for-vehicle': el => goToVisitsForVehicle(el.dataset.id),
+    'edit-vehicle': el => openVehicleModal(el.dataset.id),
+    'delete-vehicle': el => deleteVehicle(el.dataset.id),
+    'edit-visit': el => openVisitModal(el.dataset.id),
+    'delete-visit': el => deleteVisit(el.dataset.id),
+    'archive-appointment': el => archiveAppointment(el.dataset.vehicleId, el.dataset.lastVisitDate, el.dataset.type),
+    'unarchive-appointment': el => unarchiveAppointment(el.dataset.id),
+    'stats-customers': () => goToStatsFilteredList('customers'),
+    'stats-vehicles': () => goToStatsFilteredList('vehicles'),
+    'stats-visits': () => goToStatsFilteredList('visits'),
+  };
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-action]');
     if (!el) return;
-    const action = el.dataset.action;
-    if (action === 'vehicles-for-customer') goToVehiclesForCustomer(el.dataset.id);
-    else if (action === 'edit-customer') openCustomerModal(el.dataset.id);
-    else if (action === 'delete-customer') deleteCustomer(el.dataset.id);
-    else if (action === 'visits-for-vehicle') goToVisitsForVehicle(el.dataset.id);
-    else if (action === 'edit-vehicle') openVehicleModal(el.dataset.id);
-    else if (action === 'delete-vehicle') deleteVehicle(el.dataset.id);
-    else if (action === 'edit-visit') openVisitModal(el.dataset.id);
-    else if (action === 'delete-visit') deleteVisit(el.dataset.id);
-    else if (action === 'archive-appointment') archiveAppointment(el.dataset.vehicleId, el.dataset.lastVisitDate, el.dataset.type);
-    else if (action === 'unarchive-appointment') unarchiveAppointment(el.dataset.id);
-    else if (action === 'stats-customers') goToStatsFilteredList('customers');
-    else if (action === 'stats-vehicles') goToStatsFilteredList('vehicles');
-    else if (action === 'stats-visits') goToStatsFilteredList('visits');
+    const handler = actionHandlers[el.dataset.action];
+    if (handler) handler(el, e);
   });
 
   // ========== STATS ==========
@@ -2195,13 +2281,19 @@
   document.getElementById('stats-year').addEventListener('change', renderStats);
 
   // ========== RENDER ALL ==========
+  function activeViewName() {
+    const el = document.querySelector('.view.active');
+    return el ? el.id.replace('view-', '') : 'customers';
+  }
   function renderAll() {
+    rebuildIndexes();
     renderStats();
-    renderCustomers();
-    renderVehicles();
-    renderVisits();
-    renderAppointments();
-    renderReports();
+    const view = activeViewName();
+    if (view === 'customers') renderCustomers();
+    else if (view === 'vehicles') renderVehicles();
+    else if (view === 'visits') renderVisits();
+    else if (view === 'appointments') renderAppointments();
+    else if (view === 'reports') renderReports();
   }
 
   // ========== CROSS-VIEW NAVIGATION ==========
