@@ -476,6 +476,22 @@
     gap: 16px;
     margin-bottom: 24px;
   }
+  .stats-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .stats-toolbar label {
+    margin: 0;
+    white-space: nowrap;
+  }
+  .stats-toolbar select {
+    width: auto;
+    min-width: 170px;
+  }
   .stat-card {
     background: var(--card);
     border: 1px solid var(--border);
@@ -726,6 +742,13 @@
         <p class="page-subtitle">Διαχείριση των πελατών του συνεργείου</p>
       </div>
       <button class="btn btn-primary" onclick="openCustomerModal()">＋ Νέος Πελάτης</button>
+    </div>
+
+    <div class="stats-toolbar">
+      <label for="customer-stats-year">Έτος στατιστικών</label>
+      <select id="customer-stats-year">
+        <option value="">Όλα τα έτη</option>
+      </select>
     </div>
 
     <div class="stats-grid">
@@ -997,6 +1020,10 @@
             <label for="vehicle-cc">Κυβικά (cc) *</label>
             <input type="number" id="vehicle-cc" min="0" required />
           </div>
+        </div>
+        <div class="form-group" id="vehicle-createdAt-row" style="display:none">
+          <div class="field-label">Ημερομηνία Δημιουργίας</div>
+          <div id="vehicle-createdAt" style="padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--muted);font-size:0.95rem"></div>
         </div>
       </div>
       <div class="modal-footer">
@@ -1290,6 +1317,13 @@
     if (Number.isNaN(d.getTime())) return iso;
     return d.toLocaleDateString('el-GR');
   }
+  function getYear(value) {
+    if (!value) return '';
+    const d = new Date(value);
+    if (!Number.isNaN(d.getTime())) return String(d.getFullYear());
+    const match = String(value).match(/^(\d{4})/);
+    return match ? match[1] : '';
+  }
   function escapeHtml(s) {
     return String(s ?? '').replaceAll(/[&<>"']/g, c => ({
       '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -1582,6 +1616,8 @@
     const f = document.getElementById('vehicle-form');
     f.reset();
     document.getElementById('vehicle-id').value = '';
+    const createdRow = document.getElementById('vehicle-createdAt-row');
+    createdRow.style.display = 'none';
     const vehCustCombo = setupCustomerCombo('vehicle-customer-combo', 'vehicle-customer-search', 'vehicle-customerId', 'vehicle-customer-list');
 
     if (id) {
@@ -1596,6 +1632,10 @@
       document.getElementById('vehicle-model').value = v.model;
       document.getElementById('vehicle-productionDate').value = v.productionDate;
       document.getElementById('vehicle-cc').value = v.cc;
+      if (v.createdAt) {
+        document.getElementById('vehicle-createdAt').textContent = fmtDate(v.createdAt);
+        createdRow.style.display = '';
+      }
     } else {
       document.getElementById('vehicle-modal-title').textContent = 'Νέο Όχημα';
     }
@@ -2090,13 +2130,39 @@
   });
 
   // ========== STATS ==========
+  function renderStatsYearOptions() {
+    const select = document.getElementById('customer-stats-year');
+    const selected = select.value;
+    const years = new Set();
+    state.customers.forEach(c => { const year = getYear(c.createdAt); if (year) years.add(year); });
+    state.vehicles.forEach(v => { const year = getYear(v.createdAt); if (year) years.add(year); });
+    state.visits.forEach(v => { const year = getYear(v.date || v.createdAt); if (year) years.add(year); });
+    const sortedYears = [...years].sort((a, b) => Number(b) - Number(a));
+    select.innerHTML = '<option value="">Όλα τα έτη</option>' + sortedYears.map(year =>
+      `<option value="${escapeHtml(year)}">${escapeHtml(year)}</option>`
+    ).join('');
+    select.value = years.has(selected) ? selected : '';
+  }
+
   function renderStats() {
-    document.getElementById('stat-customers').textContent = state.customers.length;
-    document.getElementById('stat-vehicles').textContent = state.vehicles.length;
-    document.getElementById('stat-visits').textContent = state.visits.length;
-    const revenue = state.visits.reduce((s, v) => s + (Number(v.amount) || 0), 0);
+    renderStatsYearOptions();
+    const selectedYear = document.getElementById('customer-stats-year').value;
+    const customers = selectedYear
+      ? state.customers.filter(c => getYear(c.createdAt) === selectedYear)
+      : state.customers;
+    const vehicles = selectedYear
+      ? state.vehicles.filter(v => getYear(v.createdAt) === selectedYear)
+      : state.vehicles;
+    const visits = selectedYear
+      ? state.visits.filter(v => getYear(v.date || v.createdAt) === selectedYear)
+      : state.visits;
+    document.getElementById('stat-customers').textContent = customers.length;
+    document.getElementById('stat-vehicles').textContent = vehicles.length;
+    document.getElementById('stat-visits').textContent = visits.length;
+    const revenue = visits.reduce((s, v) => s + (Number(v.amount) || 0), 0);
     document.getElementById('stat-revenue').textContent = fmtMoney(revenue);
   }
+  document.getElementById('customer-stats-year').addEventListener('change', renderStats);
 
   // ========== RENDER ALL ==========
   function renderAll() {
@@ -2221,7 +2287,7 @@
         model: pick(models),
         productionDate: isoDate(randDate(2008, 2024)),
         cc: pick(ccOptions),
-        createdAt: new Date().toISOString()
+        createdAt: randDate(2022, 2025).toISOString()
       });
     }
 
