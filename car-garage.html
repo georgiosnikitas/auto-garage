@@ -500,12 +500,29 @@
   }
   .stat-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
   .stat-value { font-size: 1.6rem; font-weight: 700; margin-top: 4px; }
+  button.stat-value {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    color: var(--text);
+    font-family: inherit;
+    cursor: pointer;
+  }
+  button.stat-value:hover { color: var(--accent); }
+  button.stat-value:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 6px;
+  }
   .stat-value.accent {
     background: var(--accent-grad);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
+  button.stat-value.accent:hover { filter: brightness(1.18); }
 
   .vehicle-stats {
     display: grid;
@@ -744,32 +761,6 @@
       <button class="btn btn-primary" onclick="openCustomerModal()">＋ Νέος Πελάτης</button>
     </div>
 
-    <div class="stats-toolbar">
-      <label for="customer-stats-year">Έτος στατιστικών</label>
-      <select id="customer-stats-year">
-        <option value="">Όλα τα έτη</option>
-      </select>
-    </div>
-
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">Σύνολο Πελατών</div>
-        <div class="stat-value accent" id="stat-customers">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Σύνολο Οχημάτων</div>
-        <div class="stat-value" id="stat-vehicles">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Επισκέψεις</div>
-        <div class="stat-value" id="stat-visits">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Συνολικά Έσοδα</div>
-        <div class="stat-value accent" id="stat-revenue">0,00 €</div>
-      </div>
-    </div>
-
     <div class="toolbar">
       <input type="text" id="search-customers" class="search-input" placeholder="🔍 Αναζήτηση με όνομα, επίθετο ή τηλέφωνο..." />
     </div>
@@ -925,6 +916,32 @@
       <div>
         <h1 class="page-title">Στατιστικά Οχημάτων</h1>
         <p class="page-subtitle">Συνολικό ποσό και ποσά ανά έτος για κάθε όχημα</p>
+      </div>
+    </div>
+
+    <div class="stats-toolbar">
+      <label for="stats-year">Έτος στατιστικών</label>
+      <select id="stats-year">
+        <option value="">Όλα τα έτη</option>
+      </select>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Σύνολο Πελατών</div>
+        <button type="button" class="stat-value accent" id="stat-customers" data-action="stats-customers" title="Προβολή πελατών">0</button>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Σύνολο Οχημάτων</div>
+        <button type="button" class="stat-value" id="stat-vehicles" data-action="stats-vehicles" title="Προβολή οχημάτων">0</button>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Επισκέψεις</div>
+        <button type="button" class="stat-value" id="stat-visits" data-action="stats-visits" title="Προβολή επισκέψεων">0</button>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Συνολικά Έσοδα</div>
+        <div class="stat-value accent" id="stat-revenue">0,00 €</div>
       </div>
     </div>
 
@@ -1207,6 +1224,12 @@
     appointments: { key: 'dueDate', dir: 'asc' },
   };
 
+  const listYearFilters = {
+    customers: '',
+    vehicles: '',
+    visits: '',
+  };
+
   // ========== PAGINATION ==========
   const PAGE_SIZE = 100;
   const pageState = {
@@ -1487,6 +1510,7 @@
   // ========== NAVIGATION ==========
   document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.addEventListener('click', () => {
+      clearListYearFilter(btn.dataset.view);
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       btn.classList.add('active');
@@ -1566,6 +1590,7 @@
     const tbody = document.getElementById('customers-tbody');
     const s = sortState.customers;
     const list = state.customers.filter(c => {
+      if (listYearFilters.customers && getYear(c.createdAt) !== listYearFilters.customers) return false;
       if (!q) return true;
       return (c.firstName + ' ' + c.lastName + ' ' + c.phone).toLowerCase().includes(q);
     }).sort((a, b) => {
@@ -1691,6 +1716,7 @@
     const tbody = document.getElementById('vehicles-tbody');
     const s = sortState.vehicles;
     const list = state.vehicles.filter(v => {
+      if (listYearFilters.vehicles && getYear(v.createdAt) !== listYearFilters.vehicles) return false;
       if (!q) return true;
       const c = getCustomer(v.customerId);
       const blob = `${v.plate} ${v.vin} ${v.brand} ${v.model} ${customerName(c)}`.toLowerCase();
@@ -1812,6 +1838,7 @@
     const tbody = document.getElementById('visits-tbody');
     const s = sortState.visits;
     const list = state.visits.filter(vi => {
+      if (listYearFilters.visits && getYear(vi.date || vi.createdAt) !== listYearFilters.visits) return false;
       if (!q) return true;
       const c = getCustomer(vi.customerId);
       const v = getVehicle(vi.vehicleId);
@@ -2127,11 +2154,14 @@
     else if (action === 'delete-visit') deleteVisit(el.dataset.id);
     else if (action === 'archive-appointment') archiveAppointment(el.dataset.vehicleId, el.dataset.lastVisitDate, el.dataset.type);
     else if (action === 'unarchive-appointment') unarchiveAppointment(el.dataset.id);
+    else if (action === 'stats-customers') goToStatsFilteredList('customers');
+    else if (action === 'stats-vehicles') goToStatsFilteredList('vehicles');
+    else if (action === 'stats-visits') goToStatsFilteredList('visits');
   });
 
   // ========== STATS ==========
   function renderStatsYearOptions() {
-    const select = document.getElementById('customer-stats-year');
+    const select = document.getElementById('stats-year');
     const selected = select.value;
     const years = new Set();
     state.customers.forEach(c => { const year = getYear(c.createdAt); if (year) years.add(year); });
@@ -2146,7 +2176,7 @@
 
   function renderStats() {
     renderStatsYearOptions();
-    const selectedYear = document.getElementById('customer-stats-year').value;
+    const selectedYear = document.getElementById('stats-year').value;
     const customers = selectedYear
       ? state.customers.filter(c => getYear(c.createdAt) === selectedYear)
       : state.customers;
@@ -2162,7 +2192,7 @@
     const revenue = visits.reduce((s, v) => s + (Number(v.amount) || 0), 0);
     document.getElementById('stat-revenue').textContent = fmtMoney(revenue);
   }
-  document.getElementById('customer-stats-year').addEventListener('change', renderStats);
+  document.getElementById('stats-year').addEventListener('change', renderStats);
 
   // ========== RENDER ALL ==========
   function renderAll() {
@@ -2184,9 +2214,29 @@
     if (target) target.classList.add('active');
   }
 
+  function selectedStatsYear() {
+    return document.getElementById('stats-year').value;
+  }
+
+  function clearListYearFilter(viewName) {
+    if (listYearFilters[viewName] !== undefined) listYearFilters[viewName] = '';
+  }
+
+  function goToStatsFilteredList(viewName) {
+    const selectedYear = selectedStatsYear();
+    listYearFilters[viewName] = selectedYear;
+    pageState[viewName] = 1;
+    const search = document.getElementById('search-' + viewName);
+    if (search) search.value = '';
+    switchView(viewName);
+    pageRenderers[viewName]();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function goToVehiclesForCustomer(customerId) {
     const c = getCustomer(customerId);
     if (!c) return;
+    clearListYearFilter('vehicles');
     switchView('vehicles');
     const input = document.getElementById('search-vehicles');
     input.value = customerName(c);
@@ -2197,6 +2247,7 @@
   function goToVisitsForVehicle(vehicleId) {
     const v = getVehicle(vehicleId);
     if (!v) return;
+    clearListYearFilter('visits');
     switchView('visits');
     const input = document.getElementById('search-visits');
     input.value = v.plate;
