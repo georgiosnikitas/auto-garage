@@ -1382,7 +1382,14 @@
   };
   const LICENSE_STORAGE = 'autoGarageLicense_v1';
   const DEMO_FLAG = 'autoGarageDemoMode';
-  function isDemoMode() { return localStorage.getItem(DEMO_FLAG) === '1'; }
+  // Demo mode is only meaningful while the license gate is enabled.
+  // When the gate is disabled, we always treat the app as fully unlocked
+  // so no buttons or actions are restricted, even if a stale demo flag
+  // is still present in localStorage.
+  function isDemoMode() {
+    if (!LICENSE_CONFIG.enabled) return false;
+    return localStorage.getItem(DEMO_FLAG) === '1';
+  }
 
   // Lock the app immediately if the gate is enabled — we'll unlock
   // once a valid license is detected (or after successful activation).
@@ -1575,8 +1582,10 @@
     const banner = document.getElementById('demo-banner');
     const buy = document.getElementById('demo-banner-buy');
     if (!banner) return;
-    banner.hidden = !on;
-    document.body.classList.toggle('demo-mode', !!on);
+    // Demo mode only has meaning while the license gate is enabled.
+    const effective = !!on && !!LICENSE_CONFIG.enabled;
+    banner.hidden = !effective;
+    document.body.classList.toggle('demo-mode', effective);
     if (buy) buy.href = LICENSE_CONFIG.purchaseUrl || '#';
   }
   async function loadSampleData() {
@@ -1696,7 +1705,14 @@
     'delete-customer','delete-vehicle','delete-visit',
   ]);
   function bootLicenseGate() {
-    if (!LICENSE_CONFIG.enabled) { unlockApp(); return; }
+    if (!LICENSE_CONFIG.enabled) {
+      // Gate disabled: clear any leftover demo state so the app is
+      // fully unlocked and no actions are blocked.
+      if (isDemoMode()) localStorage.removeItem(DEMO_FLAG);
+      applyDemoBanner(false);
+      unlockApp();
+      return;
+    }
     refreshLicenseManageButton();
     const rec = getLicenseRecord();
     if (rec) {
@@ -3058,6 +3074,15 @@
   // - If a valid license exists (within grace), the app boots immediately.
   // - Otherwise the overlay is shown and the app stays locked until
   //   activation succeeds (which calls unlockApp() → renderAll()).
+  // Defensive cleanup: if the gate is disabled, make sure no stale
+  // demo state (localStorage flag or body class) survives from a
+  // previous session where the gate was enabled.
+  if (!LICENSE_CONFIG.enabled) {
+    localStorage.removeItem(DEMO_FLAG);
+    document.body.classList.remove('demo-mode');
+    const banner = document.getElementById('demo-banner');
+    if (banner) banner.hidden = true;
+  }
   bootLicenseGate();
 
   // Register the service worker (PWA + offline support).
