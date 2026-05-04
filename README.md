@@ -2,7 +2,7 @@
 
 A self-contained web application for managing an auto repair garage. Track customers, vehicles, repair visits, and appointments — all running entirely in the browser with no backend required.
 
-🌐 **Live demo:** https://auto-garage.pages.dev/ <!-- update after Cloudflare Pages deploy -->
+🌐 **Live demo:** https://auto-garage.<your-subdomain>.workers.dev <!-- update after Workers Builds deploy -->
 
 ## Features
 
@@ -31,27 +31,32 @@ A self-contained web application for managing an auto repair garage. Track custo
 | [sw.js](sw.js) | Service worker (offline cache of the app shell). |
 | [icon.svg](icon.svg) | App icon used by the manifest. |
 | [sample-data.json](sample-data.json) | Sample dataset for demo / testing. |
-| [_headers](_headers) | Cloudflare Pages HTTP headers (cache + security). |
-| [_redirects](_redirects) | Cloudflare Pages redirect from `/` to the app. |
+| [_headers](_headers) | HTTP headers (cache + security). |
+| [_redirects](_redirects) | URL redirects (e.g. `/` → the app). |
+| [wrangler.toml](wrangler.toml) | Cloudflare Workers / Static Assets config. |
 
-## Deploying to Cloudflare Pages
+## Deploying to Cloudflare Workers Builds
 
-The app is fully static — no build step required.
+The app is deployed as static assets on a Cloudflare Worker — no build step required. Cloudflare Pages and Workers were unified into **Workers Builds**, and this repo uses that native flow.
 
 1. Push the repo to GitHub.
-2. In the Cloudflare dashboard: **Workers & Pages → Create application → Pages → Connect to Git**.
+2. In the Cloudflare dashboard: **Workers & Pages → Create → Workers → Connect to Git**.
 3. Select the repository and branch (`main`).
 4. Build settings:
-   - **Framework preset:** `None`
    - **Build command:** *(leave empty)*
-   - **Build output directory:** `/` (repo root)
-5. Save & deploy. The site will be live at `https://<project>.pages.dev` within ~30 seconds. Every push to `main` redeploys automatically; PRs get preview deployments.
+   - **Deploy command:** `npx wrangler deploy`
+   - **Root directory:** `/`
+5. Save & deploy. The site will be live at `https://auto-garage.<your-subdomain>.workers.dev` within ~30 seconds. Every push to `main` redeploys automatically.
+
+The served files and routing are configured in [wrangler.toml](wrangler.toml) via the `[assets]` block (`directory = "."`).
 
 ### Custom domain
 
-In the Pages project: **Custom domains → Set up a custom domain**. Cloudflare provisions the TLS certificate automatically.
+In the Worker project: **Settings → Domains & Routes → Add**. Cloudflare provisions the TLS certificate automatically.
 
 ### Headers & redirects
+
+Workers Static Assets reads the same [_headers](_headers) and [_redirects](_redirects) files that Cloudflare Pages used:
 
 - [_headers](_headers) sets `Cache-Control: no-cache` for `sw.js` so service worker updates propagate immediately, and adds basic security headers.
 - [_redirects](_redirects) makes `/` send users to [auto-garage.html](auto-garage.html). [index.html](index.html) remains as a fallback for any host that doesn't honor `_redirects`.
@@ -70,7 +75,7 @@ After the first visit the app is cached and works fully **offline**.
 
 ## Updating the cached version
 
-The service worker caches the app shell. When you change [auto-garage.html](auto-garage.html), bump `CACHE_VERSION` in [sw.js](sw.js) so existing users receive the new version on their next visit. The Cloudflare [_headers](_headers) file already disables caching of `sw.js` itself, so updates propagate as soon as the deploy lands.
+The service worker caches the app shell. When you change [auto-garage.html](auto-garage.html), bump `CACHE_VERSION` in [sw.js](sw.js) so existing users receive the new version on their next visit. The [_headers](_headers) file already disables caching of `sw.js` itself, so updates propagate as soon as the deploy lands.
 
 ## Tech
 
@@ -108,7 +113,7 @@ The gate is controlled by the `LICENSE_CONFIG` block in [auto-garage.html](auto-
    };
    ```
 
-3. Commit & push — Cloudflare Pages will redeploy automatically.
+3. Commit & push — Cloudflare Workers Builds will redeploy automatically.
 
 ### How it works
 
@@ -137,4 +142,4 @@ Set `LICENSE_CONFIG.enabled = false` to ship the app without any activation prom
 ### Caveats
 
 - This is a **deterrent**, not DRM. The app is shipped as static HTML — a determined user can extract and run it. Acceptable for honor-system / B2B sales.
-- For piracy-resistant licensing or recurring subscriptions, gate the HTML download itself with a [Cloudflare Pages Function](https://developers.cloudflare.com/pages/functions/) that validates the license server-side before serving [auto-garage.html](auto-garage.html).
+- For piracy-resistant licensing or recurring subscriptions, gate the HTML download itself by adding a Worker handler in [wrangler.toml](wrangler.toml) (`main = "src/index.js"`) that validates the license server-side before serving [auto-garage.html](auto-garage.html).

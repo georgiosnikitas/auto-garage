@@ -701,6 +701,24 @@
   }
   .vehicle-stat-title { font-weight: 700; font-size: 1.05rem; }
   .vehicle-stat-sub { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+  .vehicle-stat-last { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+  .vehicle-stat-last-link {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: var(--accent);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .vehicle-stat-last-link:hover { filter: brightness(1.18); }
+  .vehicle-stat-last-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
   .year-row {
     display: flex;
     justify-content: space-between;
@@ -709,6 +727,7 @@
   }
   .year-label { color: var(--muted); }
   .year-amount { font-weight: 600; }
+  .year-meta { font-weight: 600; color: var(--muted); }
   .total-row {
     display: flex;
     justify-content: space-between;
@@ -1263,7 +1282,7 @@
     <div class="brand-stats-card" id="model-stats-card" hidden>
       <div class="brand-stats-title">
         <span id="model-stats-title-text">Οχήματα ανά Μοντέλο</span>
-        <button type="button" id="model-stats-clear" class="badge badge-link" data-action="stats-brand-clear" hidden>× Καθαρισμός μάρκας</button>
+        <button type="button" id="model-stats-clear" class="badge badge-link" data-action="stats-brand" data-brand="" hidden>× Καθαρισμός μάρκας</button>
       </div>
       <div class="brand-stats-list" id="model-stats-list"></div>
     </div>
@@ -2929,7 +2948,17 @@
   function renderReports() {
     const q = document.getElementById('search-reports').value.toLowerCase().trim();
     const container = document.getElementById('reports-container');
+    const selectedYear = selectedStatsYear();
     const list = state.vehicles.filter(v => {
+      if (selectedStatsBrand) {
+        const brand = (v.brand || '').trim() || '—';
+        if (brand !== selectedStatsBrand) return false;
+      }
+      if (selectedStatsModel) {
+        const model = (v.model || '').trim() || '—';
+        if (model !== selectedStatsModel) return false;
+      }
+      if (selectedYear && getYear(v.createdAt) !== selectedYear) return false;
       if (!q) return true;
       const c = getCustomer(v.customerId);
       return `${v.plate} ${v.brand} ${v.model} ${customerName(c)}`.toLowerCase().includes(q);
@@ -2940,15 +2969,32 @@
       return;
     }
 
+    const lastVisitTime = (vehicleId) => {
+      let max = -Infinity;
+      visitsOfVehicle(vehicleId).forEach(vi => {
+        const d = parseLocalDate(vi.date);
+        const t = d ? d.getTime() : Number.NaN;
+        if (Number.isFinite(t) && t > max) max = t;
+      });
+      return max;
+    };
+    list.sort((a, b) => {
+      const diff = lastVisitTime(b.id) - lastVisitTime(a.id);
+      if (diff) return diff;
+      return String(a.plate || '').localeCompare(String(b.plate || ''), 'el');
+    });
+
     container.innerHTML = list.map(v => {
       const c = getCustomer(v.customerId);
       const visits = visitsOfVehicle(v.id);
       const total = visits.reduce((s, vi) => s + (Number(vi.amount) || 0), 0);
       const byYear = {};
+      let lastVisit = null;
       visits.forEach(vi => {
         const d = parseLocalDate(vi.date);
         const y = d ? d.getFullYear() : 'Άγνωστο';
         byYear[y] = (byYear[y] || 0) + (Number(vi.amount) || 0);
+        if (d && (!lastVisit || d > lastVisit.date)) lastVisit = { date: d, visit: vi };
       });
       const years = Object.keys(byYear).sort((a, b) => Number(b) - Number(a));
 
@@ -2956,11 +3002,16 @@
         ? years.map(y => `<div class="year-row"><span class="year-label">📅 ${y}</span><span class="year-amount">${fmtMoney(byYear[y])}</span></div>`).join('')
         : `<div class="year-row" style="color:var(--muted)">Καμία επίσκεψη</div>`;
 
+      const lastVisitRow = lastVisit
+        ? `<div class="vehicle-stat-last">🕒 Τελευταία επίσκεψη: <button type="button" class="vehicle-stat-last-link" data-action="edit-visit" data-id="${escapeHtml(lastVisit.visit.id)}" title="Άνοιγμα επίσκεψης (${escapeHtml(lastVisit.visit.type || '—')})">${escapeHtml(fmtDate(lastVisit.visit.date))}</button></div>`
+        : '';
+
       return `<div class="vehicle-stat-card">
         <div class="vehicle-stat-header">
           <div>
             <div class="vehicle-stat-title">🔧 ${escapeHtml(v.plate)}</div>
             <div class="vehicle-stat-sub">${escapeHtml(v.brand)} ${escapeHtml(v.model)} • ${escapeHtml(customerName(c))}</div>
+            ${lastVisitRow}
           </div>
         </div>
         ${yearRows}
@@ -2994,8 +3045,7 @@
     'stats-vehicles': () => goToStatsFilteredList('vehicles'),
     'stats-visits': () => goToStatsFilteredList('visits'),
     'stats-brand': el => toggleStatsBrand(el.dataset.brand),
-    'stats-brand-clear': () => toggleStatsBrand(''),
-    'stats-model': el => goToVehiclesByBrand(el.dataset.model),
+    'stats-model': el => toggleStatsModel(el.dataset.model),
   };
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-action]');
@@ -3011,6 +3061,7 @@
   });
 
   let selectedStatsBrand = '';
+  let selectedStatsModel = '';
 
   // ========== STATS ==========
   function renderStatsYearOptions() {
@@ -3043,6 +3094,8 @@
       const key = raw || '—';
       counts.set(key, (counts.get(key) || 0) + 1);
     });
+    // Clear a previously selected brand if it disappeared from the data
+    // (e.g. last vehicle of that brand deleted, or year filter excludes it).
     if (selectedStatsBrand && !counts.has(selectedStatsBrand)) selectedStatsBrand = '';
     const total = vehicles.length;
     const rows = [...counts.entries()]
@@ -3070,6 +3123,7 @@
     if (!selectedStatsBrand || !vehicles.length) {
       card.hidden = true;
       list.innerHTML = '';
+      selectedStatsModel = '';
       return;
     }
     const filtered = vehicles.filter(v => ((v.brand || '').trim() || '—') === selectedStatsBrand);
@@ -3085,6 +3139,8 @@
       const model = (v.model || '').trim();
       counts.set(model || '—', (counts.get(model || '—') || 0) + 1);
     });
+    // Clear a previously selected model if it no longer exists for the current brand/year.
+    if (selectedStatsModel && !counts.has(selectedStatsModel)) selectedStatsModel = '';
     const total = filtered.length;
     const rows = [...counts.entries()]
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'el'));
@@ -3092,8 +3148,8 @@
     list.innerHTML = rows.map(([label, count]) => {
       const pct = total ? Math.round((count / total) * 100) : 0;
       const widthPct = max ? Math.round((count / max) * 100) : 0;
-      const navLabel = label !== '—' ? `${selectedStatsBrand} ${label}` : selectedStatsBrand;
-      return `<button type="button" class="brand-stat-row" data-action="stats-model" data-model="${escapeHtml(navLabel)}" title="Προβολή οχημάτων ${escapeHtml(navLabel)}">
+      const isSelected = label === selectedStatsModel;
+      return `<button type="button" class="brand-stat-row${isSelected ? ' selected' : ''}" data-action="stats-model" data-model="${escapeHtml(label)}" aria-pressed="${isSelected}" title="Φιλτράρισμα οχημάτων μοντέλου ${escapeHtml(label)}">
         <span class="brand-stat-name">${escapeHtml(label)}</span>
         <span class="brand-stat-count">${count}<small>${pct}%</small></span>
         <span class="brand-stat-bar"><span class="brand-stat-bar-fill" style="width:${widthPct}%"></span></span>
@@ -3124,7 +3180,9 @@
   }
   document.getElementById('stats-year').addEventListener('change', () => {
     selectedStatsBrand = '';
+    selectedStatsModel = '';
     renderStats();
+    renderReports();
   });
 
   // ========== RENDER ALL ==========
@@ -3172,22 +3230,6 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function toggleStatsBrand(brand) {
-    selectedStatsBrand = !brand || selectedStatsBrand === brand ? '' : brand;
-    renderStats();
-  }
-
-  function goToVehiclesByBrand(brand) {
-    const selectedYear = selectedStatsYear();
-    listYearFilters['vehicles'] = selectedYear;
-    pageState['vehicles'] = 1;
-    const input = document.getElementById('search-vehicles');
-    if (input) input.value = brand && brand !== '—' ? brand : '';
-    switchView('vehicles');
-    renderVehicles();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
   function goToVehiclesForCustomer(customerId) {
     const c = getCustomer(customerId);
     if (!c) return;
@@ -3197,6 +3239,19 @@
     input.value = customerName(c);
     renderVehicles();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function toggleStatsBrand(brand) {
+    selectedStatsBrand = !brand || selectedStatsBrand === brand ? '' : brand;
+    selectedStatsModel = '';
+    renderStats();
+    renderReports();
+  }
+
+  function toggleStatsModel(model) {
+    selectedStatsModel = !model || selectedStatsModel === model ? '' : model;
+    renderStats();
+    renderReports();
   }
 
   function goToVisitsForVehicle(vehicleId) {
