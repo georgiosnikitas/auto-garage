@@ -312,6 +312,8 @@
     align-items: center;
     gap: 8px;
   }
+  /* The `hidden` attribute must always win over the `.btn` display rule. */
+  .btn[hidden] { display: none !important; }
   .btn-primary {
     background: var(--accent-grad);
     color: white;
