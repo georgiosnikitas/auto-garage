@@ -2,7 +2,7 @@
 
 A self-contained web application for managing an auto repair garage. Track customers, vehicles, repair visits, and appointments — all running entirely in the browser with no backend required.
 
-🌐 **Live demo:** https://auto-garage.georgiosnikitas.workers.dev/
+🌐 **Live:** https://auto-garage.georgiosnikitas.workers.dev/
 
 ## Features
 
@@ -37,7 +37,7 @@ A self-contained web application for managing an auto repair garage. Track custo
 
 ## Deploying to Cloudflare Workers Builds
 
-The app is deployed as static assets on a Cloudflare Worker — no build step required. Cloudflare Pages and Workers were unified into **Workers Builds**, and this repo uses that native flow.
+The app is deployed as static assets on a Cloudflare Worker — no build step required. This repo uses the native **Workers Builds** flow.
 
 1. Push the repo to GitHub.
 2. In the Cloudflare dashboard: **Workers & Pages → Create → Workers → Connect to Git**.
@@ -56,7 +56,7 @@ In the Worker project: **Settings → Domains & Routes → Add**. Cloudflare pro
 
 ### Headers & redirects
 
-Workers Static Assets reads the same [_headers](_headers) and [_redirects](_redirects) files that Cloudflare Pages used:
+Workers Static Assets reads [_headers](_headers) and [_redirects](_redirects):
 
 - [_headers](_headers) sets `Cache-Control: no-cache` for `sw.js` so service worker updates propagate immediately, and adds basic security headers.
 - [_redirects](_redirects) makes `/` send users to [auto-garage.html](auto-garage.html). [index.html](index.html) remains as a fallback for any host that doesn't honor `_redirects`.

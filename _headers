@@ -1,5 +1,5 @@
-# Cloudflare Pages headers
-# https://developers.cloudflare.com/pages/configuration/headers/
+# Cloudflare Workers Static Assets headers
+# https://developers.cloudflare.com/workers/static-assets/headers/
 
 # Never cache the service worker — the browser must always re-check it
 # so users get the latest CACHE_VERSION on the next visit.
