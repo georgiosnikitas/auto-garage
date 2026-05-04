@@ -1641,14 +1641,17 @@
       });
     }
     const vehicles = [];
+    // Greek license plates only use the 14 letters that are visually
+    // identical in the Greek and Latin alphabets. We emit the Latin
+    // ones here so the sample data is portable across locales.
+    const PLATE_LETTERS = 'ABEZHIKMNOPTYX';
+    const pickLetter = () => PLATE_LETTERS.charAt(Math.floor(Math.random() * PLATE_LETTERS.length));
     customers.forEach((c, idx) => {
       const count = 1 + (idx % 2); // 1 or 2 vehicles per customer
       for (let j = 0; j < count; j++) {
         const [brand, models] = pick(brands);
         const yr = 2010 + Math.floor(Math.random() * 14);
-        const plate = String.fromCharCode(913 + Math.floor(Math.random() * 24)) +
-                      String.fromCharCode(913 + Math.floor(Math.random() * 24)) +
-                      String.fromCharCode(913 + Math.floor(Math.random() * 24)) +
+        const plate = pickLetter() + pickLetter() + pickLetter() +
                       '-' + (1000 + Math.floor(Math.random() * 8999));
         vehicles.push({
           id: uid(),
