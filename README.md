@@ -67,7 +67,9 @@ The UI is in **Greek (el)**.
 
 ## Selling licenses (optional)
 
-The app ships with a built-in **license-key gate** (disabled by default) that integrates with [Lemon Squeezy](https://www.lemonsqueezy.com/)'s public license API — no backend required. Lemon Squeezy is the merchant of record, so it handles EU/Greek VAT for you.
+The app ships with a built-in **license-key gate** that integrates with [Lemon Squeezy](https://www.lemonsqueezy.com/)'s public license API — no backend required. Lemon Squeezy is the merchant of record, so it handles EU/Greek VAT for you.
+
+The gate is controlled by the `LICENSE_CONFIG` block in [auto-garage.html](auto-garage.html). Set `enabled: false` to disable it entirely (the app then runs without any activation prompt).
 
 ### One-time setup
 
@@ -77,7 +79,7 @@ The app ships with a built-in **license-key gate** (disabled by default) that in
    - Set activation limit (e.g. `1` for "one device per license") and expiration policy.
    - Publish and copy the product's **numeric ID** + the public **buy URL**.
 
-2. **Enable the gate** in [auto-garage.html](auto-garage.html). Find `LICENSE_CONFIG` near the top of the `<script>` and set:
+2. **Configure the gate** in [auto-garage.html](auto-garage.html). Find `LICENSE_CONFIG` near the top of the `<script>` and set:
    ```js
    const LICENSE_CONFIG = {
      enabled: true,

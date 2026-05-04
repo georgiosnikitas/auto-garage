@@ -1,6 +1,6 @@
 // Auto Garage — Service Worker
 // Bump CACHE_VERSION whenever app shell files change to force an update.
-const CACHE_VERSION = 'auto-garage-v2';
+const CACHE_VERSION = 'auto-garage-v4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -25,13 +25,31 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Cache-first for same-origin GET requests; fall back to network and cache the response.
+// Network-first for navigations (so users get fresh HTML when online,
+// without requiring a CACHE_VERSION bump for every change).
+// Cache-first for other same-origin GET requests; fall back to network
+// and cache the response.
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(CACHE_VERSION).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((cached) => cached || caches.match('./auto-garage.html')))
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(req).then((cached) => {
@@ -45,7 +63,6 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => {
-          // Offline fallback: serve the app shell for navigations.
           if (req.mode === 'navigate') return caches.match('./auto-garage.html');
         });
     })

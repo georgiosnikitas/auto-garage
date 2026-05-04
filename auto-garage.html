@@ -2,6 +2,7 @@
 <html lang="el">
 <head>
 <meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://api.lemonsqueezy.com; manifest-src 'self' data:; base-uri 'none'; form-action 'self';" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Auto Garage — Σύστημα Διαχείρισης Συνεργείου</title>
 <meta name="theme-color" content="#6366f1" />
@@ -813,6 +814,12 @@
     animation: fadeIn 0.2s;
   }
   .license-overlay[hidden] { display: none; }
+  body.license-locked > header,
+  body.license-locked > main {
+    pointer-events: none;
+    user-select: none;
+    filter: blur(4px);
+  }
   .license-card {
     background: var(--card-solid);
     border: 1px solid var(--border);
@@ -870,7 +877,7 @@
 <body>
 
 <!-- License gate (hidden by default; shown when LICENSE_CONFIG.enabled and not activated) -->
-<div class="license-overlay" id="license-overlay" hidden>
+<div class="license-overlay" id="license-overlay" role="dialog" aria-modal="true" aria-labelledby="license-title" aria-describedby="license-subtitle" hidden>
   <div class="license-card">
     <div class="license-icon">🔐</div>
     <h2 id="license-title">Ενεργοποίηση Άδειας</h2>
@@ -1123,7 +1130,7 @@
 
 <!-- Customer Modal -->
 <div class="modal-overlay" id="customer-modal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="customer-modal-title">
     <div class="modal-header">
       <h2 class="modal-title" id="customer-modal-title">Νέος Πελάτης</h2>
       <button class="modal-close" data-action="close-modal" data-modal="customer-modal" aria-label="Κλείσιμο">×</button>
@@ -1160,7 +1167,7 @@
 
 <!-- Vehicle Modal -->
 <div class="modal-overlay" id="vehicle-modal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="vehicle-modal-title">
     <div class="modal-header">
       <h2 class="modal-title" id="vehicle-modal-title">Νέο Όχημα</h2>
       <button class="modal-close" data-action="close-modal" data-modal="vehicle-modal" aria-label="Κλείσιμο">×</button>
@@ -1171,9 +1178,9 @@
         <div class="form-group">
           <label for="vehicle-customer-search">Πελάτης *</label>
           <div class="combo" id="vehicle-customer-combo">
-            <input type="text" id="vehicle-customer-search" class="combo-input" placeholder="Πληκτρολογήστε για αναζήτηση..." autocomplete="off" />
+            <input type="text" id="vehicle-customer-search" class="combo-input" placeholder="Πληκτρολογήστε για αναζήτηση..." autocomplete="off" role="combobox" aria-expanded="false" aria-controls="vehicle-customer-list" aria-autocomplete="list" />
             <input type="hidden" id="vehicle-customerId" />
-            <div class="combo-list" id="vehicle-customer-list"></div>
+            <div class="combo-list" id="vehicle-customer-list" role="listbox"></div>
           </div>
         </div>
         <div class="form-row">
@@ -1221,7 +1228,7 @@
 
 <!-- Visit Modal -->
 <div class="modal-overlay" id="visit-modal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="visit-modal-title">
     <div class="modal-header">
       <h2 class="modal-title" id="visit-modal-title">Νέα Επίσκεψη</h2>
       <button class="modal-close" data-action="close-modal" data-modal="visit-modal" aria-label="Κλείσιμο">×</button>
@@ -1232,9 +1239,9 @@
         <div class="form-group">
           <label for="visit-customer-search">Πελάτης *</label>
           <div class="combo" id="visit-customer-combo">
-            <input type="text" id="visit-customer-search" class="combo-input" placeholder="Πληκτρολογήστε για αναζήτηση..." autocomplete="off" />
+            <input type="text" id="visit-customer-search" class="combo-input" placeholder="Πληκτρολογήστε για αναζήτηση..." autocomplete="off" role="combobox" aria-expanded="false" aria-controls="visit-customer-list" aria-autocomplete="list" />
             <input type="hidden" id="visit-customerId" />
-            <div class="combo-list" id="visit-customer-list"></div>
+            <div class="combo-list" id="visit-customer-list" role="listbox"></div>
           </div>
         </div>
         <div class="form-group">
@@ -1279,6 +1286,7 @@
 </div>
 
 <script>
+  'use strict';
   // ========== THEME ==========
   const THEME_KEY = 'autoGarageTheme';
   function applyTheme(theme) {
@@ -1327,8 +1335,13 @@
       headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams(params),
     });
-    if (!res.ok && res.status !== 400) throw new Error('Σφάλμα σύνδεσης (' + res.status + ').');
-    return res.json();
+    let json = null;
+    try { json = await res.json(); } catch { /* non-JSON or empty body */ }
+    if (!res.ok && res.status !== 400) {
+      const msg = (json && json.error) || ('Σφάλμα σύνδεσης (' + res.status + ').');
+      throw new Error(msg);
+    }
+    return json || {};
   }
   function showLicenseOverlay(opts) {
     opts = opts || {};
@@ -1376,9 +1389,13 @@
       if (buyAnchor) buyAnchor.parentElement.firstChild.textContent = 'Δεν έχετε άδεια; ';
     }
     overlay.hidden = false;
+    document.body.classList.add('license-locked');
+    document.querySelectorAll('body > header, body > main').forEach(el => { el.inert = true; });
   }
   function hideLicenseOverlay() {
     document.getElementById('license-overlay').hidden = true;
+    document.body.classList.remove('license-locked');
+    document.querySelectorAll('body > header, body > main').forEach(el => { el.inert = false; });
   }
   async function activateLicenseKey(key) {
     const instanceName = 'Auto Garage @ ' + (navigator.platform || 'web') + ' / ' + new Date().toISOString().slice(0, 10);
@@ -1464,7 +1481,7 @@
     refreshLicenseManageButton();
     const rec = getLicenseRecord();
     if (!rec) { showLicenseOverlay({}); return; }
-    const graceMs = LICENSE_CONFIG.offlineGraceDays * 86400000;
+    const graceMs = LICENSE_CONFIG.offlineGraceDays * MS_PER_DAY;
     const lastOk = new Date(rec.lastValidatedAt || 0).getTime();
     if (Date.now() - lastOk > graceMs) {
       showLicenseOverlay({ error: 'Παρακαλώ συνδεθείτε στο διαδίκτυο για επαλήθευση της άδειας.', canDeactivate: true });
@@ -1494,6 +1511,7 @@
   // ========== STATE ==========
   const STORAGE_KEY = 'autoGarageData_v1';
   const VISIT_TYPES = new Set(['Μικρό Service', 'Γενικό Service', 'Βλάβη']);
+  const MS_PER_DAY = 86400000;
 
   function loadState() {
     try {
@@ -1513,7 +1531,12 @@
       alert('Αποτυχία αποθήκευσης στον τοπικό χώρο: ' + (err && err.message ? err.message : err));
     }
   }
-  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function uid() {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return crypto.randomUUID();
+    }
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
 
   function debounce(fn, ms = 150) {
     let t;
@@ -1704,7 +1727,12 @@
     document.querySelectorAll(`th.sortable[data-sort^="${view}:"]`).forEach(th => {
       th.classList.remove('sort-asc', 'sort-desc');
       const key = th.dataset.sort.split(':')[1];
-      if (key === s.key) th.classList.add(s.dir === 'asc' ? 'sort-asc' : 'sort-desc');
+      if (key === s.key) {
+        th.classList.add(s.dir === 'asc' ? 'sort-asc' : 'sort-desc');
+        th.setAttribute('aria-sort', s.dir === 'asc' ? 'ascending' : 'descending');
+      } else {
+        th.setAttribute('aria-sort', 'none');
+      }
     });
   }
 
@@ -1820,10 +1848,10 @@
         return (c.firstName + ' ' + c.lastName + ' ' + c.phone).toLowerCase().includes(q);
       });
       if (filtered.length === 0) {
-        list.innerHTML = '<div class="combo-item empty">Κανένας πελάτης</div>';
+        list.innerHTML = '<div class="combo-item empty" role="option" aria-disabled="true">Κανένας πελάτης</div>';
       } else {
         list.innerHTML = filtered.map((c, i) =>
-          `<div class="combo-item${i === activeIdx ? ' active' : ''}" data-id="${escapeHtml(c.id)}">${escapeHtml(customerName(c))} — ${escapeHtml(c.phone)}</div>`
+          `<div class="combo-item${i === activeIdx ? ' active' : ''}" role="option" aria-selected="${i === activeIdx}" data-id="${escapeHtml(c.id)}">${escapeHtml(customerName(c))} — ${escapeHtml(c.phone)}</div>`
         ).join('');
       }
     }
@@ -1832,6 +1860,7 @@
       hidden.value = c.id;
       search.value = customerName(c);
       combo.classList.remove('open');
+      search.setAttribute('aria-expanded', 'false');
       if (onChange) onChange(c.id);
     }
 
@@ -1859,12 +1888,14 @@
       activeIdx = -1;
       render();
       combo.classList.add('open');
+      search.setAttribute('aria-expanded', 'true');
     }, { signal: controller.signal });
     search.addEventListener('input', () => {
       activeIdx = -1;
       hidden.value = '';
       render();
       combo.classList.add('open');
+      search.setAttribute('aria-expanded', 'true');
       if (onChange) onChange('');
     }, { signal: controller.signal });
     search.addEventListener('keydown', (e) => {
@@ -1878,6 +1909,7 @@
         selectActive(e);
       } else if (e.key === 'Escape') {
         combo.classList.remove('open');
+        search.setAttribute('aria-expanded', 'false');
       }
     }, { signal: controller.signal });
     list.addEventListener('mousedown', (e) => {
@@ -1888,7 +1920,10 @@
       if (c) selectItem(c);
     }, { signal: controller.signal });
     const outsideHandler = (e) => {
-      if (!combo.contains(e.target)) combo.classList.remove('open');
+      if (!combo.contains(e.target)) {
+        combo.classList.remove('open');
+        search.setAttribute('aria-expanded', 'false');
+      }
     };
     document.addEventListener('mousedown', outsideHandler, { signal: controller.signal });
 
@@ -1907,15 +1942,17 @@
         hidden.value = '';
         search.value = '';
         combo.classList.remove('open');
+        search.setAttribute('aria-expanded', 'false');
       }
     };
   }
 
   // ========== NAVIGATION ==========
-  document.querySelectorAll('.nav-btn').forEach(btn => {
+  const navButtons = document.querySelectorAll('.nav-btn');
+  navButtons.forEach(btn => {
     btn.addEventListener('click', () => {
       clearListYearFilter(btn.dataset.view);
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      navButtons.forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById('view-' + btn.dataset.view).classList.add('active');
@@ -1924,8 +1961,22 @@
   });
 
   // ========== MODAL ==========
-  function openModal(id) { document.getElementById(id).classList.add('active'); }
-  function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+  let modalLastFocus = null;
+  function openModal(id) {
+    modalLastFocus = document.activeElement;
+    const el = document.getElementById(id);
+    el.classList.add('active');
+    // Focus first focusable element inside the modal.
+    const focusable = el.querySelector('input:not([type=hidden]), select, textarea, button');
+    if (focusable) setTimeout(() => focusable.focus(), 0);
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+    if (modalLastFocus && typeof modalLastFocus.focus === 'function') {
+      modalLastFocus.focus();
+      modalLastFocus = null;
+    }
+  }
   document.querySelectorAll('.modal-overlay').forEach(o => {
     o.addEventListener('click', e => { if (e.target === o) o.classList.remove('active'); });
   });
@@ -1969,6 +2020,7 @@
     };
     if (id) {
       const c = getCustomer(id);
+      if (!c) return;
       Object.assign(c, data);
     } else {
       state.customers.push({ id: uid(), ...data, createdAt: new Date().toISOString() });
@@ -2138,7 +2190,7 @@
         switch (s.key) {
           case 'brandModel': return `${v.brand} ${v.model}`;
           case 'customer': return customerName(getCustomer(v.customerId));
-          case 'year': return v.productionDate ? new Date(v.productionDate).getFullYear() : 0;
+          case 'year': return v.productionDate ? (parseLocalDate(v.productionDate)?.getFullYear() ?? 0) : 0;
           case 'cc': return Number(v.cc) || 0;
           case 'visitCount': return visitsOfVehicle(v.id).length;
           default: return v[s.key];
@@ -2367,7 +2419,7 @@
       const v = it.vehicle;
       const c = it.customer;
       const dueD = parseLocalDate(it.dueDate);
-      const overdueDays = dueD ? Math.floor((today - dueD) / 86400000) : 0;
+      const overdueDays = dueD ? Math.floor((today - dueD) / MS_PER_DAY) : 0;
       const dueBadge = overdueDays > 0
         ? `<span class="badge badge-damage" title="Καθυστέρηση">${fmtDate(it.dueDate)} • ${overdueDays} ημ.</span>`
         : `<span class="badge badge-small">${fmtDate(it.dueDate)} • σήμερα</span>`;
