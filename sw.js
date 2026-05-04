@@ -1,12 +1,13 @@
 // Auto Garage — Service Worker
 // Bump CACHE_VERSION whenever app shell files change to force an update.
-const CACHE_VERSION = 'auto-garage-v5';
+const CACHE_VERSION = 'auto-garage-v6';
 const APP_SHELL = [
   './',
   './index.html',
   './auto-garage.html',
   './manifest.webmanifest',
-  './icon.svg'
+  './icon.svg',
+  './sample-data.json'
 ];
 
 self.addEventListener('install', (event) => {

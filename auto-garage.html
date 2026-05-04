@@ -876,9 +876,63 @@
     font: inherit;
   }
   .license-link-btn:hover { color: var(--danger); }
+
+  /* ========== DEMO BANNER ========== */
+  .demo-banner {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: linear-gradient(90deg, #f59e0b, #ec4899);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    flex-wrap: wrap;
+  }
+  .demo-banner[hidden] { display: none; }
+  .demo-banner a { color: #fff; text-decoration: underline; }
+  .demo-banner button {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.4);
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+  }
+  .demo-banner button:hover { background: rgba(255,255,255,0.3); }
+  body.demo-mode [data-action="new-customer"],
+  body.demo-mode [data-action="new-vehicle"],
+  body.demo-mode [data-action="new-visit"],
+  body.demo-mode #import-btn,
+  body.demo-mode [data-action="edit-customer"],
+  body.demo-mode [data-action="delete-customer"],
+  body.demo-mode [data-action="edit-vehicle"],
+  body.demo-mode [data-action="delete-vehicle"],
+  body.demo-mode [data-action="edit-visit"],
+  body.demo-mode [data-action="delete-visit"],
+  body.demo-mode [data-action="archive-appointment"],
+  body.demo-mode [data-action="unarchive-appointment"] {
+    opacity: 0.5;
+    cursor: not-allowed !important;
+  }
 </style>
 </head>
 <body>
+
+<!-- Demo banner (shown only in demo mode) -->
+<div class="demo-banner" id="demo-banner" hidden>
+  <span>⚠️ Λειτουργία Demo — δεν μπορείτε να αποθηκεύσετε αλλαγές.</span>
+  <a id="demo-banner-buy" href="#" target="_blank" rel="noopener noreferrer">Αγορά άδειας</a>
+  <button type="button" id="demo-banner-activate">Έχω κωδικό άδειας</button>
+</div>
 
 <!-- License gate (hidden by default; shown when LICENSE_CONFIG.enabled and not activated) -->
 <div class="license-overlay" id="license-overlay" role="dialog" aria-modal="true" aria-labelledby="license-title" aria-describedby="license-subtitle" hidden>
@@ -896,6 +950,7 @@
       <button type="submit" class="btn btn-primary" id="license-submit">Ενεργοποίηση</button>
     </form>
     <button type="button" class="btn btn-secondary" id="license-close-btn" style="width: 100%; justify-content: center; margin-top: 8px;" hidden>Κλείσιμο</button>
+    <button type="button" class="btn btn-secondary" id="license-demo-btn" style="width: 100%; justify-content: center; margin-top: 8px;" hidden>Δοκιμή με δείγματα (Demo)</button>
     <p class="license-error" id="license-error" hidden></p>
     <p class="license-meta" id="license-buy-row">
       Δεν έχετε άδεια; <a id="license-buy-link" href="#" target="_blank" rel="noopener noreferrer">Αγορά άδειας</a>
@@ -1323,13 +1378,16 @@
     productId: '1027620',
     purchaseUrl: 'https://app.lemonsqueezy.com/share/1027620',
     offlineGraceDays: 14,
-    // When true, the activation overlay shows a "Κλείσιμο" button
-    // that lets the user dismiss the gate without entering a key
-    // (useful for trials/preview builds). Leave false in production
-    // to hard-block access until a valid license is activated.
-    allowDismiss: false,
+    // When true, the activation overlay shows a "Demo" button that
+    // loads sample data and lets the user explore the app read-only.
+    // Data-modifying actions are blocked and prompt the user to buy.
+    // On successful activation, demo data is wiped so the user starts
+    // fresh.
+    allowDemo: true,
   };
   const LICENSE_STORAGE = 'autoGarageLicense_v1';
+  const DEMO_FLAG = 'autoGarageDemoMode';
+  function isDemoMode() { return localStorage.getItem(DEMO_FLAG) === '1'; }
 
   // Lock the app immediately if the gate is enabled — we'll unlock
   // once a valid license is detected (or after successful activation).
@@ -1392,6 +1450,8 @@
       form.hidden = true;
       info.hidden = false;
       closeBtn.hidden = false;
+      const demoBtn = document.getElementById('license-demo-btn');
+      if (demoBtn) demoBtn.hidden = true;
       buyRow.hidden = false;
       const buyAnchor = document.getElementById('license-buy-link');
       if (buyAnchor) buyAnchor.parentElement.firstChild.textContent = 'Χρειάζεστε επιπλέον άδειες; ';
@@ -1407,9 +1467,13 @@
       subtitle.textContent = 'Εισάγετε τον κωδικό άδειας για να συνεχίσετε.';
       form.hidden = false;
       info.hidden = true;
-      // Show the "Κλείσιμο" button only if explicitly allowed by config.
-      // Otherwise the overlay is non-dismissible until activation succeeds.
-      closeBtn.hidden = !LICENSE_CONFIG.allowDismiss;
+      // The activation overlay is non-dismissible from a fresh start.
+      // The Demo button is the only way to proceed without a key.
+      // If the user is already in demo mode, allow closing so they
+      // can return to the demo session.
+      closeBtn.hidden = !isDemoMode();
+      const demoBtn = document.getElementById('license-demo-btn');
+      if (demoBtn) demoBtn.hidden = !LICENSE_CONFIG.allowDemo || isDemoMode();
       buyRow.hidden = false;
       const buyAnchor = document.getElementById('license-buy-link');
       if (buyAnchor) buyAnchor.parentElement.firstChild.textContent = 'Δεν έχετε άδεια; ';
@@ -1473,10 +1537,18 @@
     errEl.hidden = true;
     try {
       const rec = await activateLicenseKey(key);
+      // Successful activation: wipe any demo data so the user starts
+      // with a clean slate.
+      if (isDemoMode()) {
+        clearAllAppData();
+        applyDemoBanner(false);
+        rebuildIndexes();
+      }
       setLicenseRecord(rec);
       hideLicenseOverlay();
       input.value = '';
       refreshLicenseManageButton();
+      renderAll();
     } catch (err) {
       errEl.textContent = (err && err.message) || 'Σφάλμα ενεργοποίησης.';
       errEl.hidden = false;
@@ -1502,22 +1574,83 @@
     btn.title = getLicenseRecord() ? 'Διαχείριση άδειας' : 'Ενεργοποίηση / Αγορά άδειας';
     btn.setAttribute('aria-label', btn.title);
   }
+
+  // ========== DEMO MODE ==========
+  function applyDemoBanner(on) {
+    const banner = document.getElementById('demo-banner');
+    const buy = document.getElementById('demo-banner-buy');
+    if (!banner) return;
+    banner.hidden = !on;
+    document.body.classList.toggle('demo-mode', !!on);
+    if (buy) buy.href = LICENSE_CONFIG.purchaseUrl || '#';
+  }
+  async function loadSampleData() {
+    // Try to fetch sample-data.json that ships with the app.
+    try {
+      const res = await fetch('./sample-data.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const parsed = await res.json();
+      const incoming = parsed && parsed.data ? parsed.data : parsed;
+      if (!incoming || !Array.isArray(incoming.customers)) {
+        throw new Error('Μη έγκυρο sample-data.json');
+      }
+      state = normalizeState(incoming);
+      saveState();
+      return true;
+    } catch (err) {
+      console.warn('Demo: failed to load sample-data.json', err);
+      alert('Η φόρτωση των δεδομένων Demo απέτυχε. Το Demo λειτουργεί μόνο όταν η εφαρμογή προβάλλεται μέσω web server (http/https).');
+      return false;
+    }
+  }
+  async function enterDemoMode() {
+    const ok = await loadSampleData();
+    if (!ok) return;
+    localStorage.setItem(DEMO_FLAG, '1');
+    applyDemoBanner(true);
+    hideLicenseOverlay();
+  }
+  function clearAllAppData() {
+    // Wipe app-owned localStorage entries; keep theme/blur preferences.
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(DEMO_FLAG);
+    state = { customers: [], vehicles: [], visits: [], archivedAppointments: [] };
+  }
+  function notifyDemoBlocked() {
+    alert('Αυτή η ενέργεια δεν είναι διαθέσιμη στη λειτουργία Demo. Αγοράστε άδεια για να χρησιμοποιήσετε όλες τις λειτουργίες.');
+  }
+  const DEMO_BLOCKED_ACTIONS = new Set([
+    'new-customer','new-vehicle','new-visit',
+    'edit-customer','delete-customer',
+    'edit-vehicle','delete-vehicle',
+    'edit-visit','delete-visit',
+    'archive-appointment','unarchive-appointment',
+  ]);
   function bootLicenseGate() {
     if (!LICENSE_CONFIG.enabled) { unlockApp(); return; }
     refreshLicenseManageButton();
     const rec = getLicenseRecord();
-    if (!rec) { showLicenseOverlay({}); return; }
-    const graceMs = LICENSE_CONFIG.offlineGraceDays * MS_PER_DAY;
-    const lastOk = new Date(rec.lastValidatedAt || 0).getTime();
-    if (Date.now() - lastOk > graceMs) {
-      showLicenseOverlay({ error: 'Παρακαλώ συνδεθείτε στο διαδίκτυο για επαλήθευση της άδειας.', canDeactivate: true });
-    } else {
-      // Already-validated license within the grace window: unlock the
-      // app immediately so the user is not blocked while we re-check
-      // in the background.
-      unlockApp();
+    if (rec) {
+      // A real license takes precedence over any demo flag.
+      if (isDemoMode()) localStorage.removeItem(DEMO_FLAG);
+      applyDemoBanner(false);
+      const graceMs = LICENSE_CONFIG.offlineGraceDays * MS_PER_DAY;
+      const lastOk = new Date(rec.lastValidatedAt || 0).getTime();
+      if (Date.now() - lastOk > graceMs) {
+        showLicenseOverlay({ error: 'Παρακαλώ συνδεθείτε στο διαδίκτυο για επαλήθευση της άδειας.', canDeactivate: true });
+      } else {
+        unlockApp();
+      }
+      backgroundValidateLicense(rec).then(refreshLicenseManageButton);
+      return;
     }
-    backgroundValidateLicense(rec).then(refreshLicenseManageButton);
+    if (isDemoMode()) {
+      // Continue an existing demo session without re-loading sample data.
+      applyDemoBanner(true);
+      unlockApp();
+      return;
+    }
+    showLicenseOverlay({});
   }
 
   // ========== BLUR AMOUNTS ==========
@@ -2664,6 +2797,12 @@
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-action]');
     if (!el) return;
+    if (isDemoMode() && DEMO_BLOCKED_ACTIONS.has(el.dataset.action)) {
+      e.preventDefault();
+      e.stopPropagation();
+      notifyDemoBlocked();
+      return;
+    }
     const handler = actionHandlers[el.dataset.action];
     if (handler) handler(el, e);
   });
@@ -2811,6 +2950,7 @@
 
   document.getElementById('export-btn').addEventListener('click', exportData);
   document.getElementById('import-btn').addEventListener('click', () => {
+    if (isDemoMode()) { notifyDemoBlocked(); return; }
     document.getElementById('import-file').click();
   });
   document.getElementById('import-file').addEventListener('change', (e) => {
@@ -2818,6 +2958,31 @@
     if (file) importData(file);
     e.target.value = '';
   });
+
+  // Demo button on the license overlay.
+  const demoBtn = document.getElementById('license-demo-btn');
+  if (demoBtn) {
+    demoBtn.addEventListener('click', async () => {
+      demoBtn.disabled = true;
+      const original = demoBtn.textContent;
+      demoBtn.textContent = 'Φόρτωση…';
+      try {
+        await enterDemoMode();
+        if (isDemoMode()) {
+          rebuildIndexes();
+          renderAll();
+        }
+      } finally {
+        demoBtn.disabled = false;
+        demoBtn.textContent = original;
+      }
+    });
+  }
+  // Banner "Έχω κωδικό άδειας" → reopen the activation overlay.
+  const demoActivateBtn = document.getElementById('demo-banner-activate');
+  if (demoActivateBtn) {
+    demoActivateBtn.addEventListener('click', () => showLicenseOverlay({}));
+  }
 
   // Boot: initialize the license gate now that renderAll is defined.
   // - If the gate is disabled, the app boots immediately.
