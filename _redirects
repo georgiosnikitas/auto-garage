@@ -1,0 +1,3 @@
+# Cloudflare Pages redirects
+# Serve the app directly at the root URL.
+/    /auto-garage.html    302

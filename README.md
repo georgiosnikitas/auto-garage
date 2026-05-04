@@ -2,7 +2,7 @@
 
 A self-contained web application for managing an auto repair garage. Track customers, vehicles, repair visits, and appointments — all running entirely in the browser with no backend required.
 
-🌐 **Live demo:** https://georgiosnikitas.github.io/auto-garage/
+🌐 **Live demo:** https://auto-garage.pages.dev/ <!-- update after Cloudflare Pages deploy -->
 
 ## Features
 
@@ -25,24 +25,36 @@ A self-contained web application for managing an auto repair garage. Track custo
 
 | File | Purpose |
 | --- | --- |
-| [index.html](index.html) | Redirect entry point for GitHub Pages root URL. |
+| [index.html](index.html) | Fallback redirect entry point. |
 | [auto-garage.html](auto-garage.html) | The full application (HTML + CSS + JS). |
 | [manifest.webmanifest](manifest.webmanifest) | PWA manifest (name, icons, theme). |
 | [sw.js](sw.js) | Service worker (offline cache of the app shell). |
 | [icon.svg](icon.svg) | App icon used by the manifest. |
 | [sample-data.json](sample-data.json) | Sample dataset for demo / testing. |
+| [_headers](_headers) | Cloudflare Pages HTTP headers (cache + security). |
+| [_redirects](_redirects) | Cloudflare Pages redirect from `/` to the app. |
 
-## Deploying to GitHub Pages
+## Deploying to Cloudflare Pages
 
-1. Push this repo to GitHub (already done if you're reading this on `main`).
-2. On GitHub: **Settings → Pages**.
-3. Under **Build and deployment**, set:
-   - **Source:** `Deploy from a branch`
-   - **Branch:** `main` / **Folder:** `/ (root)`
-4. Save. After ~1 minute the app is live at:
-   `https://<your-username>.github.io/auto-garage/`
+The app is fully static — no build step required.
 
-The root URL redirects to [auto-garage.html](auto-garage.html) automatically.
+1. Push the repo to GitHub.
+2. In the Cloudflare dashboard: **Workers & Pages → Create application → Pages → Connect to Git**.
+3. Select the repository and branch (`main`).
+4. Build settings:
+   - **Framework preset:** `None`
+   - **Build command:** *(leave empty)*
+   - **Build output directory:** `/` (repo root)
+5. Save & deploy. The site will be live at `https://<project>.pages.dev` within ~30 seconds. Every push to `main` redeploys automatically; PRs get preview deployments.
+
+### Custom domain
+
+In the Pages project: **Custom domains → Set up a custom domain**. Cloudflare provisions the TLS certificate automatically.
+
+### Headers & redirects
+
+- [_headers](_headers) sets `Cache-Control: no-cache` for `sw.js` so service worker updates propagate immediately, and adds basic security headers.
+- [_redirects](_redirects) makes `/` send users to [auto-garage.html](auto-garage.html). [index.html](index.html) remains as a fallback for any host that doesn't honor `_redirects`.
 
 ## Installing as a PWA
 
@@ -58,7 +70,7 @@ After the first visit the app is cached and works fully **offline**.
 
 ## Updating the cached version
 
-The service worker caches the app shell. When you change [auto-garage.html](auto-garage.html), bump `CACHE_VERSION` in [sw.js](sw.js) so existing users receive the new version on their next visit.
+The service worker caches the app shell. When you change [auto-garage.html](auto-garage.html), bump `CACHE_VERSION` in [sw.js](sw.js) so existing users receive the new version on their next visit. The Cloudflare [_headers](_headers) file already disables caching of `sw.js` itself, so updates propagate as soon as the deploy lands.
 
 ## Tech
 
@@ -96,7 +108,7 @@ The gate is controlled by the `LICENSE_CONFIG` block in [auto-garage.html](auto-
    };
    ```
 
-3. Commit & push — GitHub Pages will redeploy automatically.
+3. Commit & push — Cloudflare Pages will redeploy automatically.
 
 ### How it works
 
@@ -125,4 +137,4 @@ Set `LICENSE_CONFIG.enabled = false` to ship the app without any activation prom
 ### Caveats
 
 - This is a **deterrent**, not DRM. The app is shipped as static HTML — a determined user can extract and run it. Acceptable for honor-system / B2B sales.
-- For piracy-resistant licensing or recurring subscriptions, move to a host with serverless functions (Cloudflare Pages, Netlify, Vercel) and gate the HTML download itself.
+- For piracy-resistant licensing or recurring subscriptions, gate the HTML download itself with a [Cloudflare Pages Function](https://developers.cloudflare.com/pages/functions/) that validates the license server-side before serving [auto-garage.html](auto-garage.html).
