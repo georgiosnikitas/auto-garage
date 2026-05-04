@@ -912,14 +912,9 @@
   body.demo-mode [data-action="new-vehicle"],
   body.demo-mode [data-action="new-visit"],
   body.demo-mode #import-btn,
-  body.demo-mode [data-action="edit-customer"],
   body.demo-mode [data-action="delete-customer"],
-  body.demo-mode [data-action="edit-vehicle"],
   body.demo-mode [data-action="delete-vehicle"],
-  body.demo-mode [data-action="edit-visit"],
-  body.demo-mode [data-action="delete-visit"],
-  body.demo-mode [data-action="archive-appointment"],
-  body.demo-mode [data-action="unarchive-appointment"] {
+  body.demo-mode [data-action="delete-visit"] {
     opacity: 0.5;
     cursor: not-allowed !important;
   }
@@ -1585,23 +1580,100 @@
     if (buy) buy.href = LICENSE_CONFIG.purchaseUrl || '#';
   }
   async function loadSampleData() {
-    // Try to fetch sample-data.json that ships with the app.
+    // 1. Try to fetch the bundled sample-data.json (works on http/https).
     try {
       const res = await fetch('./sample-data.json', { cache: 'no-store' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const parsed = await res.json();
-      const incoming = parsed && parsed.data ? parsed.data : parsed;
-      if (!incoming || !Array.isArray(incoming.customers)) {
-        throw new Error('Μη έγκυρο sample-data.json');
+      if (res.ok) {
+        const parsed = await res.json();
+        const incoming = parsed && parsed.data ? parsed.data : parsed;
+        if (incoming && Array.isArray(incoming.customers)) {
+          state = normalizeState(incoming);
+          saveState();
+          return true;
+        }
       }
-      state = normalizeState(incoming);
-      saveState();
-      return true;
-    } catch (err) {
-      console.warn('Demo: failed to load sample-data.json', err);
-      alert('Η φόρτωση των δεδομένων Demo απέτυχε. Το Demo λειτουργεί μόνο όταν η εφαρμογή προβάλλεται μέσω web server (http/https).');
-      return false;
+    } catch { /* falls through to synthetic dataset */ }
+    // 2. Fallback: generate a small synthetic dataset in-memory so the
+    //    Demo also works when the page is opened from `file://` (where
+    //    fetch is blocked by browser security).
+    state = normalizeState(buildSyntheticDemoData());
+    saveState();
+    return true;
+  }
+  function buildSyntheticDemoData() {
+    const firstNames = ['Γιώργος','Μαρία','Νίκος','Ελένη','Δημήτρης','Σοφία','Κώστας','Αναστασία','Πέτρος','Ιωάννα','Στέλιος','Κατερίνα'];
+    const lastNames = ['Παπαδόπουλος','Γεωργίου','Νικολάου','Κωνσταντίνου','Δημητρίου','Αθανασίου','Ιωάννου','Παπανικολάου'];
+    const brands = [
+      ['Toyota', ['Yaris','Corolla','Auris','RAV4']],
+      ['VW', ['Polo','Golf','Passat','Tiguan']],
+      ['Opel', ['Corsa','Astra','Insignia']],
+      ['Ford', ['Fiesta','Focus','Kuga']],
+      ['Peugeot', ['208','308','3008']],
+      ['Citroen', ['C3','C4']],
+      ['Nissan', ['Micra','Qashqai','Juke']],
+      ['Hyundai', ['i10','i20','i30','Tucson']],
+    ];
+    const visitTypes = ['Μικρό Service','Γενικό Service','Βλάβη'];
+    const extras = ['Αλλαγή λαδιών','Αλλαγή φίλτρων','Έλεγχος φρένων','Ευθυγράμμιση','Αλλαγή τακάκια','Διαγνωστικός έλεγχος',''];
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const pad = (n) => String(n).padStart(2, '0');
+    const isoDate = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
+
+    const customers = [];
+    for (let i = 0; i < 12; i++) {
+      const yr = 2020 + Math.floor(Math.random() * 6);
+      customers.push({
+        id: uid(),
+        firstName: pick(firstNames),
+        lastName: pick(lastNames),
+        phone: '69' + Math.floor(10000000 + Math.random() * 89999999),
+        createdAt: new Date(yr, Math.floor(Math.random() * 12), 1 + Math.floor(Math.random() * 27)).toISOString(),
+      });
     }
+    const vehicles = [];
+    customers.forEach((c, idx) => {
+      const count = 1 + (idx % 2); // 1 or 2 vehicles per customer
+      for (let j = 0; j < count; j++) {
+        const [brand, models] = pick(brands);
+        const yr = 2010 + Math.floor(Math.random() * 14);
+        const plate = String.fromCharCode(913 + Math.floor(Math.random() * 24)) +
+                      String.fromCharCode(913 + Math.floor(Math.random() * 24)) +
+                      String.fromCharCode(913 + Math.floor(Math.random() * 24)) +
+                      '-' + (1000 + Math.floor(Math.random() * 8999));
+        vehicles.push({
+          id: uid(),
+          customerId: c.id,
+          plate,
+          vin: 'VIN' + Math.random().toString(36).toUpperCase().slice(2, 13),
+          brand,
+          model: pick(models),
+          productionDate: isoDate(yr, 1 + Math.floor(Math.random() * 12), 1 + Math.floor(Math.random() * 27)),
+          cc: pick([1000, 1200, 1400, 1600, 1800, 2000]),
+          createdAt: c.createdAt,
+        });
+      }
+    });
+    const visits = [];
+    const now = new Date();
+    vehicles.forEach(v => {
+      const count = 2 + Math.floor(Math.random() * 4); // 2-5 visits
+      for (let k = 0; k < count; k++) {
+        const back = Math.floor(Math.random() * 900); // up to ~2.5 years back
+        const d = new Date(now.getTime() - back * MS_PER_DAY);
+        visits.push({
+          id: uid(),
+          customerId: v.customerId,
+          vehicleId: v.id,
+          type: pick(visitTypes),
+          extraWork: pick(extras),
+          amount: 30 + Math.floor(Math.random() * 470),
+          mileage: 20000 + Math.floor(Math.random() * 200000),
+          date: isoDate(d.getFullYear(), d.getMonth() + 1, d.getDate()),
+          createdAt: d.toISOString(),
+        });
+      }
+    });
+    return { customers, vehicles, visits, archivedAppointments: [] };
   }
   async function enterDemoMode() {
     const ok = await loadSampleData();
@@ -1621,10 +1693,7 @@
   }
   const DEMO_BLOCKED_ACTIONS = new Set([
     'new-customer','new-vehicle','new-visit',
-    'edit-customer','delete-customer',
-    'edit-vehicle','delete-vehicle',
-    'edit-visit','delete-visit',
-    'archive-appointment','unarchive-appointment',
+    'delete-customer','delete-vehicle','delete-visit',
   ]);
   function bootLicenseGate() {
     if (!LICENSE_CONFIG.enabled) { unlockApp(); return; }

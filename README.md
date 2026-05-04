@@ -9,13 +9,14 @@ A self-contained web application for managing an auto repair garage. Track custo
 - **Πελάτες (Customers)** — Manage customer records (name, phone, history).
 - **Οχήματα (Vehicles)** — Track vehicles linked to customers.
 - **Επισκέψεις Επισκευών (Repair Visits)** — Log service visits and repair work.
-- **Ραντεβού (Appointments)** — Schedule and manage upcoming appointments.
-- **Στατιστικά Οχημάτων (Vehicle Statistics)** — View aggregated insights.
+- **Ραντεβού (Appointments)** — Auto-generated reminders (last service + 1 year), with archive / restore.
+- **Στατιστικά Οχημάτων (Vehicle Statistics)** — View aggregated insights and per-year revenue.
 - **Dark / Light theme** with modern gradient UI.
 - **Installable PWA** — works offline after first load (when served over HTTPS).
 - **Local-first** — data persists in browser `localStorage`; no server needed.
 - **Import / Export** — JSON-based data portability (see [sample-data.json](sample-data.json)).
-
+- **License-key gate** — optional Lemon Squeezy integration with hard-block UI and an opt-in **Demo mode**.
+- **Privacy** — `Απόκρυψη ποσών` (👁️) toggle to blur monetary values for over-the-shoulder privacy.
 ## Project Structure
 
 | File | Purpose |
@@ -87,6 +88,7 @@ The gate is controlled by the `LICENSE_CONFIG` block in [auto-garage.html](auto-
      productId: '123456',                                                     // your numeric product id
      purchaseUrl: 'https://your-store.lemonsqueezy.com/buy/your-variant-id',  // public buy URL
      offlineGraceDays: 14,
+     allowDemo: true,                                                          // show "Δοκιμή με δείγματα (Demo)" button
    };
    ```
 
@@ -94,11 +96,23 @@ The gate is controlled by the `LICENSE_CONFIG` block in [auto-garage.html](auto-
 
 ### How it works
 
-- On first launch, an overlay asks for a license key.
+- On first launch, a non-dismissible overlay asks for a license key. The app UI behind the overlay is fully removed from the DOM (`display: none`) — there is no way to interact with the app without activating or entering Demo mode.
 - The key is **activated** against Lemon Squeezy (`POST /v1/licenses/activate`), binding it to this device.
 - The key + instance ID are saved in `localStorage` and re-validated in the background on every launch.
 - Works offline for `offlineGraceDays` between successful validations.
-- Users can move to another device via **Απενεργοποίηση από αυτή τη συσκευή** in the gate.
+- Users can move to another device via **Απενεργοποίηση από αυτή τη συσκευή** in the gate (🔑 button in the header).
+
+### Demo mode (optional)
+
+When `allowDemo: true`, the activation overlay shows a **`Δοκιμή με δείγματα (Demo)`** button:
+
+- Loads [sample-data.json](sample-data.json) when the app is served over `http(s)`; falls back to a generated synthetic dataset when opened from `file://`.
+- A persistent banner at the top of the app indicates Demo mode and offers a buy link.
+- **Read-only-ish:** the user can browse, search, sort, edit existing records, archive / restore appointments, and export the dataset. Creating new customers / vehicles / visits, deleting records, and importing data are blocked with a notification prompting to purchase a license.
+- Demo state persists across reloads via the `autoGarageDemoMode` `localStorage` flag.
+- On a successful license activation from Demo mode, **all demo data is wiped** so the new licensee starts with a clean slate.
+
+Set `allowDemo: false` to remove the Demo button entirely.
 
 ### Caveats
 
