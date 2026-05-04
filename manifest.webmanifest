@@ -1,0 +1,21 @@
+{
+  "name": "Auto Garage — Σύστημα Διαχείρισης Συνεργείου",
+  "short_name": "Auto Garage",
+  "description": "Σύστημα διαχείρισης συνεργείου: πελάτες, οχήματα, επισκευές, ραντεβού.",
+  "start_url": "./auto-garage.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#6366f1",
+  "lang": "el",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

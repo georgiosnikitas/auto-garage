@@ -11,7 +11,34 @@
 <meta name="apple-mobile-web-app-title" content="Auto Garage" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%236366f1'/><stop offset='50%25' stop-color='%238b5cf6'/><stop offset='100%25' stop-color='%23ec4899'/></linearGradient></defs><rect width='64' height='64' rx='14' fill='url(%23g)'/><text x='50%25' y='50%25' text-anchor='middle' dominant-baseline='central' font-size='38'>%F0%9F%94%A7</text></svg>" />
 <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%236366f1'/><stop offset='50%25' stop-color='%238b5cf6'/><stop offset='100%25' stop-color='%23ec4899'/></linearGradient></defs><rect width='180' height='180' rx='40' fill='url(%23g)'/><text x='50%25' y='50%25' text-anchor='middle' dominant-baseline='central' font-size='110'>%F0%9F%94%A7</text></svg>" />
-<link rel="manifest" href='data:application/manifest+json;charset=utf-8,{"name":"Auto Garage — Σύστημα Διαχείρισης Συνεργείου","short_name":"Auto Garage","start_url":".","display":"standalone","background_color":"%230f172a","theme_color":"%236366f1","icons":[{"src":"data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27><defs><linearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27><stop offset=%270%25%27 stop-color=%27%236366f1%27/><stop offset=%2750%25%27 stop-color=%27%238b5cf6%27/><stop offset=%27100%25%27 stop-color=%27%23ec4899%27/></linearGradient></defs><rect width=%27512%27 height=%27512%27 rx=%27112%27 fill=%27url(%23g)%27/><text x=%2750%25%27 y=%2750%25%27 text-anchor=%27middle%27 dominant-baseline=%27central%27 font-size=%27300%27>%F0%9F%94%A7</text></svg>","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}' />
+<script>
+  // Choose the right manifest at runtime so the page works in both modes:
+  //  - http(s): use the real ./manifest.webmanifest file (required for PWA install).
+  //  - file://: use an inline data-URI manifest as a graceful fallback (no 404).
+  (function attachManifest() {
+    var link = document.createElement('link');
+    link.rel = 'manifest';
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      link.href = './manifest.webmanifest';
+    } else {
+      link.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify({
+        name: "Auto Garage — Σύστημα Διαχείρισης Συνεργείου",
+        short_name: "Auto Garage",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#0f172a",
+        theme_color: "#6366f1",
+        icons: [{
+          src: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%236366f1'/><stop offset='50%25' stop-color='%238b5cf6'/><stop offset='100%25' stop-color='%23ec4899'/></linearGradient></defs><rect width='512' height='512' rx='112' fill='url(%23g)'/><text x='50%25' y='50%25' text-anchor='middle' dominant-baseline='central' font-size='300'>%F0%9F%94%A7</text></svg>",
+          sizes: "any",
+          type: "image/svg+xml",
+          purpose: "any maskable"
+        }]
+      }));
+    }
+    document.head.appendChild(link);
+  })();
+</script>
 <style>
   :root, [data-theme="dark"] {
     --bg-1: #0f172a;
@@ -2441,6 +2468,16 @@
   });
 
   renderAll();
+
+  // Register the service worker (PWA + offline support).
+  // Only registers on http(s) — file:// is intentionally ignored.
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch((err) => {
+        console.warn('Service worker registration failed:', err);
+      });
+    });
+  }
 </script>
 </body>
 </html>
