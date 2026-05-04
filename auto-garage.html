@@ -797,9 +797,103 @@
     .nav-btn { font-size: 0.72rem; padding: 9px 4px; }
     .stats-grid { grid-template-columns: 1fr 1fr; }
   }
+
+  /* ========== LICENSE GATE ========== */
+  .license-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: var(--overlay);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.2s;
+  }
+  .license-overlay[hidden] { display: none; }
+  .license-card {
+    background: var(--card-solid);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px 28px;
+    max-width: 440px;
+    width: 100%;
+    box-shadow: var(--modal-shadow);
+    text-align: center;
+  }
+  .license-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 12px;
+    border-radius: 16px;
+    background: var(--accent-grad);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    box-shadow: 0 4px 14px rgba(139, 92, 246, 0.4);
+  }
+  .license-card h2 { margin: 0 0 8px; font-size: 1.4rem; }
+  .license-sub { color: var(--muted); margin: 0 0 20px; font-size: 0.95rem; }
+  #license-form { display: flex; flex-direction: column; gap: 12px; }
+  #license-key-input {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    text-align: center;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .license-error {
+    color: var(--danger);
+    font-size: 0.9rem;
+    margin: 12px 0 0;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+  .license-meta { color: var(--muted); font-size: 0.85rem; margin: 16px 0 0; }
+  .license-meta a { color: var(--accent); font-weight: 600; }
+  .license-link-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0;
+    font: inherit;
+  }
+  .license-link-btn:hover { color: var(--danger); }
 </style>
 </head>
 <body>
+
+<!-- License gate (hidden by default; shown when LICENSE_CONFIG.enabled and not activated) -->
+<div class="license-overlay" id="license-overlay" hidden>
+  <div class="license-card">
+    <div class="license-icon">🔐</div>
+    <h2 id="license-title">Ενεργοποίηση Άδειας</h2>
+    <p class="license-sub" id="license-subtitle">Εισάγετε τον κωδικό άδειας για να συνεχίσετε.</p>
+    <div id="license-info" hidden>
+      <p class="license-meta" style="margin: 0 0 6px;"><strong>Κάτοχος:</strong> <span id="license-info-customer">—</span></p>
+      <p class="license-meta" style="margin: 0 0 6px;"><strong>Κλειδί:</strong> <code id="license-info-key"></code></p>
+      <p class="license-meta" style="margin: 0 0 16px;"><strong>Τελευταία επαλήθευση:</strong> <span id="license-info-validated">—</span></p>
+    </div>
+    <form id="license-form">
+      <input type="text" id="license-key-input" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" required />
+      <button type="submit" class="btn btn-primary" id="license-submit">Ενεργοποίηση</button>
+    </form>
+    <button type="button" class="btn btn-secondary" id="license-close-btn" style="width: 100%; justify-content: center; margin-top: 8px;" hidden>Κλείσιμο</button>
+    <p class="license-error" id="license-error" hidden></p>
+    <p class="license-meta" id="license-buy-row">
+      Δεν έχετε άδεια; <a id="license-buy-link" href="#" target="_blank" rel="noopener noreferrer">Αγορά άδειας</a>
+    </p>
+    <p class="license-meta" id="license-deactivate-row" hidden>
+      <button type="button" class="license-link-btn" id="license-deactivate-btn">Απενεργοποίηση από αυτή τη συσκευή</button>
+    </p>
+  </div>
+</div>
 
 <header>
   <div class="logo">
@@ -820,6 +914,7 @@
     <input type="file" id="import-file" accept="application/json,.json" style="display:none">
     <button class="theme-toggle" id="blur-toggle" title="Απόκρυψη ποσών" aria-label="Απόκρυψη ποσών" aria-pressed="false">👁️</button>
     <button class="theme-toggle" id="theme-toggle" title="Εναλλαγή θέματος" aria-label="Εναλλαγή θέματος">🌙</button>
+    <button class="theme-toggle" id="license-manage-btn" title="Διαχείριση άδειας" aria-label="Διαχείριση άδειας" hidden>🔑</button>
   </nav>
 </header>
 
@@ -1202,6 +1297,180 @@
     localStorage.setItem(THEME_KEY, next);
     applyTheme(next);
   });
+
+  // ========== LICENSE GATE ==========
+  // Client-side license check against Lemon Squeezy's public licensing API.
+  // No backend required. To enable:
+  //   1. Create a product on https://www.lemonsqueezy.com with "License keys" turned ON.
+  //   2. Set `enabled: true` and fill in `productId` + `purchaseUrl` below.
+  //   3. Optionally adjust `offlineGraceDays` (how long a validated key works offline).
+  // NOTE: This is a deterrent, not DRM. A determined user can bypass any client-side gate.
+  const LICENSE_CONFIG = {
+    enabled: true,
+    apiBase: 'https://api.lemonsqueezy.com/v1/licenses',
+    productId: '1027620',
+    purchaseUrl: 'https://app.lemonsqueezy.com/share/1027620',
+    offlineGraceDays: 14,
+  };
+  const LICENSE_STORAGE = 'autoGarageLicense_v1';
+
+  function getLicenseRecord() {
+    try { return JSON.parse(localStorage.getItem(LICENSE_STORAGE) || 'null'); } catch { return null; }
+  }
+  function setLicenseRecord(rec) {
+    if (rec) localStorage.setItem(LICENSE_STORAGE, JSON.stringify(rec));
+    else localStorage.removeItem(LICENSE_STORAGE);
+  }
+  async function lsLicenseCall(path, params) {
+    const res = await fetch(LICENSE_CONFIG.apiBase + path, {
+      method: 'POST',
+      headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(params),
+    });
+    if (!res.ok && res.status !== 400) throw new Error('Σφάλμα σύνδεσης (' + res.status + ').');
+    return res.json();
+  }
+  function showLicenseOverlay(opts) {
+    opts = opts || {};
+    const overlay = document.getElementById('license-overlay');
+    const errEl = document.getElementById('license-error');
+    const buy = document.getElementById('license-buy-link');
+    const buyRow = document.getElementById('license-buy-row');
+    const deactivateRow = document.getElementById('license-deactivate-row');
+    const form = document.getElementById('license-form');
+    const closeBtn = document.getElementById('license-close-btn');
+    const info = document.getElementById('license-info');
+    const title = document.getElementById('license-title');
+    const subtitle = document.getElementById('license-subtitle');
+    if (buy) buy.href = LICENSE_CONFIG.purchaseUrl || '#';
+    if (errEl) {
+      errEl.hidden = !opts.error;
+      errEl.textContent = opts.error || '';
+    }
+    deactivateRow.hidden = !opts.canDeactivate;
+    if (opts.manage) {
+      const rec = getLicenseRecord();
+      title.textContent = 'Διαχείριση Άδειας';
+      subtitle.textContent = 'Η άδεια είναι ενεργή σε αυτή τη συσκευή.';
+      form.hidden = true;
+      info.hidden = false;
+      closeBtn.hidden = false;
+      buyRow.hidden = false;
+      const buyAnchor = document.getElementById('license-buy-link');
+      if (buyAnchor) buyAnchor.parentElement.firstChild.textContent = 'Χρειάζεστε επιπλέον άδειες; ';
+      if (rec) {
+        document.getElementById('license-info-customer').textContent = rec.customerName || '—';
+        const k = String(rec.key || '');
+        document.getElementById('license-info-key').textContent = k.length > 8 ? k.slice(0, 4) + '…' + k.slice(-4) : k;
+        const v = rec.lastValidatedAt ? new Date(rec.lastValidatedAt).toLocaleString('el-GR') : '—';
+        document.getElementById('license-info-validated').textContent = v;
+      }
+    } else {
+      title.textContent = 'Ενεργοποίηση Άδειας';
+      subtitle.textContent = 'Εισάγετε τον κωδικό άδειας για να συνεχίσετε.';
+      form.hidden = false;
+      info.hidden = true;
+      closeBtn.hidden = !getLicenseRecord();
+      buyRow.hidden = false;
+      const buyAnchor = document.getElementById('license-buy-link');
+      if (buyAnchor) buyAnchor.parentElement.firstChild.textContent = 'Δεν έχετε άδεια; ';
+    }
+    overlay.hidden = false;
+  }
+  function hideLicenseOverlay() {
+    document.getElementById('license-overlay').hidden = true;
+  }
+  async function activateLicenseKey(key) {
+    const instanceName = 'Auto Garage @ ' + (navigator.platform || 'web') + ' / ' + new Date().toISOString().slice(0, 10);
+    const json = await lsLicenseCall('/activate', { license_key: key, instance_name: instanceName });
+    if (!json || !json.activated) {
+      throw new Error((json && json.error) || 'Άκυρος κωδικός άδειας.');
+    }
+    if (LICENSE_CONFIG.productId && json.meta && String(json.meta.product_id) !== String(LICENSE_CONFIG.productId)) {
+      throw new Error('Ο κωδικός δεν αντιστοιχεί σε αυτό το προϊόν.');
+    }
+    return {
+      key,
+      instanceId: json.instance.id,
+      customerName: (json.meta && json.meta.customer_name) || '',
+      activatedAt: new Date().toISOString(),
+      lastValidatedAt: new Date().toISOString(),
+    };
+  }
+  async function backgroundValidateLicense(rec) {
+    try {
+      const json = await lsLicenseCall('/validate', { license_key: rec.key, instance_id: rec.instanceId });
+      if (json && json.valid) {
+        rec.lastValidatedAt = new Date().toISOString();
+        setLicenseRecord(rec);
+      } else if (json && (json.error || json.valid === false)) {
+        setLicenseRecord(null);
+        showLicenseOverlay({ error: 'Η άδεια δεν είναι πλέον έγκυρη.' });
+      }
+    } catch { /* offline — fall back to grace period */ }
+  }
+  async function deactivateLicense() {
+    const rec = getLicenseRecord();
+    if (!rec) return;
+    try { await lsLicenseCall('/deactivate', { license_key: rec.key, instance_id: rec.instanceId }); } catch { /* offline */ }
+    setLicenseRecord(null);
+    showLicenseOverlay({});
+    refreshLicenseManageButton();
+  }
+  document.getElementById('license-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = document.getElementById('license-key-input');
+    const submit = document.getElementById('license-submit');
+    const errEl = document.getElementById('license-error');
+    const key = input.value.trim();
+    if (!key) return;
+    submit.disabled = true;
+    const originalLabel = submit.textContent;
+    submit.textContent = 'Επαλήθευση…';
+    errEl.hidden = true;
+    try {
+      const rec = await activateLicenseKey(key);
+      setLicenseRecord(rec);
+      hideLicenseOverlay();
+      input.value = '';
+      refreshLicenseManageButton();
+    } catch (err) {
+      errEl.textContent = (err && err.message) || 'Σφάλμα ενεργοποίησης.';
+      errEl.hidden = false;
+    } finally {
+      submit.disabled = false;
+      submit.textContent = originalLabel;
+    }
+  });
+  document.getElementById('license-deactivate-btn').addEventListener('click', () => {
+    if (confirm('Απενεργοποίηση άδειας από αυτή τη συσκευή;')) deactivateLicense();
+  });
+  document.getElementById('license-close-btn').addEventListener('click', () => {
+    hideLicenseOverlay();
+  });
+  document.getElementById('license-manage-btn').addEventListener('click', () => {
+    const rec = getLicenseRecord();
+    if (rec) showLicenseOverlay({ manage: true, canDeactivate: true });
+    else showLicenseOverlay({});
+  });
+  function refreshLicenseManageButton() {
+    const btn = document.getElementById('license-manage-btn');
+    btn.hidden = !LICENSE_CONFIG.enabled;
+    btn.title = getLicenseRecord() ? 'Διαχείριση άδειας' : 'Ενεργοποίηση / Αγορά άδειας';
+    btn.setAttribute('aria-label', btn.title);
+  }
+  (function initLicenseGate() {
+    if (!LICENSE_CONFIG.enabled) return;
+    refreshLicenseManageButton();
+    const rec = getLicenseRecord();
+    if (!rec) { showLicenseOverlay({}); return; }
+    const graceMs = LICENSE_CONFIG.offlineGraceDays * 86400000;
+    const lastOk = new Date(rec.lastValidatedAt || 0).getTime();
+    if (Date.now() - lastOk > graceMs) {
+      showLicenseOverlay({ error: 'Παρακαλώ συνδεθείτε στο διαδίκτυο για επαλήθευση της άδειας.', canDeactivate: true });
+    }
+    backgroundValidateLicense(rec).then(refreshLicenseManageButton);
+  })();
 
   // ========== BLUR AMOUNTS ==========
   const BLUR_KEY = 'autoGarageBlurAmounts';

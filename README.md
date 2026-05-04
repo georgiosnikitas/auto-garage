@@ -64,3 +64,41 @@ The service worker caches the app shell. When you change [auto-garage.html](auto
 ## Language
 
 The UI is in **Greek (el)**.
+
+## Selling licenses (optional)
+
+The app ships with a built-in **license-key gate** (disabled by default) that integrates with [Lemon Squeezy](https://www.lemonsqueezy.com/)'s public license API — no backend required. Lemon Squeezy is the merchant of record, so it handles EU/Greek VAT for you.
+
+### One-time setup
+
+1. **Create the product** on Lemon Squeezy:
+   - Pricing: One-time payment (or subscription).
+   - Toggle **License keys** ON in the product settings.
+   - Set activation limit (e.g. `1` for "one device per license") and expiration policy.
+   - Publish and copy the product's **numeric ID** + the public **buy URL**.
+
+2. **Enable the gate** in [auto-garage.html](auto-garage.html). Find `LICENSE_CONFIG` near the top of the `<script>` and set:
+   ```js
+   const LICENSE_CONFIG = {
+     enabled: true,
+     apiBase: 'https://api.lemonsqueezy.com/v1/licenses',
+     productId: '123456',                                                     // your numeric product id
+     purchaseUrl: 'https://your-store.lemonsqueezy.com/buy/your-variant-id',  // public buy URL
+     offlineGraceDays: 14,
+   };
+   ```
+
+3. Commit & push — GitHub Pages will redeploy automatically.
+
+### How it works
+
+- On first launch, an overlay asks for a license key.
+- The key is **activated** against Lemon Squeezy (`POST /v1/licenses/activate`), binding it to this device.
+- The key + instance ID are saved in `localStorage` and re-validated in the background on every launch.
+- Works offline for `offlineGraceDays` between successful validations.
+- Users can move to another device via **Απενεργοποίηση από αυτή τη συσκευή** in the gate.
+
+### Caveats
+
+- This is a **deterrent**, not DRM. The app is shipped as static HTML — a determined user can extract and run it. Acceptable for honor-system / B2B sales.
+- For piracy-resistant licensing or recurring subscriptions, move to a host with serverless functions (Cloudflare Pages, Netlify, Vercel) and gate the HTML download itself.
