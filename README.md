@@ -114,6 +114,10 @@ When `allowDemo: true`, the activation overlay shows a **`Δοκιμή με δε
 
 Set `allowDemo: false` to remove the Demo button entirely.
 
+### Disabling the gate
+
+Set `LICENSE_CONFIG.enabled = false` to ship the app without any activation prompt. The app boots immediately, all features are unlocked, and any leftover demo state from a previous session (banner, dimmed buttons, `autoGarageDemoMode` flag) is automatically cleared on next load.
+
 ### Caveats
 
 - This is a **deterrent**, not DRM. The app is shipped as static HTML — a determined user can extract and run it. Acceptable for honor-system / B2B sales.

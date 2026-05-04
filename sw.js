@@ -1,13 +1,16 @@
 // Auto Garage — Service Worker
 // Bump CACHE_VERSION whenever app shell files change to force an update.
-const CACHE_VERSION = 'auto-garage-v1';
+const CACHE_VERSION = 'auto-garage-v2';
+// sample-data.json is intentionally NOT pre-cached. The demo loader
+// requests it with `cache: 'no-store'` and we want that to actually
+// hit the network so updates to the sample dataset are picked up
+// without bumping CACHE_VERSION.
 const APP_SHELL = [
   './',
   './index.html',
   './auto-garage.html',
   './manifest.webmanifest',
-  './icon.svg',
-  './sample-data.json'
+  './icon.svg'
 ];
 
 self.addEventListener('install', (event) => {
@@ -36,6 +39,11 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  // Always bypass the SW for sample-data.json so the demo loader's
+  // `cache: 'no-store'` actually reaches the network and the latest
+  // sample dataset is used.
+  if (url.pathname.endsWith('/sample-data.json')) return;
 
   if (req.mode === 'navigate') {
     event.respondWith(

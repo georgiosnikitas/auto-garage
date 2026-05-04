@@ -1502,6 +1502,7 @@
       key,
       instanceId: json.instance.id,
       customerName: (json.meta && json.meta.customer_name) || '',
+      productId: (json.meta && json.meta.product_id) ? String(json.meta.product_id) : '',
       activatedAt: new Date().toISOString(),
       lastValidatedAt: new Date().toISOString(),
     };
@@ -1696,6 +1697,14 @@
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(DEMO_FLAG);
     state = { customers: [], vehicles: [], visits: [], archivedAppointments: [] };
+    // Reset transient view state so the user starts on a clean page 1
+    // with no leftover filters/searches from the demo session.
+    Object.keys(pageState).forEach(k => { pageState[k] = 1; });
+    Object.keys(listYearFilters).forEach(k => { listYearFilters[k] = ''; });
+    ['customers','vehicles','visits','appointments','archive','reports'].forEach(k => {
+      const input = document.getElementById('search-' + k);
+      if (input) input.value = '';
+    });
   }
   function notifyDemoBlocked() {
     alert('Αυτή η ενέργεια δεν είναι διαθέσιμη στη λειτουργία Demo. Αγοράστε άδεια για να χρησιμοποιήσετε όλες τις λειτουργίες.');
@@ -1716,6 +1725,15 @@
     refreshLicenseManageButton();
     const rec = getLicenseRecord();
     if (rec) {
+      // Defensive: if the stored record is for a different product
+      // (e.g. LICENSE_CONFIG.productId was changed after activation),
+      // discard it and force re-activation.
+      if (LICENSE_CONFIG.productId && rec.productId &&
+          String(rec.productId) !== String(LICENSE_CONFIG.productId)) {
+        setLicenseRecord(null);
+        showLicenseOverlay({ error: 'Η αποθηκευμένη άδεια δεν αντιστοιχεί σε αυτό το προϊόν. Παρακαλώ εισάγετε έγκυρο κωδικό.' });
+        return;
+      }
       // A real license takes precedence over any demo flag.
       if (isDemoMode()) localStorage.removeItem(DEMO_FLAG);
       applyDemoBanner(false);
@@ -2835,7 +2853,7 @@
         const y = d ? d.getFullYear() : 'Άγνωστο';
         byYear[y] = (byYear[y] || 0) + (Number(vi.amount) || 0);
       });
-      const years = Object.keys(byYear).sort((a, b) => b.localeCompare(a));
+      const years = Object.keys(byYear).sort((a, b) => Number(b) - Number(a));
 
       const yearRows = years.length
         ? years.map(y => `<div class="year-row"><span class="year-label">📅 ${y}</span><span class="year-amount">${fmtMoney(byYear[y])}</span></div>`).join('')
