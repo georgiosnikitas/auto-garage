@@ -2,7 +2,7 @@
 
 A self-contained web application for managing an auto repair garage. Track customers, vehicles, repair visits, and appointments — all running entirely in the browser with no backend required.
 
-🌐 **Live demo:** https://auto-garage.<your-subdomain>.workers.dev <!-- update after Workers Builds deploy -->
+🌐 **Live demo:** https://auto-garage.georgiosnikitas.workers.dev/
 
 ## Features
 
