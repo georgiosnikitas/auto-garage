@@ -814,11 +814,13 @@
     animation: fadeIn 0.2s;
   }
   .license-overlay[hidden] { display: none; }
+  /* Hard-block the app while the license overlay is up: the UI is
+     fully removed from the layout so it cannot be interacted with,
+     not just blurred. */
   body.license-locked > header,
-  body.license-locked > main {
-    pointer-events: none;
-    user-select: none;
-    filter: blur(4px);
+  body.license-locked > main,
+  body.license-locked > .modal-overlay {
+    display: none !important;
   }
   .license-card {
     background: var(--card-solid);
@@ -1319,8 +1321,28 @@
     productId: '1027620',
     purchaseUrl: 'https://app.lemonsqueezy.com/share/1027620',
     offlineGraceDays: 14,
+    // When true, the activation overlay shows a "Κλείσιμο" button
+    // that lets the user dismiss the gate without entering a key
+    // (useful for trials/preview builds). Leave false in production
+    // to hard-block access until a valid license is activated.
+    allowDismiss: false,
   };
   const LICENSE_STORAGE = 'autoGarageLicense_v1';
+
+  // Lock the app immediately if the gate is enabled — we'll unlock
+  // once a valid license is detected (or after successful activation).
+  // This guarantees nothing behind the overlay is ever visible/usable
+  // before the license check runs.
+  let appBooted = false;
+  function lockApp() { document.body.classList.add('license-locked'); }
+  function unlockApp() {
+    document.body.classList.remove('license-locked');
+    if (!appBooted) {
+      appBooted = true;
+      try { renderAll(); } catch (e) { console.error(e); }
+    }
+  }
+  if (LICENSE_CONFIG.enabled) lockApp();
 
   function getLicenseRecord() {
     try { return JSON.parse(localStorage.getItem(LICENSE_STORAGE) || 'null'); } catch { return null; }
@@ -1383,18 +1405,20 @@
       subtitle.textContent = 'Εισάγετε τον κωδικό άδειας για να συνεχίσετε.';
       form.hidden = false;
       info.hidden = true;
-      closeBtn.hidden = !getLicenseRecord();
+      // Show the "Κλείσιμο" button only if explicitly allowed by config.
+      // Otherwise the overlay is non-dismissible until activation succeeds.
+      closeBtn.hidden = !LICENSE_CONFIG.allowDismiss;
       buyRow.hidden = false;
       const buyAnchor = document.getElementById('license-buy-link');
       if (buyAnchor) buyAnchor.parentElement.firstChild.textContent = 'Δεν έχετε άδεια; ';
     }
     overlay.hidden = false;
-    document.body.classList.add('license-locked');
+    lockApp();
     document.querySelectorAll('body > header, body > main').forEach(el => { el.inert = true; });
   }
   function hideLicenseOverlay() {
     document.getElementById('license-overlay').hidden = true;
-    document.body.classList.remove('license-locked');
+    unlockApp();
     document.querySelectorAll('body > header, body > main').forEach(el => { el.inert = false; });
   }
   async function activateLicenseKey(key) {
@@ -1476,8 +1500,8 @@
     btn.title = getLicenseRecord() ? 'Διαχείριση άδειας' : 'Ενεργοποίηση / Αγορά άδειας';
     btn.setAttribute('aria-label', btn.title);
   }
-  (function initLicenseGate() {
-    if (!LICENSE_CONFIG.enabled) return;
+  function bootLicenseGate() {
+    if (!LICENSE_CONFIG.enabled) { unlockApp(); return; }
     refreshLicenseManageButton();
     const rec = getLicenseRecord();
     if (!rec) { showLicenseOverlay({}); return; }
@@ -1485,9 +1509,14 @@
     const lastOk = new Date(rec.lastValidatedAt || 0).getTime();
     if (Date.now() - lastOk > graceMs) {
       showLicenseOverlay({ error: 'Παρακαλώ συνδεθείτε στο διαδίκτυο για επαλήθευση της άδειας.', canDeactivate: true });
+    } else {
+      // Already-validated license within the grace window: unlock the
+      // app immediately so the user is not blocked while we re-check
+      // in the background.
+      unlockApp();
     }
     backgroundValidateLicense(rec).then(refreshLicenseManageButton);
-  })();
+  }
 
   // ========== BLUR AMOUNTS ==========
   const BLUR_KEY = 'autoGarageBlurAmounts';
@@ -2788,7 +2817,12 @@
     e.target.value = '';
   });
 
-  renderAll();
+  // Boot: initialize the license gate now that renderAll is defined.
+  // - If the gate is disabled, the app boots immediately.
+  // - If a valid license exists (within grace), the app boots immediately.
+  // - Otherwise the overlay is shown and the app stays locked until
+  //   activation succeeds (which calls unlockApp() → renderAll()).
+  bootLicenseGate();
 
   // Register the service worker (PWA + offline support).
   // Only registers on http(s) — file:// is intentionally ignored.
