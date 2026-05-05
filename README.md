@@ -2,7 +2,7 @@
 
 A self-contained web application for managing an auto repair garage. Track customers, vehicles, repair visits, and appointments — all running entirely in the browser with no backend required.
 
-🌐 **Live:** https://auto-garage.georgiosnikitas.workers.dev/
+🌐 **Live:** https://autogarage.dyndns.biz/ — public DynDNS hostname (front) that resolves to the Cloudflare Workers origin (back) at https://auto-garage.georgiosnikitas.workers.dev/
 
 ## Features
 
@@ -15,12 +15,13 @@ A self-contained web application for managing an auto repair garage. Track custo
   - **Οχήματα ανά Μάρκα** — breakdown με πλήθος, ποσοστό και bar ανά μάρκα. Κλικ σε μάρκα φιλτράρει τα μοντέλα παρακάτω.
   - **Μοντέλα της επιλεγμένης μάρκας** — εμφανίζεται μόνο όταν επιλεγεί μάρκα· κλικ σε μοντέλο μεταβαίνει στη λίστα οχημάτων με προ-φιλτραρισμένη αναζήτηση.
   - Per-vehicle έσοδα ανά έτος και σύνολο.
-- **Dark / Light theme** with modern gradient UI.
-- **Installable PWA** — works offline after first load (when served over HTTPS).
 - **Local-first** — data persists in browser `localStorage`; no server needed.
 - **Import / Export** — JSON-based data portability (see [sample-data.json](sample-data.json)).
-- **License-key gate** — optional Lemon Squeezy integration with hard-block UI and an opt-in **Demo mode**.
+- **Installable PWA** — works offline after first load (when served over HTTPS).
+- **Dark / Light theme** with modern gradient UI.
 - **Privacy** — `Απόκρυψη ποσών` (👁️) toggle to blur monetary values for over-the-shoulder privacy.
+- **License-key gate** — optional Lemon Squeezy integration with hard-block UI and an opt-in **Demo mode**.
+  
 ## Project Structure
 
 | File | Purpose |
@@ -46,13 +47,19 @@ The app is deployed as static assets on a Cloudflare Worker — no build step re
    - **Build command:** *(leave empty)*
    - **Deploy command:** `npx wrangler deploy`
    - **Root directory:** `/`
-5. Save & deploy. The site will be live at `https://auto-garage.<your-subdomain>.workers.dev` within ~30 seconds. Every push to `main` redeploys automatically.
+5. Save & deploy. The site will be live at `https://auto-garage.georgiosnikitas.workers.dev` within ~30 seconds. Every push to `main` redeploys automatically.
 
 The served files and routing are configured in [wrangler.toml](wrangler.toml) via the `[assets]` block (`directory = "."`).
 
 ### Custom domain
 
-In the Worker project: **Settings → Domains & Routes → Add**. Cloudflare provisions the TLS certificate automatically.
+Two options:
+
+1. **Cloudflare-managed domain (recommended).** If your domain is on a Cloudflare zone, open the Worker project: **Settings → Domains & Routes → Add**. Cloudflare provisions the TLS certificate automatically and the domain is bound directly to the Worker.
+
+2. **External DNS via CNAME (this deployment).** This project uses [DynDNS](https://account.dyn.com/) to expose `autogarage.dyndns.biz` as a `CNAME` to `auto-garage.georgiosnikitas.workers.dev`. No Cloudflare configuration is needed, but be aware:
+   - TLS is served by Cloudflare for `*.workers.dev`, so the certificate's CN does **not** match the DynDNS hostname. Browsers will show a certificate warning unless the user accepts the mismatch — for a clean experience, prefer option 1 or front the Worker with a domain on Cloudflare.
+   - The `workers.dev` URL remains publicly reachable; it is not hidden by the DynDNS alias.
 
 ### Headers & redirects
 
@@ -106,8 +113,8 @@ The gate is controlled by the `LICENSE_CONFIG` block in [auto-garage.html](auto-
    const LICENSE_CONFIG = {
      enabled: true,
      apiBase: 'https://api.lemonsqueezy.com/v1/licenses',
-     productId: '123456',                                                     // your numeric product id
-     purchaseUrl: 'https://your-store.lemonsqueezy.com/buy/your-variant-id',  // public buy URL
+     productId: '1027620',                                                       // your numeric product id
+     purchaseUrl: 'https://georgiosnikitas.lemonsqueezy.com/buy/1611889',         // public buy URL
      offlineGraceDays: 14,
      allowDemo: true,                                                          // show "Δοκιμή με δείγματα (Demo)" button
    };
@@ -127,7 +134,9 @@ The gate is controlled by the `LICENSE_CONFIG` block in [auto-garage.html](auto-
 
 When `allowDemo: true`, the activation overlay shows a **`Δοκιμή με δείγματα (Demo)`** button:
 
-- Loads [sample-data.json](sample-data.json) when the app is served over `http(s)`; falls back to a generated synthetic dataset when opened from `file://`.
+- Data source depends on how the page is served:
+  - **`http(s)`** — fetches the bundled [sample-data.json](sample-data.json).
+  - **`file://`** — `fetch` is unavailable, so the app falls back to a small synthetic dataset generated in-memory by `buildSyntheticDemoData()` in [auto-garage.html](auto-garage.html), so Demo still works when the file is opened directly.
 - A persistent banner at the top of the app indicates Demo mode and offers a buy link.
 - **Read-only-ish:** the user can browse, search, sort, edit existing records, archive / restore appointments, and export the dataset. Creating new customers / vehicles / visits, deleting records, and importing data are blocked with a notification prompting to purchase a license.
 - Demo state persists across reloads via the `autoGarageDemoMode` `localStorage` flag.
