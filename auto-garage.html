@@ -119,6 +119,7 @@
     color: var(--text);
     min-height: 100vh;
     line-height: 1.5;
+    overflow-x: hidden;
     transition: color 0.25s, background 0.25s;
   }
 
@@ -134,7 +135,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 16px;
   }
 
@@ -144,6 +145,18 @@
     gap: 12px;
     font-size: 1.5rem;
     font-weight: 700;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+  .logo-titles { min-width: 0; }
+  .logo-text { white-space: nowrap; }
+  .logo-subtitle {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 400;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .logo-icon {
@@ -168,7 +181,7 @@
   nav {
     display: flex;
     gap: 8px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
   }
 
   .nav-btn {
@@ -513,21 +526,62 @@
   }
   .report-card-footer { margin-top: 8px; }
 
-  .theme-toggle {
-    background: var(--card);
+  /* Overflow / "More" menu */
+  .overflow-menu { position: relative; display: inline-block; }
+  .overflow-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 240px;
+    max-width: calc(100vw - 24px);
+    background: var(--card-solid);
     border: 1px solid var(--border);
-    color: var(--text);
-    width: 42px;
-    height: 42px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: 1.1rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s;
+    border-radius: 12px;
+    padding: 6px;
+    box-shadow: var(--modal-shadow);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    animation: fadeIn 0.15s;
   }
-  .theme-toggle:hover { border-color: var(--accent); transform: rotate(15deg); }
+  .overflow-panel[hidden] { display: none; }
+  .overflow-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 12px;
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.95rem;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .overflow-item[hidden] { display: none; }
+  .overflow-item:hover, .overflow-item:focus-visible {
+    background: var(--hover-bg);
+    color: var(--accent);
+    outline: none;
+  }
+  .overflow-icon {
+    font-size: 1.15rem;
+    line-height: 1;
+    width: 22px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .overflow-label { flex: 1; white-space: nowrap; }
+  .overflow-sep {
+    height: 1px;
+    border: 0;
+    background: var(--border);
+    margin: 4px 6px;
+  }
 
   /* Blur amounts toggle */
   body.amounts-blurred #stat-revenue,
@@ -776,34 +830,28 @@
   .combo-item.empty:hover { background: transparent; color: var(--muted); }
 
   /* ========== TABLET ========== */
-  @media (max-width: 900px) {
-    main { padding: 24px 20px; }
-    header { padding: 16px 20px; }
-    .nav-btn { padding: 9px 14px; font-size: 0.9rem; }
+  @media (max-width: 1100px) {
+    .logo-subtitle { display: none; }
   }
 
-  /* ========== MOBILE ========== */
-  @media (max-width: 720px) {
-    header {
-      padding: 14px 16px;
-      gap: 12px;
-    }
-    .logo { font-size: 1.2rem; gap: 10px; }
-    .logo-icon { width: 38px; height: 38px; font-size: 1.25rem; }
-    .logo-text + div { display: none; }
-
+  /* ========== TABLET / SMALL DESKTOP ========== */
+  /* Switch the nav to icon-only here so the header never overflows. */
+  @media (max-width: 900px) {
+    main { padding: 24px 20px; }
+    header { padding: 16px 20px; gap: 12px; }
     nav {
-      width: 100%;
+      flex: 0 0 auto;
       gap: 6px;
-      justify-content: space-between;
+      justify-content: flex-end;
+      flex-wrap: nowrap;
     }
-    .nav-btn,
-    nav .theme-toggle {
-      flex: 1;
+    nav .overflow-menu { display: flex; }
+    .nav-btn {
+      flex: 0 0 auto;
       padding: 0;
       height: 44px;
-      width: auto;
-      min-width: 0;
+      width: 44px;
+      min-width: 44px;
       font-size: 1.25rem;
       text-align: center;
       display: inline-flex;
@@ -812,6 +860,28 @@
     }
     .nav-label { display: none; }
     .nav-icon { font-size: 1.25rem; }
+  }
+
+  /* ========== MOBILE ========== */
+  @media (max-width: 720px) {
+    header {
+      padding: 14px 16px;
+      gap: 12px;
+    }
+    .logo { font-size: 1.2rem; gap: 10px; flex-shrink: 1; min-width: 0; }
+    .logo-icon { width: 38px; height: 38px; font-size: 1.25rem; flex-shrink: 0; }
+
+    nav {
+      gap: 6px;
+      justify-content: space-between;
+      flex: 1;
+    }
+    nav .overflow-menu { flex: 1; display: flex; }
+    nav .overflow-menu > .nav-btn { width: 100%; }
+    .nav-btn {
+      flex: 1;
+      width: auto;
+    }
 
     main { padding: 16px 12px; }
 
@@ -979,8 +1049,10 @@
 
   /* ========== DEMO BANNER ========== */
   .demo-banner {
-    position: sticky;
-    top: 0;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
     z-index: 200;
     display: flex;
     align-items: center;
@@ -992,9 +1064,10 @@
     font-size: 0.9rem;
     font-weight: 600;
     text-align: center;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    box-shadow: 0 -2px 8px rgba(0,0,0,0.2);
     flex-wrap: wrap;
   }
+  body.demo-mode main { padding-bottom: 80px; }
   .demo-banner[hidden] { display: none; }
   .demo-banner a { color: #fff; text-decoration: underline; }
   .demo-banner button {
@@ -1018,16 +1091,43 @@
     opacity: 0.5;
     cursor: not-allowed !important;
   }
+
+  /* ========== TOAST ========== */
+  .toast-stack {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1500;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+    max-width: calc(100vw - 40px);
+  }
+  .toast {
+    background: var(--card-solid);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-size: 0.92rem;
+    box-shadow: var(--modal-shadow);
+    pointer-events: auto;
+    max-width: 360px;
+    animation: toastIn 0.2s ease-out;
+  }
+  .toast.toast-warn { border-left-color: var(--warning); }
+  .toast.toast-error { border-left-color: var(--danger); }
+  .toast.toast-success { border-left-color: var(--success); }
+  .toast.leaving { animation: toastOut 0.2s ease-in forwards; }
+  @keyframes toastIn { from { transform: translateX(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes toastOut { to { transform: translateX(20px); opacity: 0; } }
 </style>
 </head>
 <body>
 
-<!-- Demo banner (shown only in demo mode) -->
-<div class="demo-banner" id="demo-banner" hidden>
-  <span>⚠️ Λειτουργία Demo — δεν μπορείτε να αποθηκεύσετε αλλαγές.</span>
-  <a id="demo-banner-buy" href="#" target="_blank" rel="noopener noreferrer">Αγορά άδειας</a>
-  <button type="button" id="demo-banner-activate">Έχω κωδικό άδειας</button>
-</div>
+<div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
 
 <!-- License gate (hidden by default; shown when LICENSE_CONFIG.enabled and not activated) -->
 <div class="license-overlay" id="license-overlay" role="dialog" aria-modal="true" aria-labelledby="license-title" aria-describedby="license-subtitle" hidden>
@@ -1059,9 +1159,9 @@
 <header>
   <div class="logo">
     <div class="logo-icon">🔧</div>
-    <div>
+    <div class="logo-titles">
       <div class="logo-text">Auto Garage</div>
-      <div style="font-size: 0.75rem; color: var(--muted); font-weight: 400;">Σύστημα Διαχείρισης Συνεργείου</div>
+      <div class="logo-subtitle">Σύστημα Διαχείρισης Συνεργείου</div>
     </div>
   </div>
   <nav>
@@ -1070,13 +1170,39 @@
     <button class="nav-btn" data-view="visits"><span class="nav-icon">🛠️</span><span class="nav-label"> Επισκέψεις</span></button>
     <button class="nav-btn" data-view="appointments"><span class="nav-icon">📅</span><span class="nav-label"> Ραντεβού</span></button>
     <button class="nav-btn" data-view="reports"><span class="nav-icon">📊</span><span class="nav-label"> Στατιστικά</span></button>
-    <button class="theme-toggle" id="export-btn" title="Εξαγωγή δεδομένων (JSON)" aria-label="Εξαγωγή δεδομένων">⬇️</button>
-    <button class="theme-toggle" id="import-btn" title="Εισαγωγή δεδομένων (JSON)" aria-label="Εισαγωγή δεδομένων">⬆️</button>
     <input type="file" id="import-file" accept="application/json,.json" style="display:none">
-    <button class="theme-toggle" id="blur-toggle" title="Απόκρυψη ποσών" aria-label="Απόκρυψη ποσών" aria-pressed="false">👁️</button>
-    <button class="theme-toggle" id="theme-toggle" title="Εναλλαγή θέματος" aria-label="Εναλλαγή θέματος">🌙</button>
-    <button class="theme-toggle" id="install-btn" title="Εγκατάσταση εφαρμογής" aria-label="Εγκατάσταση εφαρμογής">📲</button>
-    <button class="theme-toggle" id="license-manage-btn" title="Διαχείριση άδειας" aria-label="Διαχείριση άδειας" hidden>🔑</button>
+
+    <div class="overflow-menu" id="overflow-menu">
+      <button class="nav-btn" id="overflow-toggle" title="Περισσότερα" aria-label="Περισσότερα" aria-haspopup="true" aria-expanded="false"><span class="nav-icon">☰</span><span class="nav-label"> Περισσότερα</span></button>
+      <div class="overflow-panel" id="overflow-panel" role="menu" hidden>
+        <button class="overflow-item" id="theme-toggle" role="menuitem">
+          <span class="overflow-icon" id="theme-toggle-icon">🌙</span>
+          <span class="overflow-label" id="theme-toggle-label">Εναλλαγή θέματος</span>
+        </button>
+        <button class="overflow-item" id="blur-toggle" role="menuitemcheckbox" aria-checked="false">
+          <span class="overflow-icon">👁️</span>
+          <span class="overflow-label">Απόκρυψη ποσών</span>
+        </button>
+        <hr class="overflow-sep">
+        <button class="overflow-item" id="export-btn" role="menuitem">
+          <span class="overflow-icon">⬇️</span>
+          <span class="overflow-label">Εξαγωγή δεδομένων</span>
+        </button>
+        <button class="overflow-item" id="import-btn" role="menuitem">
+          <span class="overflow-icon">⬆️</span>
+          <span class="overflow-label">Εισαγωγή δεδομένων</span>
+        </button>
+        <hr class="overflow-sep">
+        <button class="overflow-item" id="install-btn" role="menuitem">
+          <span class="overflow-icon">📦</span>
+          <span class="overflow-label">Εγκατάσταση εφαρμογής</span>
+        </button>
+        <button class="overflow-item" id="license-manage-btn" role="menuitem" hidden>
+          <span class="overflow-icon">🔑</span>
+          <span class="overflow-label">Διαχείριση άδειας</span>
+        </button>
+      </div>
+    </div>
   </nav>
 </header>
 
@@ -1513,14 +1639,23 @@
   </div>
 </div>
 
+<!-- Demo banner (footer; shown only in demo mode) -->
+<div class="demo-banner" id="demo-banner" hidden>
+  <span>⚠️ Λειτουργία Demo — δεν μπορείτε να αποθηκεύσετε αλλαγές.</span>
+  <a id="demo-banner-buy" href="#" target="_blank" rel="noopener noreferrer">Αγορά άδειας</a>
+  <button type="button" id="demo-banner-activate">Έχω κωδικό άδειας</button>
+</div>
+
 <script>
   'use strict';
   // ========== THEME ==========
   const THEME_KEY = 'autoGarageTheme';
   function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
-    const btn = document.getElementById('theme-toggle');
-    if (btn) btn.textContent = theme === 'light' ? '🌙' : '☀️';
+    const icon = document.getElementById('theme-toggle-icon');
+    const label = document.getElementById('theme-toggle-label');
+    if (icon) icon.textContent = theme === 'light' ? '🌙' : '☀️';
+    if (label) label.textContent = theme === 'light' ? 'Σκούρο θέμα' : 'Φωτεινό θέμα';
   }
   (function initTheme() {
     const saved = localStorage.getItem(THEME_KEY);
@@ -1601,60 +1736,60 @@
     }
     return json || {};
   }
+  function setLicenseError(opts) {
+    const errEl = document.getElementById('license-error');
+    if (!errEl) return;
+    errEl.hidden = !opts.error;
+    errEl.textContent = opts.error || '';
+  }
+  function setLicenseBuyLink(prefixText) {
+    const buyAnchor = document.getElementById('license-buy-link');
+    if (!buyAnchor) return;
+    buyAnchor.href = LICENSE_CONFIG.purchaseUrl || '#';
+    if (buyAnchor.parentElement) buyAnchor.parentElement.firstChild.textContent = prefixText;
+  }
+  function fillLicenseInfo(rec) {
+    if (!rec) return;
+    document.getElementById('license-info-customer').textContent = rec.customerName || '—';
+    const k = String(rec.key || '');
+    document.getElementById('license-info-key').textContent = k.length > 8 ? k.slice(0, 4) + '…' + k.slice(-4) : k;
+    const v = rec.lastValidatedAt ? new Date(rec.lastValidatedAt).toLocaleString('el-GR') : '—';
+    document.getElementById('license-info-validated').textContent = v;
+  }
+  function renderLicenseManageMode() {
+    document.getElementById('license-title').textContent = 'Διαχείριση Άδειας';
+    document.getElementById('license-subtitle').textContent = 'Η άδεια είναι ενεργή σε αυτή τη συσκευή.';
+    document.getElementById('license-form').hidden = true;
+    document.getElementById('license-info').hidden = false;
+    document.getElementById('license-close-btn').hidden = false;
+    const demoBtn = document.getElementById('license-demo-btn');
+    if (demoBtn) demoBtn.hidden = true;
+    document.getElementById('license-buy-row').hidden = false;
+    setLicenseBuyLink('Χρειάζεστε επιπλέον άδειες; ');
+    fillLicenseInfo(getLicenseRecord());
+  }
+  function renderLicenseActivationMode() {
+    document.getElementById('license-title').textContent = 'Ενεργοποίηση Άδειας';
+    document.getElementById('license-subtitle').textContent = 'Εισάγετε τον κωδικό άδειας για να συνεχίσετε.';
+    document.getElementById('license-form').hidden = false;
+    document.getElementById('license-info').hidden = true;
+    // The activation overlay is non-dismissible from a fresh start.
+    // The Demo button is the only way to proceed without a key.
+    // If the user is already in demo mode, allow closing so they
+    // can return to the demo session.
+    document.getElementById('license-close-btn').hidden = !isDemoMode();
+    const demoBtn = document.getElementById('license-demo-btn');
+    if (demoBtn) demoBtn.hidden = !LICENSE_CONFIG.allowDemo || isDemoMode();
+    document.getElementById('license-buy-row').hidden = false;
+    setLicenseBuyLink('Δεν έχετε άδεια; ');
+  }
   function showLicenseOverlay(opts) {
     opts = opts || {};
-    const overlay = document.getElementById('license-overlay');
-    const errEl = document.getElementById('license-error');
-    const buy = document.getElementById('license-buy-link');
-    const buyRow = document.getElementById('license-buy-row');
-    const deactivateRow = document.getElementById('license-deactivate-row');
-    const form = document.getElementById('license-form');
-    const closeBtn = document.getElementById('license-close-btn');
-    const info = document.getElementById('license-info');
-    const title = document.getElementById('license-title');
-    const subtitle = document.getElementById('license-subtitle');
-    if (buy) buy.href = LICENSE_CONFIG.purchaseUrl || '#';
-    if (errEl) {
-      errEl.hidden = !opts.error;
-      errEl.textContent = opts.error || '';
-    }
-    deactivateRow.hidden = !opts.canDeactivate;
-    if (opts.manage) {
-      const rec = getLicenseRecord();
-      title.textContent = 'Διαχείριση Άδειας';
-      subtitle.textContent = 'Η άδεια είναι ενεργή σε αυτή τη συσκευή.';
-      form.hidden = true;
-      info.hidden = false;
-      closeBtn.hidden = false;
-      const demoBtn = document.getElementById('license-demo-btn');
-      if (demoBtn) demoBtn.hidden = true;
-      buyRow.hidden = false;
-      const buyAnchor = document.getElementById('license-buy-link');
-      if (buyAnchor) buyAnchor.parentElement.firstChild.textContent = 'Χρειάζεστε επιπλέον άδειες; ';
-      if (rec) {
-        document.getElementById('license-info-customer').textContent = rec.customerName || '—';
-        const k = String(rec.key || '');
-        document.getElementById('license-info-key').textContent = k.length > 8 ? k.slice(0, 4) + '…' + k.slice(-4) : k;
-        const v = rec.lastValidatedAt ? new Date(rec.lastValidatedAt).toLocaleString('el-GR') : '—';
-        document.getElementById('license-info-validated').textContent = v;
-      }
-    } else {
-      title.textContent = 'Ενεργοποίηση Άδειας';
-      subtitle.textContent = 'Εισάγετε τον κωδικό άδειας για να συνεχίσετε.';
-      form.hidden = false;
-      info.hidden = true;
-      // The activation overlay is non-dismissible from a fresh start.
-      // The Demo button is the only way to proceed without a key.
-      // If the user is already in demo mode, allow closing so they
-      // can return to the demo session.
-      closeBtn.hidden = !isDemoMode();
-      const demoBtn = document.getElementById('license-demo-btn');
-      if (demoBtn) demoBtn.hidden = !LICENSE_CONFIG.allowDemo || isDemoMode();
-      buyRow.hidden = false;
-      const buyAnchor = document.getElementById('license-buy-link');
-      if (buyAnchor) buyAnchor.parentElement.firstChild.textContent = 'Δεν έχετε άδεια; ';
-    }
-    overlay.hidden = false;
+    setLicenseError(opts);
+    document.getElementById('license-deactivate-row').hidden = !opts.canDeactivate;
+    if (opts.manage) renderLicenseManageMode();
+    else renderLicenseActivationMode();
+    document.getElementById('license-overlay').hidden = false;
     lockApp();
     document.querySelectorAll('body > header, body > main').forEach(el => { el.inert = true; });
   }
@@ -1884,7 +2019,7 @@
     });
   }
   function notifyDemoBlocked() {
-    alert('Αυτή η ενέργεια δεν είναι διαθέσιμη στη λειτουργία Demo. Αγοράστε άδεια για να χρησιμοποιήσετε όλες τις λειτουργίες.');
+    showToast('Αυτή η ενέργεια δεν είναι διαθέσιμη στη λειτουργία Demo. Αγοράστε άδεια για να χρησιμοποιήσετε όλες τις λειτουργίες.', 'warn', 5000);
   }
   const DEMO_BLOCKED_ACTIONS = new Set([
     'new-customer','new-vehicle','new-visit',
@@ -1939,8 +2074,11 @@
     document.body.classList.toggle('amounts-blurred', !!on);
     const btn = document.getElementById('blur-toggle');
     if (btn) {
-      btn.textContent = on ? '🙈' : '👁️';
-      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const iconEl = btn.querySelector('.overflow-icon');
+      const labelEl = btn.querySelector('.overflow-label');
+      if (iconEl) iconEl.textContent = on ? '🙈' : '👁️';
+      if (labelEl) labelEl.textContent = on ? 'Εμφάνιση ποσών' : 'Απόκρυψη ποσών';
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
       btn.title = on ? 'Εμφάνιση ποσών' : 'Απόκρυψη ποσών';
       btn.setAttribute('aria-label', btn.title);
     }
@@ -1951,6 +2089,39 @@
     localStorage.setItem(BLUR_KEY, next ? '1' : '0');
     applyBlurAmounts(next);
   });
+
+  // ========== OVERFLOW MENU ==========
+  (function initOverflowMenu() {
+    const toggle = document.getElementById('overflow-toggle');
+    const panel = document.getElementById('overflow-panel');
+    if (!toggle || !panel) return;
+    function open() {
+      panel.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+    }
+    function close() {
+      panel.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (panel.hidden) open(); else close();
+    });
+    // Close on outside click.
+    document.addEventListener('click', (e) => {
+      if (panel.hidden) return;
+      if (!panel.contains(e.target) && e.target !== toggle) close();
+    });
+    // Close after selecting any menu item (the action's own listener still runs).
+    panel.addEventListener('click', (e) => {
+      const item = e.target.closest('.overflow-item');
+      if (item) close();
+    });
+    // Close on Escape.
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !panel.hidden) close();
+    });
+  })();
 
   // ========== STATE ==========
   const STORAGE_KEY = 'autoGarageData_v1';
@@ -1988,6 +2159,23 @@
       clearTimeout(t);
       t = setTimeout(() => fn.apply(this, args), ms);
     };
+  }
+
+  // Lightweight non-blocking toast notification.
+  function showToast(message, kind = 'info', duration = 4000) {
+    const stack = document.getElementById('toast-stack');
+    if (!stack) return;
+    const el = document.createElement('div');
+    el.className = 'toast' + (kind ? ' toast-' + kind : '');
+    el.setAttribute('role', kind === 'error' || kind === 'warn' ? 'alert' : 'status');
+    el.textContent = message;
+    stack.appendChild(el);
+    const dismiss = () => {
+      el.classList.add('leaving');
+      el.addEventListener('animationend', () => el.remove(), { once: true });
+    };
+    el.addEventListener('click', dismiss);
+    setTimeout(dismiss, duration);
   }
 
   // Parse a date value as local time. Plain "YYYY-MM-DD" strings are
@@ -2392,7 +2580,7 @@
   }
 
   // ========== NAVIGATION ==========
-  const navButtons = document.querySelectorAll('.nav-btn');
+  const navButtons = document.querySelectorAll('.nav-btn[data-view]');
   navButtons.forEach(btn => {
     btn.addEventListener('click', () => {
       clearListYearFilter(btn.dataset.view);
@@ -3264,7 +3452,7 @@
 
   // ========== CROSS-VIEW NAVIGATION ==========
   function switchView(viewName) {
-    document.querySelectorAll('.nav-btn').forEach(b => {
+    document.querySelectorAll('.nav-btn[data-view]').forEach(b => {
       b.classList.toggle('active', b.dataset.view === viewName);
     });
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -3432,8 +3620,8 @@
   // so the user can trigger installation from our own UI button. iOS Safari
   // doesn't fire this event — for those users we show step-by-step instructions.
   let deferredInstallPrompt = null;
+  let installModalOpened = false;
   const installBtn = document.getElementById('install-btn');
-  const installModal = document.getElementById('install-modal');
   const installNowBtn = document.getElementById('install-now-btn');
   const installPromptBox = document.getElementById('install-prompt-available');
   const installAlreadyBox = document.getElementById('install-already');
@@ -3442,8 +3630,8 @@
   const helpDesktop = document.getElementById('install-help-desktop');
 
   function isAppInstalled() {
-    return window.matchMedia('(display-mode: standalone)').matches
-      || window.navigator.standalone === true;
+    return globalThis.matchMedia('(display-mode: standalone)').matches
+      || globalThis.navigator.standalone === true;
   }
   function detectPlatform() {
     const ua = navigator.userAgent || '';
@@ -3452,14 +3640,15 @@
     return 'desktop';
   }
 
-  window.addEventListener('beforeinstallprompt', (e) => {
+  globalThis.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
     refreshInstallUI();
   });
 
-  window.addEventListener('appinstalled', () => {
+  globalThis.addEventListener('appinstalled', () => {
     deferredInstallPrompt = null;
+    if (installBtn) installBtn.hidden = true;
     refreshInstallUI();
   });
 
@@ -3470,16 +3659,21 @@
     if (installAlreadyBox) installAlreadyBox.hidden = !installed;
     if (installPromptBox) installPromptBox.hidden = installed || !deferredInstallPrompt;
 
-    // Auto-open the relevant platform's instructions section.
-    if (helpAndroid) helpAndroid.open = !installed && platform === 'android' && !deferredInstallPrompt;
-    if (helpIOS) helpIOS.open = !installed && platform === 'ios';
-    if (helpDesktop) helpDesktop.open = !installed && platform === 'desktop' && !deferredInstallPrompt;
+    // Auto-open the relevant platform's instructions section only the
+    // first time the modal opens, so we don't override the user's
+    // expand/collapse choices on subsequent opens.
+    if (!installModalOpened) {
+      if (helpAndroid) helpAndroid.open = !installed && platform === 'android' && !deferredInstallPrompt;
+      if (helpIOS) helpIOS.open = !installed && platform === 'ios';
+      if (helpDesktop) helpDesktop.open = !installed && platform === 'desktop' && !deferredInstallPrompt;
+    }
   }
 
   if (installBtn) {
     installBtn.addEventListener('click', () => {
       refreshInstallUI();
       openModal('install-modal');
+      installModalOpened = true;
     });
   }
 
