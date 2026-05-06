@@ -1512,7 +1512,7 @@
           <label for="customer-phone">Κινητό Τηλέφωνο *</label>
           <input type="tel" id="customer-phone" required />
         </div>
-        <div class="form-group" id="customer-createdAt-row" style="display:none">
+        <div class="form-group" id="customer-createdAt-row">
           <div class="field-label">Ημερομηνία Δημιουργίας</div>
           <div id="customer-createdAt" class="created-display"></div>
         </div>
@@ -1556,11 +1556,17 @@
         <div class="form-row">
           <div class="form-group">
             <label for="vehicle-brand">Μάρκα *</label>
-            <input type="text" id="vehicle-brand" required />
+            <div class="combo" id="vehicle-brand-combo">
+              <input type="text" id="vehicle-brand" class="combo-input" required autocomplete="off" role="combobox" aria-expanded="false" aria-controls="vehicle-brand-list" aria-autocomplete="list" />
+              <div class="combo-list" id="vehicle-brand-list" role="listbox"></div>
+            </div>
           </div>
           <div class="form-group">
             <label for="vehicle-model">Μοντέλο *</label>
-            <input type="text" id="vehicle-model" required />
+            <div class="combo" id="vehicle-model-combo">
+              <input type="text" id="vehicle-model" class="combo-input" required autocomplete="off" role="combobox" aria-expanded="false" aria-controls="vehicle-model-list" aria-autocomplete="list" />
+              <div class="combo-list" id="vehicle-model-list" role="listbox"></div>
+            </div>
           </div>
         </div>
         <div class="form-row">
@@ -1573,7 +1579,7 @@
             <input type="number" id="vehicle-cc" min="0" required />
           </div>
         </div>
-        <div class="form-group" id="vehicle-createdAt-row" style="display:none">
+        <div class="form-group" id="vehicle-createdAt-row">
           <div class="field-label">Ημερομηνία Δημιουργίας</div>
           <div id="vehicle-createdAt" class="created-display"></div>
         </div>
@@ -1683,7 +1689,7 @@
   //   3. Optionally adjust `offlineGraceDays` (how long a validated key works offline).
   // NOTE: This is a deterrent, not DRM. A determined user can bypass any client-side gate.
   const LICENSE_CONFIG = {
-    enabled: true,
+    enabled: false,
     apiBase: 'https://api.lemonsqueezy.com/v1/licenses',
     productId: '1027620',
     purchaseUrl: 'https://georgiosnikitas.lemonsqueezy.com/buy/1611889',
@@ -2458,6 +2464,153 @@
   function customerName(c) { return c ? `${c.lastName} ${c.firstName}` : '—'; }
   function vehicleLabel(v) { return v ? `${v.plate} — ${v.brand} ${v.model}` : '—'; }
 
+  // ========== BRAND/MODEL COMBOBOX (type-as-you-search) ==========
+  function setupBrandModelCombos() {
+    const brandCombo = document.getElementById('vehicle-brand-combo');
+    const brandInput = document.getElementById('vehicle-brand');
+    const brandList = document.getElementById('vehicle-brand-list');
+    const modelCombo = document.getElementById('vehicle-model-combo');
+    const modelInput = document.getElementById('vehicle-model');
+    const modelList = document.getElementById('vehicle-model-list');
+
+    if (brandCombo._comboAbort) brandCombo._comboAbort.abort();
+    if (modelCombo._comboAbort) modelCombo._comboAbort.abort();
+    const controller = new AbortController();
+    brandCombo._comboAbort = controller;
+    modelCombo._comboAbort = controller;
+
+    // Build deduplicated brand/model pairs from existing vehicles (the cache).
+    const pairsMap = new Map();
+    state.vehicles.forEach(v => {
+      const b = (v.brand || '').trim();
+      const m = (v.model || '').trim();
+      if (!b && !m) return;
+      const key = b.toLowerCase() + '|' + m.toLowerCase();
+      if (!pairsMap.has(key)) pairsMap.set(key, { brand: b, model: m });
+    });
+    const pairs = [...pairsMap.values()];
+
+    let brandActive = -1, modelActive = -1;
+    let brandFiltered = [], modelFiltered = [];
+
+    function uniqueSorted(arr) {
+      const seen = new Set();
+      const out = [];
+      for (const x of arr) {
+        if (!x) continue;
+        const k = x.toLowerCase();
+        if (!seen.has(k)) { seen.add(k); out.push(x); }
+      }
+      return out.sort((a, b) => a.localeCompare(b, 'el'));
+    }
+
+    function renderBrand() {
+      const q = brandInput.value.toLowerCase().trim();
+      const otherModel = modelInput.value.trim().toLowerCase();
+      let candidates = pairs;
+      if (otherModel) candidates = candidates.filter(p => p.model.toLowerCase().includes(otherModel));
+      let brands = uniqueSorted(candidates.map(p => p.brand));
+      if (q) brands = brands.filter(b => b.toLowerCase().includes(q));
+      brandFiltered = brands;
+      if (brands.length === 0) {
+        brandList.innerHTML = '<div class="combo-item empty" role="option" aria-disabled="true">Καμία πρόταση</div>';
+      } else {
+        brandList.innerHTML = brands.map((b, i) =>
+          `<div class="combo-item${i === brandActive ? ' active' : ''}" role="option" aria-selected="${i === brandActive}" data-value="${escapeHtml(b)}">${escapeHtml(b)}</div>`
+        ).join('');
+      }
+    }
+
+    function renderModel() {
+      const q = modelInput.value.toLowerCase().trim();
+      const otherBrand = brandInput.value.trim().toLowerCase();
+      let candidates = pairs;
+      if (otherBrand) candidates = candidates.filter(p => p.brand.toLowerCase().includes(otherBrand));
+      let models = uniqueSorted(candidates.map(p => p.model));
+      if (q) models = models.filter(m => m.toLowerCase().includes(q));
+      modelFiltered = models;
+      if (models.length === 0) {
+        modelList.innerHTML = '<div class="combo-item empty" role="option" aria-disabled="true">Καμία πρόταση</div>';
+      } else {
+        modelList.innerHTML = models.map((m, i) =>
+          `<div class="combo-item${i === modelActive ? ' active' : ''}" role="option" aria-selected="${i === modelActive}" data-value="${escapeHtml(m)}">${escapeHtml(m)}</div>`
+        ).join('');
+      }
+    }
+
+    function bindCombo(isBrand) {
+      const combo = isBrand ? brandCombo : modelCombo;
+      const input = isBrand ? brandInput : modelInput;
+      const list = isBrand ? brandList : modelList;
+      const render = isBrand ? renderBrand : renderModel;
+      const otherRender = isBrand ? renderModel : renderBrand;
+      const getFiltered = () => isBrand ? brandFiltered : modelFiltered;
+      const getActive = () => isBrand ? brandActive : modelActive;
+      const setActive = (i) => { if (isBrand) brandActive = i; else modelActive = i; };
+
+      input.addEventListener('focus', () => {
+        setActive(-1);
+        render();
+        combo.classList.add('open');
+        input.setAttribute('aria-expanded', 'true');
+      }, { signal: controller.signal });
+      input.addEventListener('input', () => {
+        setActive(-1);
+        render();
+        combo.classList.add('open');
+        input.setAttribute('aria-expanded', 'true');
+        otherRender();
+      }, { signal: controller.signal });
+      input.addEventListener('keydown', (e) => {
+        const filt = getFiltered();
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          if (!combo.classList.contains('open')) { combo.classList.add('open'); render(); }
+          if (filt.length === 0) return;
+          e.preventDefault();
+          const delta = e.key === 'ArrowDown' ? 1 : -1;
+          setActive((getActive() + delta + filt.length) % filt.length);
+          render();
+          list.querySelector('.combo-item.active')?.scrollIntoView({ block: 'nearest' });
+        } else if (e.key === 'Enter') {
+          const idx = getActive();
+          if (idx >= 0 && filt[idx]) {
+            e.preventDefault();
+            input.value = filt[idx];
+            combo.classList.remove('open');
+            input.setAttribute('aria-expanded', 'false');
+            otherRender();
+          }
+        } else if (e.key === 'Escape') {
+          combo.classList.remove('open');
+          input.setAttribute('aria-expanded', 'false');
+        }
+      }, { signal: controller.signal });
+      list.addEventListener('mousedown', (e) => {
+        const item = e.target.closest('.combo-item');
+        if (!item || item.classList.contains('empty')) return;
+        e.preventDefault();
+        input.value = item.dataset.value;
+        combo.classList.remove('open');
+        input.setAttribute('aria-expanded', 'false');
+        otherRender();
+      }, { signal: controller.signal });
+    }
+
+    bindCombo(true);
+    bindCombo(false);
+
+    document.addEventListener('mousedown', (e) => {
+      if (!brandCombo.contains(e.target)) {
+        brandCombo.classList.remove('open');
+        brandInput.setAttribute('aria-expanded', 'false');
+      }
+      if (!modelCombo.contains(e.target)) {
+        modelCombo.classList.remove('open');
+        modelInput.setAttribute('aria-expanded', 'false');
+      }
+    }, { signal: controller.signal });
+  }
+
   // ========== CUSTOMER COMBOBOX (type-as-you-search) ==========
   function setupCustomerCombo(comboId, searchId, hiddenId, listId, onChange) {
     const combo = document.getElementById(comboId);
@@ -2628,8 +2781,6 @@
     const f = document.getElementById('customer-form');
     f.reset();
     document.getElementById('customer-id').value = '';
-    const createdRow = document.getElementById('customer-createdAt-row');
-    createdRow.style.display = 'none';
     if (id) {
       const c = getCustomer(id);
       if (!c) return;
@@ -2638,12 +2789,10 @@
       document.getElementById('customer-firstName').value = c.firstName;
       document.getElementById('customer-lastName').value = c.lastName;
       document.getElementById('customer-phone').value = c.phone;
-      if (c.createdAt) {
-        document.getElementById('customer-createdAt').textContent = fmtDate(c.createdAt);
-        createdRow.style.display = '';
-      }
+      document.getElementById('customer-createdAt').textContent = c.createdAt ? fmtDate(c.createdAt) : fmtDate(new Date().toISOString());
     } else {
       document.getElementById('customer-modal-title').textContent = 'Νέος Πελάτης';
+      document.getElementById('customer-createdAt').textContent = fmtDate(new Date().toISOString());
     }
     openModal('customer-modal');
   }
@@ -2739,9 +2888,8 @@
     const f = document.getElementById('vehicle-form');
     f.reset();
     document.getElementById('vehicle-id').value = '';
-    const createdRow = document.getElementById('vehicle-createdAt-row');
-    createdRow.style.display = 'none';
     const vehCustCombo = setupCustomerCombo('vehicle-customer-combo', 'vehicle-customer-search', 'vehicle-customerId', 'vehicle-customer-list');
+    setupBrandModelCombos();
 
     if (id) {
       const v = getVehicle(id);
@@ -2755,12 +2903,10 @@
       document.getElementById('vehicle-model').value = v.model;
       document.getElementById('vehicle-productionDate').value = v.productionDate;
       document.getElementById('vehicle-cc').value = v.cc;
-      if (v.createdAt) {
-        document.getElementById('vehicle-createdAt').textContent = fmtDate(v.createdAt);
-        createdRow.style.display = '';
-      }
+      document.getElementById('vehicle-createdAt').textContent = v.createdAt ? fmtDate(v.createdAt) : fmtDate(new Date().toISOString());
     } else {
       document.getElementById('vehicle-modal-title').textContent = 'Νέο Όχημα';
+      document.getElementById('vehicle-createdAt').textContent = fmtDate(new Date().toISOString());
     }
     openModal('vehicle-modal');
   }
