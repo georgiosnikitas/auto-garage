@@ -795,6 +795,9 @@
   }
 
   .scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .no-scroll-x { overflow-x: hidden; }
+  .no-scroll-x table { table-layout: auto; width: 100%; }
+  .no-scroll-x th, .no-scroll-x td { word-break: break-word; overflow-wrap: anywhere; }
 
   /* Searchable combobox */
   .combo { position: relative; }
@@ -1171,7 +1174,7 @@
     <button class="nav-btn active" data-view="customers"><span class="nav-icon">👤</span><span class="nav-label"> Πελάτες</span></button>
     <button class="nav-btn" data-view="vehicles"><span class="nav-icon">&#128663;</span><span class="nav-label"> Οχήματα</span></button>
     <button class="nav-btn" data-view="visits"><span class="nav-icon">🛠️</span><span class="nav-label"> Επισκέψεις</span></button>
-    <button class="nav-btn" data-view="appointments"><span class="nav-icon">📅</span><span class="nav-label"> Ραντεβού</span></button>
+    <button class="nav-btn" data-view="appointments"><span class="nav-icon">📅</span><span class="nav-label"> Υπενθυμίσεις</span></button>
     <button class="nav-btn" data-view="reports"><span class="nav-icon">📊</span><span class="nav-label"> Στατιστικά</span></button>
     <input type="file" id="import-file" accept="application/json,.json" style="display:none">
 
@@ -1368,7 +1371,7 @@
   <section id="view-appointments" class="view">
     <div class="page-header">
       <div>
-        <h1 class="page-title">Ραντεβού</h1>
+        <h1 class="page-title">Υπενθυμίσεις</h1>
         <p class="page-subtitle">Οχήματα που χρειάζονται service (τελευταίο service + 1 έτος)</p>
       </div>
     </div>
@@ -1377,7 +1380,7 @@
       <input type="text" id="search-appointments" class="search-input" placeholder="🔍 Αναζήτηση πινακίδα, όχημα, πελάτης, τηλέφωνο..." />
     </div>
 
-    <div class="card scroll-x">
+    <div class="card no-scroll-x">
       <table>
         <thead>
           <tr>
@@ -1399,7 +1402,7 @@
       <button type="button" class="collapsible-header" id="archive-toggle" aria-expanded="false" aria-controls="archive-body">
         <span class="collapsible-chevron">▶</span>
         <span class="collapsible-title">
-          <span class="page-title archive-title">🗄️ Αρχειοθετημένα Ραντεβού</span>
+          <span class="page-title archive-title">🗄️ Αρχειοθετημένες Υπενθυμίσεις</span>
           <span class="page-subtitle">Παλιές υπενθυμίσεις που έχουν αρχειοθετηθεί <span id="archive-count" class="badge archive-count"></span></span>
         </span>
       </button>
@@ -1408,7 +1411,7 @@
           <input type="text" id="search-archive" class="search-input" placeholder="🔍 Αναζήτηση πινακίδα, όχημα, πελάτης, τηλέφωνο..." />
         </div>
 
-        <div class="card scroll-x">
+        <div class="card no-scroll-x">
           <table>
             <thead>
               <tr>

@@ -9,7 +9,7 @@ A self-contained web application for managing an auto repair garage. Track custo
 - **Πελάτες (Customers)** — Manage customer records (name, phone, history).
 - **Οχήματα (Vehicles)** — Track vehicles linked to customers.
 - **Επισκέψεις Επισκευών (Repair Visits)** — Log service visits and repair work.
-- **Ραντεβού (Appointments)** — Auto-generated reminders (last service + 1 year), with archive / restore.
+- **Υπενθυμίσεις (Reminders)** — Auto-generated reminders (last service + 1 year), with archive / restore.
 - **Στατιστικά Οχημάτων (Vehicle Statistics)** — Aggregated insights with a year filter:
   - Totals για πελάτες, οχήματα, επισκέψεις και έσοδα (clickable, navigate to filtered list).
   - **Οχήματα ανά Μάρκα** — breakdown με πλήθος, ποσοστό και bar ανά μάρκα. Κλικ σε μάρκα φιλτράρει τα μοντέλα παρακάτω.
