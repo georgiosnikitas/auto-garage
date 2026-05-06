@@ -17,9 +17,9 @@ A self-contained web application for managing an auto repair garage. Track custo
   - Per-vehicle έσοδα ανά έτος και σύνολο.
 - **Local-first** — data persists in browser `localStorage`; no server needed.
 - **Import / Export** — JSON-based data portability (see [sample-data.json](sample-data.json)).
-- **Installable PWA** — works offline after first load (when served over HTTPS).
 - **Dark / Light theme** with modern gradient UI.
 - **Privacy** — `Απόκρυψη ποσών` (👁️) toggle to blur monetary values for over-the-shoulder privacy.
+- **Installable PWA** — works offline after first load (when served over HTTPS).
 - **License-key gate** — optional Lemon Squeezy integration with hard-block UI and an opt-in **Demo mode**.
   
 ## Project Structure

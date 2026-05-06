@@ -1075,9 +1075,70 @@
     <input type="file" id="import-file" accept="application/json,.json" style="display:none">
     <button class="theme-toggle" id="blur-toggle" title="Απόκρυψη ποσών" aria-label="Απόκρυψη ποσών" aria-pressed="false">👁️</button>
     <button class="theme-toggle" id="theme-toggle" title="Εναλλαγή θέματος" aria-label="Εναλλαγή θέματος">🌙</button>
+    <button class="theme-toggle" id="install-btn" title="Εγκατάσταση εφαρμογής" aria-label="Εγκατάσταση εφαρμογής">📲</button>
     <button class="theme-toggle" id="license-manage-btn" title="Διαχείριση άδειας" aria-label="Διαχείριση άδειας" hidden>🔑</button>
   </nav>
 </header>
+
+<!-- Install App Modal -->
+<div class="modal-overlay" id="install-modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+    <div class="modal-header">
+      <h2 class="modal-title" id="install-modal-title">📲 Εγκατάσταση εφαρμογής</h2>
+      <button type="button" class="modal-close" data-action="close-modal" data-modal="install-modal" aria-label="Κλείσιμο">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-top:0;color:var(--muted);font-size:0.95rem;">
+        Εγκαταστήστε το Auto Garage ως εφαρμογή για γρήγορη πρόσβαση από την επιφάνεια εργασίας ή την αρχική οθόνη του κινητού σας — λειτουργεί και χωρίς σύνδεση στο internet.
+      </p>
+
+      <div id="install-prompt-available" hidden style="margin:18px 0;padding:16px;border:1px solid var(--accent);border-radius:12px;background:var(--badge-indigo-bg);">
+        <strong>Άμεση εγκατάσταση διαθέσιμη</strong>
+        <p style="margin:8px 0 12px;color:var(--muted);font-size:0.9rem;">Πατήστε το κουμπί παρακάτω για να εγκαταστήσετε την εφαρμογή.</p>
+        <button type="button" class="btn btn-primary" id="install-now-btn">Εγκατάσταση τώρα</button>
+      </div>
+
+      <div id="install-already" hidden style="margin:18px 0;padding:16px;border:1px solid var(--success);border-radius:12px;background:var(--badge-emerald-bg);color:var(--badge-emerald-fg);">
+        ✓ Η εφαρμογή είναι ήδη εγκατεστημένη σε αυτή τη συσκευή.
+      </div>
+
+      <details id="install-help-android" style="margin-top:14px;border:1px solid var(--border);border-radius:10px;padding:10px 14px;">
+        <summary style="cursor:pointer;font-weight:600;">📱 Android (Chrome / Edge)</summary>
+        <ol style="margin:10px 0 4px;padding-left:20px;color:var(--muted);font-size:0.9rem;line-height:1.7;">
+          <li>Πατήστε το μενού του browser (⋮) πάνω δεξιά.</li>
+          <li>Επιλέξτε <strong>«Εγκατάσταση εφαρμογής»</strong> ή <strong>«Προσθήκη στην αρχική οθόνη»</strong>.</li>
+          <li>Επιβεβαιώστε. Το εικονίδιο θα εμφανιστεί στην αρχική οθόνη.</li>
+        </ol>
+      </details>
+
+      <details id="install-help-ios" style="margin-top:10px;border:1px solid var(--border);border-radius:10px;padding:10px 14px;">
+        <summary style="cursor:pointer;font-weight:600;">🍎 iPhone / iPad (Safari)</summary>
+        <ol style="margin:10px 0 4px;padding-left:20px;color:var(--muted);font-size:0.9rem;line-height:1.7;">
+          <li>Ανοίξτε τη σελίδα στο <strong>Safari</strong> (όχι σε Chrome/Firefox).</li>
+          <li>Πατήστε το κουμπί κοινοποίησης <strong>⬆️</strong> στο κάτω μέρος.</li>
+          <li>Επιλέξτε <strong>«Προσθήκη στην οθόνη Αφετηρίας»</strong> (Add to Home Screen).</li>
+          <li>Πατήστε <strong>«Προσθήκη»</strong>. Η εφαρμογή θα εμφανιστεί ως εικονίδιο.</li>
+        </ol>
+      </details>
+
+      <details id="install-help-desktop" style="margin-top:10px;border:1px solid var(--border);border-radius:10px;padding:10px 14px;">
+        <summary style="cursor:pointer;font-weight:600;">💻 Desktop (Chrome / Edge)</summary>
+        <ol style="margin:10px 0 4px;padding-left:20px;color:var(--muted);font-size:0.9rem;line-height:1.7;">
+          <li>Δείτε για το εικονίδιο εγκατάστασης <strong>⊕</strong> στη μπάρα διευθύνσεων (δεξιά).</li>
+          <li>Εναλλακτικά: μενού browser → <strong>«Εγκατάσταση Auto Garage…»</strong> ή <strong>«Cast, save and share» → «Install page as app»</strong>.</li>
+          <li>Επιβεβαιώστε. Η εφαρμογή θα ανοίγει σε δικό της παράθυρο.</li>
+        </ol>
+      </details>
+
+      <p style="margin:16px 0 0;color:var(--muted);font-size:0.8rem;">
+        Σημείωση: Η εγκατάσταση απαιτεί πρόσβαση μέσω <code>https://</code> (όχι από αρχείο τοπικά).
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-action="close-modal" data-modal="install-modal">Κλείσιμο</button>
+    </div>
+  </div>
+</div>
 
 <main>
   <!-- CUSTOMERS -->
@@ -3364,6 +3425,82 @@
         console.warn('Service worker registration failed:', err);
       });
     });
+  }
+
+  // ========== INSTALL APP (PWA) ==========
+  // Captures the `beforeinstallprompt` event on Chrome/Edge (desktop + Android)
+  // so the user can trigger installation from our own UI button. iOS Safari
+  // doesn't fire this event — for those users we show step-by-step instructions.
+  let deferredInstallPrompt = null;
+  const installBtn = document.getElementById('install-btn');
+  const installModal = document.getElementById('install-modal');
+  const installNowBtn = document.getElementById('install-now-btn');
+  const installPromptBox = document.getElementById('install-prompt-available');
+  const installAlreadyBox = document.getElementById('install-already');
+  const helpAndroid = document.getElementById('install-help-android');
+  const helpIOS = document.getElementById('install-help-ios');
+  const helpDesktop = document.getElementById('install-help-desktop');
+
+  function isAppInstalled() {
+    return window.matchMedia('(display-mode: standalone)').matches
+      || window.navigator.standalone === true;
+  }
+  function detectPlatform() {
+    const ua = navigator.userAgent || '';
+    if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+    if (/Android/i.test(ua)) return 'android';
+    return 'desktop';
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    refreshInstallUI();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    refreshInstallUI();
+  });
+
+  function refreshInstallUI() {
+    const installed = isAppInstalled();
+    const platform = detectPlatform();
+
+    if (installAlreadyBox) installAlreadyBox.hidden = !installed;
+    if (installPromptBox) installPromptBox.hidden = installed || !deferredInstallPrompt;
+
+    // Auto-open the relevant platform's instructions section.
+    if (helpAndroid) helpAndroid.open = !installed && platform === 'android' && !deferredInstallPrompt;
+    if (helpIOS) helpIOS.open = !installed && platform === 'ios';
+    if (helpDesktop) helpDesktop.open = !installed && platform === 'desktop' && !deferredInstallPrompt;
+  }
+
+  if (installBtn) {
+    installBtn.addEventListener('click', () => {
+      refreshInstallUI();
+      openModal('install-modal');
+    });
+  }
+
+  if (installNowBtn) {
+    installNowBtn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      try {
+        promptEvent.prompt();
+        await promptEvent.userChoice;
+      } catch (err) {
+        console.warn('Install prompt failed:', err);
+      }
+      refreshInstallUI();
+    });
+  }
+
+  // Hide the install button entirely if the app is already installed.
+  if (isAppInstalled() && installBtn) {
+    installBtn.hidden = true;
   }
 </script>
 </body>
