@@ -2,7 +2,7 @@
 
 A self-contained web application for managing an auto repair garage. Track customers, vehicles, repair visits, and appointments — all running entirely in the browser with no backend required.
 
-🌐 **Live:** https://autogarage.dyndns.biz/ — public DynDNS hostname (front) that resolves to the Cloudflare Workers origin (back) at https://auto-garage.georgiosnikitas.workers.dev/
+🌐 **Live:** https://auto-garage.georgiosnikitas.workers.dev/ — deployed on Cloudflare Workers.
 
 ## Features
 
@@ -53,13 +53,9 @@ The served files and routing are configured in [wrangler.toml](wrangler.toml) vi
 
 ### Custom domain
 
-Two options:
+If you want a custom hostname instead of the default `*.workers.dev` URL, add the domain as a zone on Cloudflare, then in the Worker project: **Settings → Domains & Routes → Add Custom Domain**. Cloudflare provisions the TLS certificate automatically and binds the domain directly to the Worker.
 
-1. **Cloudflare-managed domain (recommended).** If your domain is on a Cloudflare zone, open the Worker project: **Settings → Domains & Routes → Add**. Cloudflare provisions the TLS certificate automatically and the domain is bound directly to the Worker.
-
-2. **External DNS via CNAME (this deployment).** This project uses [DynDNS](https://account.dyn.com/) to expose `autogarage.dyndns.biz` as a `CNAME` to `auto-garage.georgiosnikitas.workers.dev`. No Cloudflare configuration is needed, but be aware:
-   - TLS is served by Cloudflare for `*.workers.dev`, so the certificate's CN does **not** match the DynDNS hostname. Browsers will show a certificate warning unless the user accepts the mismatch — for a clean experience, prefer option 1 or front the Worker with a domain on Cloudflare.
-   - The `workers.dev` URL remains publicly reachable; it is not hidden by the DynDNS alias.
+> Avoid third-party redirect/forwarding services (e.g. DynDNS WebHop) as a substitute: they either require iframe cloaking (which modern sites block via `X-Frame-Options` / CSP) or only work over plain HTTP, since the provider cannot issue a valid TLS certificate for your hostname.
 
 ### Headers & redirects
 
