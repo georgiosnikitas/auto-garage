@@ -1,6 +1,6 @@
 // Auto Garage — Service Worker
 // Bump CACHE_VERSION whenever app shell files change to force an update.
-const CACHE_VERSION = 'auto-garage-v3';
+const CACHE_VERSION = 'auto-garage-v4';
 // sample-data.json is intentionally NOT pre-cached. The demo loader
 // requests it with `cache: 'no-store'` and we want that to actually
 // hit the network so updates to the sample dataset are picked up
@@ -63,17 +63,13 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
-      return fetch(req)
-        .then((res) => {
-          if (res && res.status === 200 && res.type === 'basic') {
-            const copy = res.clone();
-            caches.open(CACHE_VERSION).then((cache) => cache.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => {
-          if (req.mode === 'navigate') return caches.match('./auto-garage.html');
-        });
+      return fetch(req).then((res) => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE_VERSION).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      });
     })
   );
 });

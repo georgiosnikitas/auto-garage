@@ -6,21 +6,26 @@ A self-contained web application for managing an auto repair garage. Track custo
 
 ## Features
 
-- **Πελάτες (Customers)** — Manage customer records (name, phone, history).
-- **Οχήματα (Vehicles)** — Track vehicles linked to customers.
-- **Επισκέψεις Επισκευών (Repair Visits)** — Log service visits and repair work.
-- **Υπενθυμίσεις (Reminders)** — Auto-generated reminders (last service + 1 year), with archive / restore.
-- **Στατιστικά Οχημάτων (Vehicle Statistics)** — Aggregated insights with a year filter:
-  - Totals για πελάτες, οχήματα, επισκέψεις και έσοδα (clickable, navigate to filtered list).
+- **Πελάτες** — Manage customer records (name, phone, history).
+- **Οχήματα** — Track vehicles linked to customers.
+- **Επισκέψεις** — Log service visits and repair work.
+- **Υπενθυμίσεις** — Auto-generated reminders (last service + 1 year), with archive / restore.
+- **Στατιστικά** — Aggregated insights with a year filter:
+  - **Totals** για πελάτες, οχήματα, επισκέψεις και έσοδα (clickable, navigate to filtered list).
   - **Οχήματα ανά Μάρκα** — breakdown με πλήθος, ποσοστό και bar ανά μάρκα. Κλικ σε μάρκα φιλτράρει τα μοντέλα παρακάτω.
   - **Μοντέλα της επιλεγμένης μάρκας** — εμφανίζεται μόνο όταν επιλεγεί μάρκα· κλικ σε μοντέλο μεταβαίνει στη λίστα οχημάτων με προ-φιλτραρισμένη αναζήτηση.
-  - Per-vehicle έσοδα ανά έτος και σύνολο.
-- **Local-first** — data persists in browser `localStorage`; no server needed.
-- **Import / Export** — JSON-based data portability (see [sample-data.json](sample-data.json)).
-- **Dark / Light theme** with modern gradient UI.
-- **Privacy** — `Απόκρυψη ποσών` (👁️) toggle to blur monetary values for over-the-shoulder privacy.
-- **Installable PWA** — works offline after first load (when served over HTTPS).
-- **License-key gate** — optional Lemon Squeezy integration with hard-block UI and an opt-in **Demo mode**.
+  - **Per-vehicle έσοδα** ανά έτος και σύνολο.
+- **Τοπική αποθήκευση** — data persists in browser `localStorage`; no server needed (see [Storage limits](#storage-limits)).
+- **Προσαρμοστικός σχεδιασμός** — adapts to desktop, tablet and mobile screens.
+- **Εξαγωγή δεδομένων** — JSON export of all data (see [sample-data.json](sample-data.json)).
+- **Εισαγωγή δεδομένων** — JSON import to restore or migrate data.
+- **Φόρτωση δεδομένων δείγματος** — one-click load of the bundled [sample-data.json](sample-data.json) for quick demos / testing (replaces current data after confirmation).
+- **Διαγραφή όλων των δεδομένων** — wipes every record from `localStorage` after a confirmation prompt for a clean slate.
+- **Εναλλαγή θέματος** — toggle between dark / light theme with modern gradient UI.
+- **Απόκρυψη ποσών** — `👁️` toggle to blur monetary values for over-the-shoulder privacy.
+- **Εγκατάσταση εφαρμογής** — installable PWA, works offline after first load (when served over HTTPS).
+- **Buy Me a Coffee** — optional support link in the overflow menu (configured via `LICENSE_CONFIG.purchaseUrlAlt` in [auto-garage.html](auto-garage.html)).
+- **Διαχείριση άδειας** — optional Lemon Squeezy license-key gate with hard-block UI and an opt-in **Demo mode**.
   
 ## Project Structure
 
@@ -85,6 +90,19 @@ The service worker caches the app shell. When you change [auto-garage.html](auto
 - Vanilla HTML / CSS / JavaScript — zero dependencies, no build step.
 - LocalStorage for persistence.
 - Service worker + Web App Manifest for PWA / offline support.
+
+## Storage limits
+
+All data lives in the browser's `localStorage`, which has a per-origin
+quota (typically ~5 MB) and can fail to write under several conditions:
+quota exceeded, private/incognito mode in some browsers, disk full, or
+site-data restrictions enforced by the browser.
+
+If a save fails, the app shows an error toast (`Αποτυχία αποθήκευσης…`)
+and logs the error to the console. The change stays in memory for the
+current session but **will be lost on the next reload**. Export your
+data regularly via **Περισσότερα → Εξαγωγή δεδομένων** as a backup,
+especially before clearing browser data.
 
 ## Language
 

@@ -509,7 +509,8 @@
   .badge-link:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(99,102,241,0.25); border-color: var(--accent); }
 
   .phone-cell { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .phone-call { color: var(--accent); text-decoration: none; font-weight: 500; }
+  .phone-call { color: var(--accent); text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+  .phone-call .phone-emoji { font-size: 1.5rem; line-height: 1; }
   .phone-icon { text-decoration: none; font-size: 1.5rem; line-height: 1; }
   .created-display {
     padding: 11px 14px;
@@ -563,6 +564,7 @@
     font-size: 0.95rem;
     text-align: left;
     cursor: pointer;
+    text-decoration: none;
     transition: background 0.15s, color 0.15s;
   }
   .overflow-item[hidden] { display: none; }
@@ -1154,7 +1156,7 @@
     <button type="button" class="btn btn-secondary" id="license-demo-btn" style="width: 100%; justify-content: center; margin-top: 8px;" hidden>Δοκιμή με δείγματα (Demo)</button>
     <p class="license-error" id="license-error" hidden></p>
     <p class="license-meta" id="license-buy-row">
-      Δεν έχετε άδεια; <a id="license-buy-link" href="#" target="_blank" rel="noopener noreferrer">Αγορά άδειας</a>
+      <span id="license-buy-prefix">Δεν έχετε άδεια; </span><a id="license-buy-link" href="#" target="_blank" rel="noopener noreferrer">Αγορά άδειας</a>
     </p>
     <p class="license-meta" id="license-deactivate-row" hidden>
       <button type="button" class="license-link-btn" id="license-deactivate-btn">Απενεργοποίηση από αυτή τη συσκευή</button>
@@ -1198,6 +1200,14 @@
           <span class="overflow-icon">⬆️</span>
           <span class="overflow-label">Εισαγωγή δεδομένων</span>
         </button>
+        <button class="overflow-item" id="sample-data-btn" role="menuitem">
+          <span class="overflow-icon">🗂️</span>
+          <span class="overflow-label">Φόρτωση δεδομένων δείγματος</span>
+        </button>
+        <button class="overflow-item" id="clear-data-btn" role="menuitem">
+          <span class="overflow-icon">🗑️</span>
+          <span class="overflow-label">Διαγραφή όλων των δεδομένων</span>
+        </button>
         <hr class="overflow-sep">
         <button class="overflow-item" id="install-btn" role="menuitem">
           <span class="overflow-icon">📦</span>
@@ -1207,6 +1217,10 @@
           <span class="overflow-icon">🔑</span>
           <span class="overflow-label">Διαχείριση άδειας</span>
         </button>
+        <a class="overflow-item" id="support-buy-link" role="menuitem" href="#" target="_blank" rel="noopener noreferrer" hidden>
+          <span class="overflow-icon">☕</span>
+          <span class="overflow-label" id="support-buy-label">Buy Me a Coffee</span>
+        </a>
       </div>
     </div>
   </nav>
@@ -1287,13 +1301,14 @@
       <input type="text" id="search-customers" class="search-input" placeholder="🔍 Αναζήτηση με όνομα, επίθετο ή τηλέφωνο..." />
     </div>
 
-    <div class="card scroll-x">
+    <div class="card no-scroll-x">
       <table>
         <thead>
           <tr>
             <th class="sortable" data-sort="customers:lastName">Επίθετο</th>
             <th class="sortable" data-sort="customers:firstName">Όνομα</th>
             <th class="sortable" data-sort="customers:phone">Κινητό</th>
+            <th class="sortable" data-sort="customers:email">Email</th>
             <th class="sortable" data-sort="customers:vehicleCount">Οχήματα</th>
             <th>Ενέργειες</th>
           </tr>
@@ -1512,6 +1527,10 @@
           <label for="customer-phone">Κινητό Τηλέφωνο *</label>
           <input type="tel" id="customer-phone" required />
         </div>
+        <div class="form-group">
+          <label for="customer-email">Email</label>
+          <input type="email" id="customer-email" autocomplete="email" />
+        </div>
         <div class="form-group" id="customer-createdAt-row">
           <div class="field-label">Ημερομηνία Δημιουργίας</div>
           <div id="customer-createdAt" class="created-display"></div>
@@ -1549,8 +1568,8 @@
             <input type="text" id="vehicle-plate" required style="text-transform: uppercase;" />
           </div>
           <div class="form-group">
-            <label for="vehicle-vin">Αριθμός Πλαισίου *</label>
-            <input type="text" id="vehicle-vin" required style="text-transform: uppercase;" />
+            <label for="vehicle-vin">Αριθμός Πλαισίου</label>
+            <input type="text" id="vehicle-vin" style="text-transform: uppercase;" />
           </div>
         </div>
         <div class="form-row">
@@ -1571,12 +1590,12 @@
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label for="vehicle-productionDate">Ημ/νία Παραγωγής *</label>
-            <input type="date" id="vehicle-productionDate" required />
+            <label for="vehicle-productionDate">Ημ/νία Παραγωγής</label>
+            <input type="date" id="vehicle-productionDate" />
           </div>
           <div class="form-group">
-            <label for="vehicle-cc">Κυβικά (cc) *</label>
-            <input type="number" id="vehicle-cc" min="0" required />
+            <label for="vehicle-cc">Κυβικά (cc)</label>
+            <input type="number" id="vehicle-cc" min="0" />
           </div>
         </div>
         <div class="form-group" id="vehicle-createdAt-row">
@@ -1651,6 +1670,19 @@
   </div>
 </div>
 
+<!-- Shared Alert / Confirm Dialog -->
+<div class="modal-overlay" id="dialog-modal" data-no-dismiss>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dialog-modal-msg" style="max-width:420px">
+    <div class="modal-body" style="padding-top:28px">
+      <p id="dialog-modal-msg" style="margin:0;font-size:1rem;line-height:1.6"></p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="dialog-modal-cancel">Άκυρο</button>
+      <button type="button" class="btn btn-primary" id="dialog-modal-ok">ΟΚ</button>
+    </div>
+  </div>
+</div>
+
 <!-- Demo banner (footer; shown only in demo mode) -->
 <div class="demo-banner" id="demo-banner" hidden>
   <span>⚠️ Λειτουργία Demo — δεν μπορείτε να αποθηκεύσετε αλλαγές.</span>
@@ -1679,6 +1711,7 @@
     const next = current === 'dark' ? 'light' : 'dark';
     localStorage.setItem(THEME_KEY, next);
     applyTheme(next);
+    showToast(next === 'light' ? '☀️ Φωτεινό θέμα ενεργοποιήθηκε.' : '🌙 Σκούρο θέμα ενεργοποιήθηκε.', 'info', 2500);
   });
 
   // ========== LICENSE GATE ==========
@@ -1693,6 +1726,13 @@
     apiBase: 'https://api.lemonsqueezy.com/v1/licenses',
     productId: '1027620',
     purchaseUrl: 'https://georgiosnikitas.lemonsqueezy.com/buy/1611889',
+    // Optional fallback purchase URL (e.g. Buy Me a Coffee). Used ONLY
+    // when `purchaseUrl` above is empty. Lemon Squeezy and BMC are
+    // mutually exclusive in the UI — only one buy link is shown at a
+    // time. NOTE: BMC does not issue license keys, so purchases via
+    // this channel require manual key delivery by the seller.
+    purchaseUrlAlt: 'https://buymeacoffee.com/georgiosnikitas/e/536045',
+    purchaseUrlAltLabel: 'Buy Me a Coffee',
     offlineGraceDays: 14,
     // When true, the activation overlay shows a "Demo" button that
     // loads sample data and lets the user explore the app read-only.
@@ -1717,12 +1757,15 @@
   // This guarantees nothing behind the overlay is ever visible/usable
   // before the license check runs.
   let appBooted = false;
+  function safeRenderAll() {
+    try { renderAll(); } catch (e) { console.error('renderAll failed', e); }
+  }
   function lockApp() { document.body.classList.add('license-locked'); }
   function unlockApp() {
     document.body.classList.remove('license-locked');
     if (!appBooted) {
       appBooted = true;
-      try { renderAll(); } catch (e) { console.error(e); }
+      safeRenderAll();
     }
   }
   if (LICENSE_CONFIG.enabled) lockApp();
@@ -1754,11 +1797,30 @@
     errEl.hidden = !opts.error;
     errEl.textContent = opts.error || '';
   }
+  // Returns the active buy URL: prefer Lemon Squeezy, fall back to BMC.
+  // The two channels are mutually exclusive in the UI.
+  function activeBuyUrl() {
+    return LICENSE_CONFIG.purchaseUrl || LICENSE_CONFIG.purchaseUrlAlt || '';
+  }
+  function activeBuyLabel() {
+    if (LICENSE_CONFIG.purchaseUrl) return 'Αγορά άδειας';
+    if (LICENSE_CONFIG.purchaseUrlAlt) return LICENSE_CONFIG.purchaseUrlAltLabel || 'Buy Me a Coffee';
+    return 'Αγορά άδειας';
+  }
   function setLicenseBuyLink(prefixText) {
     const buyAnchor = document.getElementById('license-buy-link');
+    const prefixEl = document.getElementById('license-buy-prefix');
+    const row = document.getElementById('license-buy-row');
     if (!buyAnchor) return;
-    buyAnchor.href = LICENSE_CONFIG.purchaseUrl || '#';
-    if (buyAnchor.parentElement) buyAnchor.parentElement.firstChild.textContent = prefixText;
+    const url = activeBuyUrl();
+    if (!url) {
+      if (row) row.hidden = true;
+      return;
+    }
+    if (row) row.hidden = false;
+    buyAnchor.href = url;
+    buyAnchor.textContent = activeBuyLabel();
+    if (prefixEl) prefixEl.textContent = prefixText;
   }
   function fillLicenseInfo(rec) {
     if (!rec) return;
@@ -1872,7 +1934,7 @@
       hideLicenseOverlay();
       input.value = '';
       refreshLicenseManageButton();
-      renderAll();
+      safeRenderAll();
     } catch (err) {
       errEl.textContent = (err && err.message) || 'Σφάλμα ενεργοποίησης.';
       errEl.hidden = false;
@@ -1881,8 +1943,8 @@
       submit.textContent = originalLabel;
     }
   });
-  document.getElementById('license-deactivate-btn').addEventListener('click', () => {
-    if (confirm('Απενεργοποίηση άδειας από αυτή τη συσκευή;')) deactivateLicense();
+  document.getElementById('license-deactivate-btn').addEventListener('click', async () => {
+    if (await showConfirm('Απενεργοποίηση άδειας από αυτή τη συσκευή;')) deactivateLicense();
   });
   document.getElementById('license-close-btn').addEventListener('click', () => {
     hideLicenseOverlay();
@@ -1908,7 +1970,12 @@
     const effective = !!on && !!LICENSE_CONFIG.enabled;
     banner.hidden = !effective;
     document.body.classList.toggle('demo-mode', effective);
-    if (buy) buy.href = LICENSE_CONFIG.purchaseUrl || '#';
+    if (buy) {
+      const url = activeBuyUrl();
+      buy.href = url || '#';
+      buy.textContent = activeBuyLabel();
+      buy.hidden = !url;
+    }
   }
   async function loadSampleData() {
     // 1. Try to fetch the bundled sample-data.json (works on http/https).
@@ -2025,6 +2092,10 @@
     // with no leftover filters/searches from the demo session.
     Object.keys(pageState).forEach(k => { pageState[k] = 1; });
     Object.keys(listYearFilters).forEach(k => { listYearFilters[k] = ''; });
+    // Also clear any stats drilldown so the Reports view doesn't try to
+    // filter by a brand/model that no longer exists in the wiped data.
+    selectedStatsBrand = '';
+    selectedStatsModel = '';
     ['customers','vehicles','visits','appointments','archive','reports'].forEach(k => {
       const input = document.getElementById('search-' + k);
       if (input) input.value = '';
@@ -2100,6 +2171,7 @@
     const next = !document.body.classList.contains('amounts-blurred');
     localStorage.setItem(BLUR_KEY, next ? '1' : '0');
     applyBlurAmounts(next);
+    showToast(next ? '🙈 Τα ποσά αποκρύφθηκαν.' : '👁️ Τα ποσά εμφανίζονται.', 'info', 2500);
   });
 
   // ========== OVERFLOW MENU ==========
@@ -2154,8 +2226,12 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (err) {
+      // NOTE: localStorage write failures (quota exceeded, private mode,
+      // disk full…) leave the in-memory `state` ahead of what's persisted.
+      // The next reload will silently lose the change. The toast below is
+      // the only signal the user gets — see README "Storage limits".
       console.error('saveState failed', err);
-      alert('Αποτυχία αποθήκευσης στον τοπικό χώρο: ' + (err && err.message ? err.message : err));
+      showToast('Αποτυχία αποθήκευσης στον τοπικό χώρο: ' + (err && err.message ? err.message : err), 'error');
     }
   }
   function uid() {
@@ -2218,6 +2294,7 @@
       firstName: cleanText(c.firstName),
       lastName: cleanText(c.lastName),
       phone: cleanText(c.phone),
+      email: cleanText(c.email),
       createdAt: cleanText(c.createdAt) || new Date().toISOString(),
     })) : [];
     const customerIds = new Set(customers.map(c => c.id));
@@ -2408,12 +2485,26 @@
       '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
     }[c]));
   }
+  // Phone-link defaults. Adjust DEFAULT_COUNTRY (ISO calling code without
+  // the leading '+') and LOCAL_MOBILE if you deploy outside Greece. Set
+  // DEFAULT_COUNTRY to '' to disable any auto-prefix and only normalize
+  // numbers that were entered in international form.
+  const PHONE_DEFAULTS = {
+    DEFAULT_COUNTRY: '30',
+    LOCAL_MOBILE: { length: 10, leading: '6' },
+  };
   function normalizePhoneForLinks(phone) {
     let value = String(phone || '').trim().replaceAll(/[^\d+]/g, '');
     value = value.replaceAll(/(?!^)\+/g, '');
     if (value.startsWith('00')) value = '+' + value.slice(2);
-    if (value.startsWith('30')) value = '+' + value;
-    if (!value.startsWith('+') && value.length === 10 && value.startsWith('6')) value = '+30' + value;
+    const cc = PHONE_DEFAULTS.DEFAULT_COUNTRY;
+    if (cc) {
+      if (value.startsWith(cc) && !value.startsWith('+')) value = '+' + value;
+      const local = PHONE_DEFAULTS.LOCAL_MOBILE;
+      if (!value.startsWith('+') && local && value.length === local.length && value.startsWith(local.leading)) {
+        value = '+' + cc + value;
+      }
+    }
     return value;
   }
   function viberChatHref(phone) {
@@ -2438,12 +2529,14 @@
   // ========== INDEXES (rebuilt on each renderAll) ==========
   let customersById = new Map();
   let vehiclesById = new Map();
+  let visitsById = new Map();
   let vehiclesByCustomer = new Map();
   let visitsByVehicle = new Map();
 
   function rebuildIndexes() {
     customersById = new Map(state.customers.map(c => [c.id, c]));
     vehiclesById = new Map(state.vehicles.map(v => [v.id, v]));
+    visitsById = new Map(state.visits.map(vi => [vi.id, vi]));
     vehiclesByCustomer = new Map();
     for (const v of state.vehicles) {
       const arr = vehiclesByCustomer.get(v.customerId);
@@ -2459,6 +2552,7 @@
 
   function getCustomer(id) { return customersById.get(id); }
   function getVehicle(id) { return vehiclesById.get(id); }
+  function getVisit(id) { return visitsById.get(id); }
   function vehiclesOfCustomer(id) { return vehiclesByCustomer.get(id) || []; }
   function visitsOfVehicle(id) { return visitsByVehicle.get(id) || []; }
   function customerName(c) { return c ? `${c.lastName} ${c.firstName}` : '—'; }
@@ -2768,13 +2862,68 @@
       modalLastFocus = null;
     }
   }
-  document.querySelectorAll('.modal-overlay').forEach(o => {
+  document.querySelectorAll('.modal-overlay:not([data-no-dismiss])').forEach(o => {
     o.addEventListener('click', e => { if (e.target === o) o.classList.remove('active'); });
   });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    document.querySelectorAll('.modal-overlay.active').forEach(o => o.classList.remove('active'));
+    document.querySelectorAll('.modal-overlay.active:not([data-no-dismiss])').forEach(o => o.classList.remove('active'));
   });
+
+  // ========== DIALOG HELPERS ==========
+  function showAlert(message) {
+    return new Promise(resolve => {
+      const overlay = document.getElementById('dialog-modal');
+      document.getElementById('dialog-modal-msg').textContent = message;
+      const cancel = document.getElementById('dialog-modal-cancel');
+      const ok = document.getElementById('dialog-modal-ok');
+      cancel.hidden = true;
+      ok.textContent = 'ΟΚ';
+      overlay.classList.add('active');
+      setTimeout(() => ok.focus(), 0);
+      function done() {
+        overlay.classList.remove('active');
+        ok.removeEventListener('click', done);
+        document.removeEventListener('keydown', onKey);
+        overlay.removeEventListener('click', onOverlay);
+        resolve();
+      }
+      function onKey(e) { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); done(); } }
+      function onOverlay(e) { if (e.target === overlay) done(); }
+      ok.addEventListener('click', done);
+      document.addEventListener('keydown', onKey);
+      overlay.addEventListener('click', onOverlay);
+    });
+  }
+  function showConfirm(message) {
+    return new Promise(resolve => {
+      const overlay = document.getElementById('dialog-modal');
+      document.getElementById('dialog-modal-msg').textContent = message;
+      const cancel = document.getElementById('dialog-modal-cancel');
+      const ok = document.getElementById('dialog-modal-ok');
+      cancel.hidden = false;
+      cancel.textContent = 'Άκυρο';
+      ok.textContent = 'ΟΚ';
+      overlay.classList.add('active');
+      setTimeout(() => ok.focus(), 0);
+      function done(result) {
+        overlay.classList.remove('active');
+        ok.removeEventListener('click', onOk);
+        cancel.removeEventListener('click', onCancel);
+        document.removeEventListener('keydown', onKey);
+        overlay.removeEventListener('click', onOverlay);
+        resolve(result);
+      }
+      function onOk() { done(true); }
+      function onCancel() { done(false); }
+      function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); done(false); } }
+      function onOverlay(e) { if (e.target === overlay) done(false); }
+      ok.addEventListener('click', onOk);
+      cancel.addEventListener('click', onCancel);
+      document.addEventListener('keydown', onKey);
+      overlay.addEventListener('click', onOverlay);
+    });
+  }
 
   // ========== CUSTOMERS ==========
   function openCustomerModal(id) {
@@ -2789,6 +2938,7 @@
       document.getElementById('customer-firstName').value = c.firstName;
       document.getElementById('customer-lastName').value = c.lastName;
       document.getElementById('customer-phone').value = c.phone;
+      document.getElementById('customer-email').value = c.email || '';
       document.getElementById('customer-createdAt').textContent = c.createdAt ? fmtDate(c.createdAt) : fmtDate(new Date().toISOString());
     } else {
       document.getElementById('customer-modal-title').textContent = 'Νέος Πελάτης';
@@ -2804,6 +2954,7 @@
       firstName: document.getElementById('customer-firstName').value.trim(),
       lastName: document.getElementById('customer-lastName').value.trim(),
       phone: document.getElementById('customer-phone').value.trim(),
+      email: document.getElementById('customer-email').value.trim(),
     };
     if (id) {
       const c = getCustomer(id);
@@ -2814,20 +2965,24 @@
     }
     saveState();
     closeModal('customer-modal');
+    showToast(id ? `✅ Ο πελάτης ${data.lastName} ${data.firstName} ενημερώθηκε.` : `✅ Ο πελάτης ${data.lastName} ${data.firstName} προστέθηκε.`, 'success');
     renderAll();
   });
 
-  function deleteCustomer(id) {
+  async function deleteCustomer(id) {
     const vehicleCount = vehiclesOfCustomer(id).length;
     const msg = vehicleCount > 0
       ? `Ο πελάτης έχει ${vehicleCount} όχημα(τα). Θα διαγραφούν επίσης τα οχήματα και οι επισκέψεις. Συνέχεια;`
       : 'Διαγραφή πελάτη;';
-    if (!confirm(msg)) return;
+    if (!await showConfirm(msg)) return;
+    const c = getCustomer(id);
+    const name = c ? `${c.lastName} ${c.firstName}` : '';
     const vehIds = new Set(vehiclesOfCustomer(id).map(v => v.id));
     state.visits = state.visits.filter(vi => vi.customerId !== id && !vehIds.has(vi.vehicleId));
     state.vehicles = state.vehicles.filter(v => v.customerId !== id);
     state.customers = state.customers.filter(c => c.id !== id);
     saveState();
+    showToast(`🗑️ Ο πελάτης ${name} διαγράφηκε.`, 'info');
     renderAll();
   }
 
@@ -2849,7 +3004,7 @@
     });
 
     if (!list.length) {
-      tbody.innerHTML = `<tr class="empty-row"><td colspan="5"><div class="empty"><div class="empty-icon">👤</div>Δεν βρέθηκαν πελάτες</div></td></tr>`;
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="6"><div class="empty"><div class="empty-icon">👤</div>Δεν βρέθηκαν πελάτες</div></td></tr>`;
       renderPagination('customers', 0, 1, 1, 0);
       return;
     }
@@ -2859,15 +3014,19 @@
       const phoneRaw = normalizePhoneForLinks(c.phone);
       const phoneCell = phoneRaw
         ? `<div class="phone-cell">
-            <a href="tel:${escapeHtml(phoneRaw)}" title="Κλήση" aria-label="Κλήση" class="phone-call">📞 ${escapeHtml(c.phone)}</a>
+            <a href="tel:${escapeHtml(phoneRaw)}" title="Κλήση" aria-label="Κλήση" class="phone-call">${escapeHtml(c.phone)}<span class="phone-emoji">📞</span></a>
             <a href="${escapeHtml(viberChatHref(c.phone))}" title="Αποστολή μηνύματος Viber" aria-label="Μήνυμα Viber" class="phone-icon">💬</a>
             <a href="${escapeHtml(smsHref(c.phone))}" title="Αποστολή SMS" aria-label="Μήνυμα SMS" class="phone-icon">✉️</a>
           </div>`
+        : '—';
+      const emailCell = c.email
+        ? `<div class="phone-cell"><a href="mailto:${escapeHtml(c.email)}" title="Αποστολή email" aria-label="Αποστολή email" class="phone-call">${escapeHtml(c.email)}<span class="phone-emoji">📧</span></a></div>`
         : '—';
       return `<tr>
         <td data-label="Επίθετο">${escapeHtml(c.lastName)}</td>
         <td data-label="Όνομα">${escapeHtml(c.firstName)}</td>
         <td data-label="Κινητό">${phoneCell}</td>
+        <td data-label="Email">${emailCell}</td>
         <td data-label="Οχήματα"><span class="badge badge-link" title="Προβολή οχημάτων" data-action="vehicles-for-customer" data-id="${escapeHtml(c.id)}">${vCount} όχημα${vCount === 1 ? '' : 'τα'}</span></td>
         <td data-label="Ενέργειες"><div class="actions">
           <button class="btn btn-secondary btn-sm" data-action="edit-customer" data-id="${escapeHtml(c.id)}">✏️ Επεξεργασία</button>
@@ -2880,9 +3039,9 @@
   document.getElementById('search-customers').addEventListener('input', debounce(() => { pageState.customers = 1; renderCustomers(); }, 120));
 
   // ========== VEHICLES ==========
-  function openVehicleModal(id) {
+  async function openVehicleModal(id) {
     if (!state.customers.length) {
-      alert('Παρακαλώ προσθέστε πρώτα έναν πελάτη.');
+      await showAlert('Παρακαλώ προσθέστε πρώτα έναν πελάτη.');
       return;
     }
     const f = document.getElementById('vehicle-form');
@@ -2898,11 +3057,11 @@
       document.getElementById('vehicle-id').value = v.id;
       vehCustCombo.setValue(v.customerId);
       document.getElementById('vehicle-plate').value = v.plate;
-      document.getElementById('vehicle-vin').value = v.vin;
+      document.getElementById('vehicle-vin').value = v.vin || '';
       document.getElementById('vehicle-brand').value = v.brand;
       document.getElementById('vehicle-model').value = v.model;
-      document.getElementById('vehicle-productionDate').value = v.productionDate;
-      document.getElementById('vehicle-cc').value = v.cc;
+      document.getElementById('vehicle-productionDate').value = v.productionDate || '';
+      document.getElementById('vehicle-cc').value = (v.cc === null || v.cc === undefined || v.cc === '') ? '' : v.cc;
       document.getElementById('vehicle-createdAt').textContent = v.createdAt ? fmtDate(v.createdAt) : fmtDate(new Date().toISOString());
     } else {
       document.getElementById('vehicle-modal-title').textContent = 'Νέο Όχημα';
@@ -2911,7 +3070,7 @@
     openModal('vehicle-modal');
   }
 
-  document.getElementById('vehicle-form').addEventListener('submit', e => {
+  document.getElementById('vehicle-form').addEventListener('submit', async e => {
     e.preventDefault();
     const id = document.getElementById('vehicle-id').value;
     const data = {
@@ -2921,12 +3080,12 @@
       brand: document.getElementById('vehicle-brand').value.trim(),
       model: document.getElementById('vehicle-model').value.trim(),
       productionDate: document.getElementById('vehicle-productionDate').value,
-      cc: Number(document.getElementById('vehicle-cc').value),
+      cc: document.getElementById('vehicle-cc').value === '' ? null : Number(document.getElementById('vehicle-cc').value),
     };
-    if (!data.customerId) { alert('Επιλέξτε πελάτη.'); return; }
+    if (!data.customerId) { await showAlert('Επιλέξτε πελάτη.'); return; }
     if (data.plate) {
       const dup = state.vehicles.find(v => v.id !== id && v.plate === data.plate);
-      if (dup && !confirm(`Υπάρχει ήδη όχημα με πινακίδα ${data.plate}. Συνέχεια;`)) return;
+      if (dup && !await showConfirm(`Υπάρχει ήδη όχημα με πινακίδα ${data.plate}. Συνέχεια;`)) return;
     }
     if (id) {
       const v = getVehicle(id);
@@ -2943,18 +3102,22 @@
     }
     saveState();
     closeModal('vehicle-modal');
+    showToast(id ? `✅ Το όχημα ${data.plate} ενημερώθηκε.` : `✅ Το όχημα ${data.plate} προστέθηκε.`, 'success');
     renderAll();
   });
 
-  function deleteVehicle(id) {
+  async function deleteVehicle(id) {
     const visitCount = visitsOfVehicle(id).length;
     const msg = visitCount > 0
       ? `Το όχημα έχει ${visitCount} επίσκεψη(εις). Θα διαγραφούν επίσης. Συνέχεια;`
       : 'Διαγραφή οχήματος;';
-    if (!confirm(msg)) return;
+    if (!await showConfirm(msg)) return;
+    const v = getVehicle(id);
+    const plate = v ? v.plate : '';
     state.visits = state.visits.filter(v => v.vehicleId !== id);
     state.vehicles = state.vehicles.filter(v => v.id !== id);
     saveState();
+    showToast(`🗑️ Το όχημα ${plate} διαγράφηκε.`, 'info');
     renderAll();
   }
 
@@ -3008,9 +3171,9 @@
   document.getElementById('search-vehicles').addEventListener('input', debounce(() => { pageState.vehicles = 1; renderVehicles(); }, 120));
 
   // ========== VISITS ==========
-  function openVisitModal(id) {
+  async function openVisitModal(id) {
     if (!state.vehicles.length) {
-      alert('Παρακαλώ προσθέστε πρώτα ένα όχημα.');
+      await showAlert('Παρακαλώ προσθέστε πρώτα ένα όχημα.');
       return;
     }
     const f = document.getElementById('visit-form');
@@ -3029,7 +3192,7 @@
     const visitCustCombo = setupCustomerCombo('visit-customer-combo', 'visit-customer-search', 'visit-customerId', 'visit-customer-list', updateVehicleOptions);
 
     if (id) {
-      const vi = state.visits.find(x => x.id === id);
+      const vi = getVisit(id);
       if (!vi) return;
       document.getElementById('visit-modal-title').textContent = 'Επεξεργασία Επίσκεψης';
       document.getElementById('visit-id').value = vi.id;
@@ -3048,7 +3211,7 @@
     openModal('visit-modal');
   }
 
-  document.getElementById('visit-form').addEventListener('submit', e => {
+  document.getElementById('visit-form').addEventListener('submit', async e => {
     e.preventDefault();
     const id = document.getElementById('visit-id').value;
     const data = {
@@ -3060,10 +3223,10 @@
       mileage: Number(document.getElementById('visit-mileage').value),
       date: document.getElementById('visit-date').value,
     };
-    if (!data.vehicleId) { alert('Επιλέξτε όχημα.'); return; }
-    if (!data.customerId) { alert('Επιλέξτε πελάτη.'); return; }
+    if (!data.vehicleId) { await showAlert('Επιλέξτε όχημα.'); return; }
+    if (!data.customerId) { await showAlert('Επιλέξτε πελάτη.'); return; }
     if (id) {
-      const vi = state.visits.find(x => x.id === id);
+      const vi = getVisit(id);
       if (!vi) return;
       Object.assign(vi, data);
     } else {
@@ -3071,13 +3234,15 @@
     }
     saveState();
     closeModal('visit-modal');
+    showToast(id ? '✅ Η επίσκεψη ενημερώθηκε.' : '✅ Η επίσκεψη καταχωρήθηκε.', 'success');
     renderAll();
   });
 
-  function deleteVisit(id) {
-    if (!confirm('Διαγραφή επίσκεψης;')) return;
+  async function deleteVisit(id) {
+    if (!await showConfirm('Διαγραφή επίσκεψης;')) return;
     state.visits = state.visits.filter(v => v.id !== id);
     saveState();
+    showToast('🗑️ Η επίσκεψη διαγράφηκε.', 'info');
     renderAll();
   }
 
@@ -3214,7 +3379,7 @@
         const viberHref = viberChatHref(c.phone);
         const smsLink = smsHref(c.phone, msg);
         return `<div class="phone-cell">
-          <a href="tel:${escapeHtml(phoneRaw)}" title="Κλήση" aria-label="Κλήση" class="phone-call">📞 ${escapeHtml(c.phone)}</a>
+          <a href="tel:${escapeHtml(phoneRaw)}" title="Κλήση" aria-label="Κλήση" class="phone-call">${escapeHtml(c.phone)}<span class="phone-emoji">📞</span></a>
           <a href="${escapeHtml(viberHref)}" title="Αποστολή μηνύματος Viber" aria-label="Μήνυμα Viber" class="phone-icon">💬</a>
           <a href="${escapeHtml(smsLink)}" title="Αποστολή SMS" aria-label="Μήνυμα SMS" class="phone-icon">✉️</a>
         </div>`;
@@ -3249,12 +3414,14 @@
     });
     saveState();
     renderAppointments();
+    showToast('📦 Το ραντεβού αρχειοθετήθηκε.', 'info');
   }
 
   function unarchiveAppointment(id) {
     state.archivedAppointments = state.archivedAppointments.filter(a => a.id !== id);
     saveState();
     renderAppointments();
+    showToast('📬 Το ραντεβού επαναφέρθηκε.', 'info');
   }
 
   function purgeStaleArchivedAppointments() {
@@ -3317,7 +3484,7 @@
         const viberHref = viberChatHref(c.phone);
         const smsLink = smsHref(c.phone, msg);
         return `<div class="phone-cell">
-          <a href="tel:${escapeHtml(phoneRaw)}" title="Κλήση" aria-label="Κλήση" class="phone-call">📞 ${escapeHtml(c.phone)}</a>
+          <a href="tel:${escapeHtml(phoneRaw)}" title="Κλήση" aria-label="Κλήση" class="phone-call">${escapeHtml(c.phone)}<span class="phone-emoji">📞</span></a>
           <a href="${escapeHtml(viberHref)}" title="Αποστολή μηνύματος Viber" aria-label="Μήνυμα Viber" class="phone-icon">💬</a>
           <a href="${escapeHtml(smsLink)}" title="Αποστολή SMS" aria-label="Μήνυμα SMS" class="phone-icon">✉️</a>
         </div>`;
@@ -3684,6 +3851,7 @@
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+    showToast('⬇️ Τα δεδομένα εξήχθησαν επιτυχώς.', 'success');
   }
 
   async function importData(file) {
@@ -3691,17 +3859,18 @@
       const parsed = JSON.parse(await file.text());
       const incoming = parsed && parsed.data ? parsed.data : parsed;
       if (!incoming || !Array.isArray(incoming.customers) || !Array.isArray(incoming.vehicles) || !Array.isArray(incoming.visits)) {
-        alert('Μη έγκυρο αρχείο: λείπουν τα πεδία customers/vehicles/visits.');
+        await showAlert('Μη έγκυρο αρχείο: λείπουν τα πεδία customers/vehicles/visits.');
         return;
       }
-      if (!confirm('Η εισαγωγή θα αντικαταστήσει όλα τα τρέχοντα δεδομένα. Συνέχεια;')) return;
+      if (!await showConfirm('Η εισαγωγή θα αντικαταστήσει όλα τα τρέχοντα δεδομένα. Συνέχεια;')) return;
       state = normalizeState(incoming);
       saveState();
       renderAll();
-      alert('Η εισαγωγή ολοκληρώθηκε επιτυχώς.');
+      showToast('✅ Η εισαγωγή ολοκληρώθηκε επιτυχώς.', 'success');
+      await showAlert('Η εισαγωγή ολοκληρώθηκε επιτυχώς.');
     } catch (err) {
       console.error(err);
-      alert('Σφάλμα ανάγνωσης JSON: ' + err.message);
+      await showAlert('Σφάλμα ανάγνωσης JSON: ' + err.message);
     }
   }
 
@@ -3714,6 +3883,37 @@
     const file = e.target.files && e.target.files[0];
     if (file) importData(file);
     e.target.value = '';
+  });
+
+  document.getElementById('sample-data-btn').addEventListener('click', async () => {
+    if (!await showConfirm('Η φόρτωση δεδομένων δείγματος θα αντικαταστήσει όλα τα τρέχοντα δεδομένα. Συνέχεια;')) return;
+    const btn = document.getElementById('sample-data-btn');
+    const label = btn.querySelector('.overflow-label');
+    const original = label.textContent;
+    btn.disabled = true;
+    label.textContent = 'Φόρτωση…';
+    try {
+      const ok = await loadSampleData();
+      if (ok) {
+        rebuildIndexes();
+        renderAll();
+        showToast('Τα δεδομένα δείγματος φορτώθηκαν επιτυχώς.', 'success');
+      } else {
+        showToast('Αποτυχία φόρτωσης δεδομένων δείγματος.', 'error');
+      }
+    } finally {
+      btn.disabled = false;
+      label.textContent = original;
+    }
+  });
+
+  document.getElementById('clear-data-btn').addEventListener('click', async () => {
+    if (!await showConfirm('Διαγραφή όλων των δεδομένων; Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.')) return;
+    clearAllAppData();
+    saveState();
+    rebuildIndexes();
+    renderAll();
+    showToast('Όλα τα δεδομένα διαγράφηκαν.', 'info');
   });
 
   // Demo button on the license overlay.
@@ -3755,6 +3955,21 @@
     const banner = document.getElementById('demo-banner');
     if (banner) banner.hidden = true;
   }
+  // Show the BMC "Buy" link in the overflow menu when the Lemon Squeezy
+  // gate is disabled and a BMC (or other alternative) URL is configured.
+  // No activation keys are involved — it's a plain external link.
+  (function refreshSupportBuyLink() {
+    const link = document.getElementById('support-buy-link');
+    const label = document.getElementById('support-buy-label');
+    if (!link) return;
+    const altUrl = LICENSE_CONFIG.purchaseUrlAlt || '';
+    const show = !LICENSE_CONFIG.enabled && !!altUrl;
+    link.hidden = !show;
+    if (show) {
+      link.href = altUrl;
+      if (label) label.textContent = LICENSE_CONFIG.purchaseUrlAltLabel || 'Buy Me a Coffee';
+    }
+  })();
   bootLicenseGate();
 
   // Register the service worker (PWA + offline support).
@@ -3783,7 +3998,7 @@
 
   function isAppInstalled() {
     return globalThis.matchMedia('(display-mode: standalone)').matches
-      || globalThis.navigator.standalone === true;
+      || navigator.standalone === true;
   }
   function detectPlatform() {
     const ua = navigator.userAgent || '';
@@ -3802,6 +4017,7 @@
     deferredInstallPrompt = null;
     if (installBtn) installBtn.hidden = true;
     refreshInstallUI();
+    showToast('📦 Η εφαρμογή εγκαταστάθηκε επιτυχώς!', 'success', 5000);
   });
 
   function refreshInstallUI() {
