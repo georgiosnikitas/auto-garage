@@ -2013,20 +2013,50 @@
     ];
     const visitTypes = ['Μικρό Service','Γενικό Service','Βλάβη'];
     const extras = ['Αλλαγή λαδιών','Αλλαγή φίλτρων','Έλεγχος φρένων','Ευθυγράμμιση','Αλλαγή τακάκια','Διαγνωστικός έλεγχος',''];
+    const emailDomains = ['gmail.com','hotmail.com','yahoo.gr','outlook.com','icloud.com'];
+    // Transliteration map for Greek -> Latin so synthetic emails are
+    // ASCII and look like the ones users would actually type.
+    const GREEK_TO_LATIN = {
+      'α':'a','β':'v','γ':'g','δ':'d','ε':'e','ζ':'z','η':'i','θ':'th',
+      'ι':'i','κ':'k','λ':'l','μ':'m','ν':'n','ξ':'x','ο':'o','π':'p',
+      'ρ':'r','σ':'s','ς':'s','τ':'t','υ':'y','φ':'f','χ':'ch','ψ':'ps','ω':'o',
+      'ά':'a','έ':'e','ή':'i','ί':'i','ό':'o','ύ':'y','ώ':'o','ϊ':'i','ϋ':'y','ΐ':'i','ΰ':'y',
+    };
+    const translit = (s) => s.toLowerCase().split('').map(ch => GREEK_TO_LATIN[ch] ?? (/[a-z0-9]/.test(ch) ? ch : '')).join('');
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
     const pad = (n) => String(n).padStart(2, '0');
     const isoDate = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
 
     const customers = [];
+    const usedEmails = new Set();
     for (let i = 0; i < 12; i++) {
       const yr = 2020 + Math.floor(Math.random() * 6);
-      customers.push({
+      const firstName = pick(firstNames);
+      const lastName = pick(lastNames);
+      const c = {
         id: uid(),
-        firstName: pick(firstNames),
-        lastName: pick(lastNames),
+        firstName,
+        lastName,
         phone: '69' + Math.floor(10000000 + Math.random() * 89999999),
         createdAt: new Date(yr, Math.floor(Math.random() * 12), 1 + Math.floor(Math.random() * 27)).toISOString(),
-      });
+      };
+      // ~85% of synthetic customers get an email so the field shows up
+      // in the demo UI without making every record look identical.
+      if (Math.random() < 0.85) {
+        const fn = translit(firstName);
+        const ln = translit(lastName);
+        if (fn && ln) {
+          const styles = [`${fn}.${ln}`, `${fn}.${ln}`, `${fn}_${ln}`, `${fn}${ln}`, `${fn[0]}${ln}`];
+          let local = pick(styles);
+          let email = `${local}@${pick(emailDomains)}`;
+          while (usedEmails.has(email)) {
+            email = `${local}${Math.floor(Math.random() * 99) + 1}@${pick(emailDomains)}`;
+          }
+          usedEmails.add(email);
+          c.email = email;
+        }
+      }
+      customers.push(c);
     }
     const vehicles = [];
     // Greek license plates only use the 14 letters that are visually
