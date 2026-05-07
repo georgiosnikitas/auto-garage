@@ -9,6 +9,7 @@
         "firstName": "Σοφία",
         "lastName": "Γεωργίου",
         "phone": "692 3354154",
+        "email": "sofia.georgioy@gmail.com",
         "createdAt": "2022-05-12T18:45:40.822Z"
       },
       {
@@ -16,6 +17,7 @@
         "firstName": "Σταύρος",
         "lastName": "Αθανασίου",
         "phone": "693 6881370",
+        "email": "stayros.athanasioy@hotmail.com",
         "createdAt": "2022-03-01T08:48:37.987Z"
       },
       {
@@ -23,6 +25,7 @@
         "firstName": "Σπύρος",
         "lastName": "Αθανασίου",
         "phone": "699 7635756",
+        "email": "sathanasioy@gmail.com",
         "createdAt": "2010-07-30T09:15:19.799Z"
       },
       {
@@ -37,6 +40,7 @@
         "firstName": "Ελένη",
         "lastName": "Χατζή",
         "phone": "695 7915484",
+        "email": "eleni_chatzi@gmail.com",
         "createdAt": "2007-06-02T21:53:23.857Z"
       },
       {
@@ -44,6 +48,7 @@
         "firstName": "Χριστίνα",
         "lastName": "Μακρή",
         "phone": "692 5578739",
+        "email": "christina.makri@hotmail.com",
         "createdAt": "2008-01-05T03:15:22.275Z"
       },
       {
@@ -51,6 +56,7 @@
         "firstName": "Θωμάς",
         "lastName": "Πετρόπουλος",
         "phone": "697 7806795",
+        "email": "thomas.petropoylos@icloud.com",
         "createdAt": "2002-08-13T09:55:05.339Z"
       },
       {
@@ -58,6 +64,7 @@
         "firstName": "Σταύρος",
         "lastName": "Ιωαννίδου",
         "phone": "691 2344895",
+        "email": "sioannidoy@gmail.com",
         "createdAt": "2024-04-08T15:10:01.332Z"
       },
       {
@@ -65,6 +72,7 @@
         "firstName": "Ξένια",
         "lastName": "Καραγιάννη",
         "phone": "697 7186589",
+        "email": "xenia.karagianni@outlook.com",
         "createdAt": "2005-01-10T04:02:29.023Z"
       },
       {
@@ -72,6 +80,7 @@
         "firstName": "Ειρήνη",
         "lastName": "Τσιπρά",
         "phone": "699 3675119",
+        "email": "eirini.tsipra@gmail.com",
         "createdAt": "2021-06-27T17:40:16.765Z"
       },
       {
@@ -79,6 +88,7 @@
         "firstName": "Χαράλαμπος",
         "lastName": "Πετρόπουλος",
         "phone": "698 4773918",
+        "email": "cpetropoylos@outlook.com",
         "createdAt": "2011-09-20T02:41:39.168Z"
       },
       {
@@ -86,6 +96,7 @@
         "firstName": "Θωμάς",
         "lastName": "Τσιπράς",
         "phone": "693 1718678",
+        "email": "thomas.tsipras@hotmail.com",
         "createdAt": "2010-08-23T11:53:19.291Z"
       },
       {
@@ -100,6 +111,7 @@
         "firstName": "Αικατερίνη",
         "lastName": "Χατζής",
         "phone": "696 4178407",
+        "email": "aikaterini.chatzis@outlook.com",
         "createdAt": "2010-08-13T13:40:30.665Z"
       },
       {
@@ -107,6 +119,7 @@
         "firstName": "Χριστίνα",
         "lastName": "Δημητρίου",
         "phone": "691 1275401",
+        "email": "christina.dimitrioy@icloud.com",
         "createdAt": "2025-11-26T17:47:12.358Z"
       },
       {
@@ -114,6 +127,7 @@
         "firstName": "Νίκη",
         "lastName": "Σαμαρά",
         "phone": "695 3739763",
+        "email": "niki.samara@gmail.com",
         "createdAt": "2013-10-05T03:29:41.594Z"
       },
       {
@@ -121,6 +135,7 @@
         "firstName": "Ευδοκία",
         "lastName": "Καραγιάννης",
         "phone": "696 1789387",
+        "email": "eydokia.karagiannis@outlook.com",
         "createdAt": "2004-05-19T00:32:43.578Z"
       },
       {
@@ -128,6 +143,7 @@
         "firstName": "Πέτρος",
         "lastName": "Νικολάου",
         "phone": "692 1936162",
+        "email": "petros.nikolaoy@gmail.com",
         "createdAt": "2023-08-04T07:28:35.638Z"
       },
       {
@@ -135,6 +151,7 @@
         "firstName": "Κατερίνα",
         "lastName": "Μαυρίδου",
         "phone": "692 2487556",
+        "email": "katerina.mayridoy@icloud.com",
         "createdAt": "2005-03-08T15:03:16.086Z"
       },
       {
@@ -142,6 +159,7 @@
         "firstName": "Αναστασία",
         "lastName": "Πετρόπουλος",
         "phone": "693 7972228",
+        "email": "anastasia.petropoylos@gmail.com",
         "createdAt": "2003-11-27T22:56:17.797Z"
       },
       {
@@ -149,6 +167,7 @@
         "firstName": "Θανάσης",
         "lastName": "Οικονόμου",
         "phone": "696 9509611",
+        "email": "thanasis.oikonomoy@gmail.com",
         "createdAt": "2013-05-24T09:45:29.683Z"
       },
       {
@@ -170,6 +189,7 @@
         "firstName": "Μιχάλης",
         "lastName": "Καραγιάννη",
         "phone": "694 4743977",
+        "email": "michalis_karagianni@gmail.com",
         "createdAt": "2000-03-25T20:20:39.113Z"
       },
       {
@@ -177,6 +197,7 @@
         "firstName": "Βασίλης",
         "lastName": "Κωνσταντίνου",
         "phone": "691 6931638",
+        "email": "vasilis.konstantinoy@yahoo.gr",
         "createdAt": "2001-08-03T03:48:55.611Z"
       },
       {
@@ -184,6 +205,7 @@
         "firstName": "Χρήστος",
         "lastName": "Χατζή",
         "phone": "696 4038867",
+        "email": "cchatzi@yahoo.gr",
         "createdAt": "2021-06-06T20:34:38.117Z"
       },
       {
@@ -191,6 +213,7 @@
         "firstName": "Τάσος",
         "lastName": "Μακρή",
         "phone": "697 6608643",
+        "email": "tmakri@gmail.com",
         "createdAt": "2018-11-27T20:51:02.844Z"
       },
       {
@@ -198,6 +221,7 @@
         "firstName": "Κυριάκος",
         "lastName": "Γεωργίου",
         "phone": "694 9268631",
+        "email": "kgeorgioy@hotmail.com",
         "createdAt": "2014-01-28T08:45:45.161Z"
       },
       {
@@ -205,6 +229,7 @@
         "firstName": "Παναγιώτα",
         "lastName": "Πέτρου",
         "phone": "698 9799617",
+        "email": "panagiota.petroy@hotmail.com",
         "createdAt": "2003-06-29T01:28:53.745Z"
       },
       {
@@ -212,6 +237,7 @@
         "firstName": "Δημήτρης",
         "lastName": "Σαμαρά",
         "phone": "693 5567116",
+        "email": "dimitris.samara@gmail.com",
         "createdAt": "2001-12-17T03:14:11.504Z"
       },
       {
@@ -219,6 +245,7 @@
         "firstName": "Ζωή",
         "lastName": "Αθανασίου",
         "phone": "699 9253322",
+        "email": "zoi.athanasioy@gmail.com",
         "createdAt": "2005-04-19T18:51:09.293Z"
       },
       {
@@ -226,6 +253,7 @@
         "firstName": "Σπύρος",
         "lastName": "Λάσκαρη",
         "phone": "691 1768390",
+        "email": "spyros.laskari@hotmail.com",
         "createdAt": "2006-12-24T04:44:23.119Z"
       },
       {
@@ -233,6 +261,7 @@
         "firstName": "Μαρία",
         "lastName": "Γεωργίου",
         "phone": "691 9632739",
+        "email": "maria.georgioy@outlook.com",
         "createdAt": "2015-03-25T06:58:17.177Z"
       },
       {
@@ -240,6 +269,7 @@
         "firstName": "Στέλιος",
         "lastName": "Ιωαννίδης",
         "phone": "696 3169187",
+        "email": "stelios.ioannidis@icloud.com",
         "createdAt": "2008-12-20T15:19:08.585Z"
       },
       {
@@ -254,6 +284,7 @@
         "firstName": "Σοφία",
         "lastName": "Χατζή",
         "phone": "696 2675998",
+        "email": "schatzi@outlook.com",
         "createdAt": "2014-10-11T06:22:51.350Z"
       },
       {
@@ -261,6 +292,7 @@
         "firstName": "Σταύρος",
         "lastName": "Πέτρου",
         "phone": "693 5181844",
+        "email": "spetroy@outlook.com",
         "createdAt": "2011-03-05T13:44:42.316Z"
       },
       {
@@ -268,6 +300,7 @@
         "firstName": "Ολυμπία",
         "lastName": "Λάσκαρης",
         "phone": "690 2695347",
+        "email": "olympia.laskaris@hotmail.com",
         "createdAt": "2011-07-21T19:44:40.550Z"
       },
       {
@@ -275,6 +308,7 @@
         "firstName": "Θανάσης",
         "lastName": "Καραγιάννης",
         "phone": "697 4780220",
+        "email": "thanasiskaragiannis@yahoo.gr",
         "createdAt": "2007-09-02T03:45:29.163Z"
       },
       {
@@ -282,6 +316,7 @@
         "firstName": "Σωτήρης",
         "lastName": "Καραμανλή",
         "phone": "698 1243935",
+        "email": "sotiris_karamanli@icloud.com",
         "createdAt": "2018-01-27T07:32:54.974Z"
       },
       {
@@ -289,6 +324,7 @@
         "firstName": "Μανώλης",
         "lastName": "Μακρή",
         "phone": "690 5664343",
+        "email": "manolis.makri@hotmail.com",
         "createdAt": "2012-07-09T13:14:36.131Z"
       },
       {
@@ -296,6 +332,7 @@
         "firstName": "Φώτης",
         "lastName": "Σταματίου",
         "phone": "697 2818801",
+        "email": "fotis.stamatioy@gmail.com",
         "createdAt": "2011-03-01T02:13:47.861Z"
       },
       {
@@ -303,6 +340,7 @@
         "firstName": "Χρήστος",
         "lastName": "Μακρή",
         "phone": "696 2307359",
+        "email": "christos.makri@hotmail.com",
         "createdAt": "2017-02-04T12:11:45.743Z"
       },
       {
@@ -310,6 +348,7 @@
         "firstName": "Ελένη",
         "lastName": "Καραμανλής",
         "phone": "690 7138963",
+        "email": "ekaramanlis@outlook.com",
         "createdAt": "2012-06-08T15:28:41.940Z"
       },
       {
@@ -317,6 +356,7 @@
         "firstName": "Ανδρέας",
         "lastName": "Δημητρίου",
         "phone": "697 7043089",
+        "email": "andreas_dimitrioy@outlook.com",
         "createdAt": "2003-01-21T22:26:54.939Z"
       },
       {
@@ -324,6 +364,7 @@
         "firstName": "Φωτεινή",
         "lastName": "Παπανικολάου",
         "phone": "692 6011586",
+        "email": "foteini_papanikolaoy@icloud.com",
         "createdAt": "2020-03-26T12:48:49.496Z"
       },
       {
@@ -331,6 +372,7 @@
         "firstName": "Παναγιώτης",
         "lastName": "Κουτσούκου",
         "phone": "699 2180414",
+        "email": "panagiotiskoytsoykoy@gmail.com",
         "createdAt": "2001-10-24T06:39:08.684Z"
       },
       {
@@ -345,6 +387,7 @@
         "firstName": "Νίκη",
         "lastName": "Ιωαννίδου",
         "phone": "696 7864815",
+        "email": "niki.ioannidoy@gmail.com",
         "createdAt": "2019-02-15T17:08:36.275Z"
       },
       {
@@ -359,6 +402,7 @@
         "firstName": "Άννα",
         "lastName": "Στεφανίδου",
         "phone": "697 7320479",
+        "email": "astefanidoy@yahoo.gr",
         "createdAt": "2007-06-03T05:38:58.874Z"
       },
       {
@@ -366,6 +410,7 @@
         "firstName": "Κυριάκος",
         "lastName": "Πετρόπουλος",
         "phone": "692 9988453",
+        "email": "kyriakos_petropoylos@hotmail.com",
         "createdAt": "2022-07-18T10:46:58.822Z"
       },
       {
@@ -373,6 +418,7 @@
         "firstName": "Ελένη",
         "lastName": "Σαμαράς",
         "phone": "691 7423774",
+        "email": "esamaras@gmail.com",
         "createdAt": "2012-02-11T17:34:20.908Z"
       },
       {
@@ -380,6 +426,7 @@
         "firstName": "Παύλος",
         "lastName": "Μακρή",
         "phone": "694 6294955",
+        "email": "paylosmakri@gmail.com",
         "createdAt": "2005-11-07T22:17:45.370Z"
       },
       {
@@ -387,6 +434,7 @@
         "firstName": "Δημήτρης",
         "lastName": "Παπαδοπούλου",
         "phone": "692 2415362",
+        "email": "dimitris.papadopoyloy@gmail.com",
         "createdAt": "2007-09-02T02:06:08.582Z"
       },
       {
@@ -394,6 +442,7 @@
         "firstName": "Λευτέρης",
         "lastName": "Στεφανίδου",
         "phone": "690 8806149",
+        "email": "lstefanidoy@icloud.com",
         "createdAt": "2015-04-28T05:26:14.835Z"
       },
       {
@@ -401,6 +450,7 @@
         "firstName": "Μαρία",
         "lastName": "Κωνσταντίνου",
         "phone": "699 3266187",
+        "email": "maria.konstantinoy@yahoo.gr",
         "createdAt": "2007-05-24T04:33:36.401Z"
       },
       {
@@ -408,6 +458,7 @@
         "firstName": "Χαράλαμπος",
         "lastName": "Λάσκαρη",
         "phone": "693 1073590",
+        "email": "charalamposlaskari@gmail.com",
         "createdAt": "2000-05-05T01:17:51.620Z"
       },
       {
@@ -429,6 +480,7 @@
         "firstName": "Ειρήνη",
         "lastName": "Καραμανλή",
         "phone": "699 7301151",
+        "email": "eirini_karamanli@gmail.com",
         "createdAt": "2013-08-16T16:19:22.696Z"
       },
       {
@@ -436,6 +488,7 @@
         "firstName": "Χριστίνα",
         "lastName": "Βλάχος",
         "phone": "695 4076591",
+        "email": "christina.vlachos@gmail.com",
         "createdAt": "2022-07-07T00:14:06.148Z"
       },
       {
@@ -443,6 +496,7 @@
         "firstName": "Γιώργος",
         "lastName": "Ιωαννίδης",
         "phone": "699 2502980",
+        "email": "giorgos.ioannidis@gmail.com",
         "createdAt": "2001-11-08T01:03:38.707Z"
       },
       {
@@ -450,6 +504,7 @@
         "firstName": "Ηλίας",
         "lastName": "Στεφανίδης",
         "phone": "693 8224228",
+        "email": "iliasstefanidis@gmail.com",
         "createdAt": "2023-05-28T01:16:07.483Z"
       },
       {
@@ -457,6 +512,7 @@
         "firstName": "Λευτέρης",
         "lastName": "Λάσκαρης",
         "phone": "698 3033605",
+        "email": "leyteris_laskaris@gmail.com",
         "createdAt": "2009-06-12T00:51:01.273Z"
       },
       {
@@ -464,6 +520,7 @@
         "firstName": "Χριστίνα",
         "lastName": "Μαυρίδης",
         "phone": "693 7513013",
+        "email": "christinamayridis@gmail.com",
         "createdAt": "2025-09-13T12:47:39.486Z"
       },
       {
@@ -471,6 +528,7 @@
         "firstName": "Μιχάλης",
         "lastName": "Τσιπράς",
         "phone": "695 4621456",
+        "email": "mtsipras@outlook.com",
         "createdAt": "2009-03-09T16:47:11.076Z"
       },
       {
@@ -485,6 +543,7 @@
         "firstName": "Παναγιώτης",
         "lastName": "Κωνσταντίνου",
         "phone": "690 2685002",
+        "email": "panagiotiskonstantinoy@gmail.com",
         "createdAt": "2025-12-14T04:16:31.315Z"
       },
       {
@@ -492,6 +551,7 @@
         "firstName": "Νίκη",
         "lastName": "Βλάχου",
         "phone": "697 6352537",
+        "email": "niki.vlachoy@icloud.com",
         "createdAt": "2003-04-14T16:52:01.258Z"
       },
       {
@@ -499,6 +559,7 @@
         "firstName": "Χρήστος",
         "lastName": "Βλάχου",
         "phone": "696 5378969",
+        "email": "cvlachoy@hotmail.com",
         "createdAt": "2010-08-22T13:04:30.172Z"
       },
       {
@@ -506,6 +567,7 @@
         "firstName": "Σταύρος",
         "lastName": "Κωνσταντίνου",
         "phone": "692 9525789",
+        "email": "stayros_konstantinoy@gmail.com",
         "createdAt": "2025-08-20T03:55:57.011Z"
       },
       {
@@ -513,6 +575,7 @@
         "firstName": "Ανδρέας",
         "lastName": "Πέτρου",
         "phone": "691 5217289",
+        "email": "andreas_petroy@icloud.com",
         "createdAt": "2008-09-18T17:51:11.505Z"
       },
       {
@@ -520,6 +583,7 @@
         "firstName": "Γρηγόρης",
         "lastName": "Βλάχος",
         "phone": "699 1066007",
+        "email": "grigoris.vlachos@hotmail.com",
         "createdAt": "2023-08-01T00:23:33.759Z"
       },
       {
@@ -527,6 +591,7 @@
         "firstName": "Κώστας",
         "lastName": "Μαυρίδης",
         "phone": "693 4542922",
+        "email": "kostas.mayridis@icloud.com",
         "createdAt": "2013-12-16T12:45:35.772Z"
       },
       {
@@ -534,6 +599,7 @@
         "firstName": "Σοφία",
         "lastName": "Παππά",
         "phone": "699 1414794",
+        "email": "sofiapappa@hotmail.com",
         "createdAt": "2018-02-28T18:24:10.549Z"
       },
       {
@@ -541,6 +607,7 @@
         "firstName": "Κυριάκος",
         "lastName": "Μακρής",
         "phone": "694 9525845",
+        "email": "kmakris@gmail.com",
         "createdAt": "2016-01-08T22:47:47.228Z"
       },
       {
@@ -548,6 +615,7 @@
         "firstName": "Ολυμπία",
         "lastName": "Κουτσούκου",
         "phone": "691 5859131",
+        "email": "olympia.koytsoykoy@gmail.com",
         "createdAt": "2017-06-28T14:59:42.209Z"
       },
       {
@@ -562,6 +630,7 @@
         "firstName": "Αθηνά",
         "lastName": "Γεωργίου",
         "phone": "697 2919901",
+        "email": "athina.georgioy@yahoo.gr",
         "createdAt": "2002-09-29T01:29:32.541Z"
       },
       {
@@ -569,6 +638,7 @@
         "firstName": "Αικατερίνη",
         "lastName": "Πετρόπουλος",
         "phone": "698 5316980",
+        "email": "aikaterini.petropoylos@icloud.com",
         "createdAt": "2003-10-17T10:11:12.069Z"
       },
       {
@@ -576,6 +646,7 @@
         "firstName": "Σοφία",
         "lastName": "Χατζή",
         "phone": "690 6852483",
+        "email": "sofiachatzi@icloud.com",
         "createdAt": "2018-05-16T11:40:02.593Z"
       },
       {
@@ -583,6 +654,7 @@
         "firstName": "Νίκη",
         "lastName": "Χατζής",
         "phone": "699 2131921",
+        "email": "niki_chatzis@gmail.com",
         "createdAt": "2024-02-20T11:26:42.228Z"
       },
       {
@@ -590,6 +662,7 @@
         "firstName": "Μάκης",
         "lastName": "Κουτσούκου",
         "phone": "692 8187281",
+        "email": "makis.koytsoykoy@gmail.com",
         "createdAt": "2016-04-29T01:18:52.155Z"
       },
       {
@@ -597,6 +670,7 @@
         "firstName": "Ξένια",
         "lastName": "Κωνσταντίνου",
         "phone": "693 1435635",
+        "email": "xenia.konstantinoy@outlook.com",
         "createdAt": "2003-05-18T09:06:26.543Z"
       },
       {
@@ -604,6 +678,7 @@
         "firstName": "Νίκη",
         "lastName": "Καραγιάννης",
         "phone": "699 5910897",
+        "email": "nkaragiannis@gmail.com",
         "createdAt": "2011-01-24T16:30:57.302Z"
       },
       {
@@ -611,6 +686,7 @@
         "firstName": "Αντώνης",
         "lastName": "Βλάχος",
         "phone": "693 9183265",
+        "email": "avlachos@gmail.com",
         "createdAt": "2023-03-28T10:41:02.590Z"
       },
       {
@@ -618,6 +694,7 @@
         "firstName": "Τάσος",
         "lastName": "Λάσκαρη",
         "phone": "696 2944311",
+        "email": "tlaskari@yahoo.gr",
         "createdAt": "2022-11-25T15:32:07.722Z"
       },
       {
@@ -625,6 +702,7 @@
         "firstName": "Σωτήρης",
         "lastName": "Ιωαννίδης",
         "phone": "694 9658899",
+        "email": "sotiris.ioannidis@hotmail.com",
         "createdAt": "2008-04-06T14:36:39.603Z"
       },
       {
@@ -632,6 +710,7 @@
         "firstName": "Αναστασία",
         "lastName": "Πέτρου",
         "phone": "690 9075423",
+        "email": "anastasiapetroy@outlook.com",
         "createdAt": "2023-12-03T22:25:22.874Z"
       },
       {
@@ -639,6 +718,7 @@
         "firstName": "Κυριάκος",
         "lastName": "Ιωαννίδης",
         "phone": "699 8234585",
+        "email": "kyriakos.ioannidis@yahoo.gr",
         "createdAt": "2018-02-16T22:40:25.933Z"
       },
       {
@@ -646,6 +726,7 @@
         "firstName": "Σοφία",
         "lastName": "Παπαδοπούλου",
         "phone": "695 1012096",
+        "email": "sofia.papadopoyloy@outlook.com",
         "createdAt": "2009-11-08T05:15:20.995Z"
       },
       {
@@ -653,6 +734,7 @@
         "firstName": "Αλέξανδρος",
         "lastName": "Παππάς",
         "phone": "692 3220971",
+        "email": "alexandrospappas@gmail.com",
         "createdAt": "2021-06-17T13:20:26.052Z"
       },
       {
@@ -660,6 +742,7 @@
         "firstName": "Αγγελική",
         "lastName": "Σαμαράς",
         "phone": "693 9800934",
+        "email": "aggelikisamaras@gmail.com",
         "createdAt": "2001-06-22T21:19:16.466Z"
       },
       {
@@ -667,6 +750,7 @@
         "firstName": "Ειρήνη",
         "lastName": "Παπανικολάου",
         "phone": "691 2698855",
+        "email": "eirini.papanikolaoy@gmail.com",
         "createdAt": "2006-01-27T21:34:57.924Z"
       },
       {
@@ -674,6 +758,7 @@
         "firstName": "Κατερίνα",
         "lastName": "Κωνσταντίνου",
         "phone": "694 7068952",
+        "email": "katerina.konstantinoy@outlook.com",
         "createdAt": "2000-07-17T00:07:18.863Z"
       },
       {
@@ -681,6 +766,7 @@
         "firstName": "Γιώργος",
         "lastName": "Σαμαράς",
         "phone": "690 6585195",
+        "email": "giorgos.samaras@gmail.com",
         "createdAt": "2012-10-27T23:48:55.157Z"
       },
       {
@@ -688,6 +774,7 @@
         "firstName": "Άννα",
         "lastName": "Μακρή",
         "phone": "691 1452521",
+        "email": "anna.makri@hotmail.com",
         "createdAt": "2025-12-12T14:32:48.732Z"
       },
       {
@@ -695,6 +782,7 @@
         "firstName": "Σοφία",
         "lastName": "Οικονόμου",
         "phone": "699 3465417",
+        "email": "sofia_oikonomoy@yahoo.gr",
         "createdAt": "2007-11-13T08:46:32.760Z"
       },
       {
@@ -709,6 +797,7 @@
         "firstName": "Γεωργία",
         "lastName": "Στεφανίδης",
         "phone": "693 7228791",
+        "email": "georgia.stefanidis@outlook.com",
         "createdAt": "2014-11-23T22:39:47.057Z"
       },
       {
@@ -716,6 +805,7 @@
         "firstName": "Άννα",
         "lastName": "Στεφανίδου",
         "phone": "694 1763810",
+        "email": "astefanidoy@gmail.com",
         "createdAt": "2018-04-14T23:55:26.672Z"
       },
       {
@@ -723,6 +813,7 @@
         "firstName": "Ελένη",
         "lastName": "Καραμανλής",
         "phone": "699 1087541",
+        "email": "ekaramanlis90@outlook.com",
         "createdAt": "2001-06-20T18:38:15.651Z"
       },
       {
@@ -730,6 +821,7 @@
         "firstName": "Μαρία",
         "lastName": "Τσιπράς",
         "phone": "692 4361964",
+        "email": "maria.tsipras@hotmail.com",
         "createdAt": "2001-08-25T10:51:36.467Z"
       },
       {
@@ -744,6 +836,7 @@
         "firstName": "Σπύρος",
         "lastName": "Χατζή",
         "phone": "694 2210316",
+        "email": "spyroschatzi@gmail.com",
         "createdAt": "2025-02-26T19:52:30.434Z"
       },
       {
@@ -751,6 +844,7 @@
         "firstName": "Χριστίνα",
         "lastName": "Παππάς",
         "phone": "691 1224871",
+        "email": "christina.pappas@gmail.com",
         "createdAt": "2014-06-13T22:24:28.884Z"
       },
       {
@@ -758,6 +852,7 @@
         "firstName": "Ιωάννα",
         "lastName": "Στεφανίδης",
         "phone": "694 2938383",
+        "email": "ioannastefanidis@gmail.com",
         "createdAt": "2020-12-03T16:52:23.713Z"
       },
       {
@@ -765,6 +860,7 @@
         "firstName": "Παναγιώτα",
         "lastName": "Αντωνίου",
         "phone": "695 9504585",
+        "email": "panagiota.antonioy@icloud.com",
         "createdAt": "2014-02-07T16:06:44.443Z"
       },
       {
@@ -772,6 +868,7 @@
         "firstName": "Αγγελική",
         "lastName": "Αντωνίου",
         "phone": "695 9500952",
+        "email": "aggeliki.antonioy@gmail.com",
         "createdAt": "2025-09-02T22:01:37.779Z"
       },
       {
@@ -779,6 +876,7 @@
         "firstName": "Άννα",
         "lastName": "Νικολάου",
         "phone": "693 8731375",
+        "email": "anikolaoy@gmail.com",
         "createdAt": "2003-02-06T03:00:35.967Z"
       },
       {
@@ -786,6 +884,7 @@
         "firstName": "Δήμητρα",
         "lastName": "Τσιπρά",
         "phone": "691 7218209",
+        "email": "dimitra.tsipra@icloud.com",
         "createdAt": "2018-12-25T06:27:17.531Z"
       },
       {
@@ -793,6 +892,7 @@
         "firstName": "Ξένια",
         "lastName": "Κωνσταντίνου",
         "phone": "690 3463387",
+        "email": "xeniakonstantinoy@gmail.com",
         "createdAt": "2009-01-24T07:13:50.738Z"
       },
       {
@@ -800,6 +900,7 @@
         "firstName": "Μαρία",
         "lastName": "Ιωαννίδης",
         "phone": "691 6640841",
+        "email": "maria_ioannidis@gmail.com",
         "createdAt": "2009-10-26T21:17:10.403Z"
       },
       {
@@ -807,6 +908,7 @@
         "firstName": "Γρηγόρης",
         "lastName": "Μαυρίδης",
         "phone": "695 1029428",
+        "email": "grigorismayridis@yahoo.gr",
         "createdAt": "2019-03-05T10:29:19.478Z"
       },
       {
@@ -821,6 +923,7 @@
         "firstName": "Χρήστος",
         "lastName": "Πετρόπουλος",
         "phone": "693 3763092",
+        "email": "cpetropoylos@yahoo.gr",
         "createdAt": "2009-08-10T16:16:54.681Z"
       },
       {
@@ -828,6 +931,7 @@
         "firstName": "Χαράλαμπος",
         "lastName": "Μακρή",
         "phone": "692 5268532",
+        "email": "charalampos_makri@hotmail.com",
         "createdAt": "2010-09-04T20:32:05.355Z"
       },
       {
@@ -835,6 +939,7 @@
         "firstName": "Θανάσης",
         "lastName": "Χατζής",
         "phone": "698 5660661",
+        "email": "thanasis.chatzis@outlook.com",
         "createdAt": "2016-06-14T09:47:17.307Z"
       },
       {
@@ -842,6 +947,7 @@
         "firstName": "Βασιλική",
         "lastName": "Παππάς",
         "phone": "693 7150284",
+        "email": "vasiliki.pappas@gmail.com",
         "createdAt": "2004-12-12T07:26:58.082Z"
       },
       {
@@ -849,6 +955,7 @@
         "firstName": "Στέλιος",
         "lastName": "Παππάς",
         "phone": "695 3259311",
+        "email": "steliospappas@gmail.com",
         "createdAt": "2022-03-03T03:25:05.147Z"
       },
       {
@@ -856,6 +963,7 @@
         "firstName": "Άννα",
         "lastName": "Καραγιάννη",
         "phone": "690 3220759",
+        "email": "anna.karagianni@icloud.com",
         "createdAt": "2015-04-21T19:09:56.269Z"
       },
       {
@@ -863,6 +971,7 @@
         "firstName": "Ξένια",
         "lastName": "Μαυρίδης",
         "phone": "697 3154177",
+        "email": "xenia.mayridis@gmail.com",
         "createdAt": "2021-03-21T17:01:09.415Z"
       },
       {
@@ -877,6 +986,7 @@
         "firstName": "Παύλος",
         "lastName": "Καραγιάννης",
         "phone": "691 5171504",
+        "email": "paylos.karagiannis@outlook.com",
         "createdAt": "2024-11-28T13:38:49.135Z"
       },
       {
@@ -884,6 +994,7 @@
         "firstName": "Μανώλης",
         "lastName": "Αντωνίου",
         "phone": "696 5527864",
+        "email": "mantonioy@yahoo.gr",
         "createdAt": "2000-11-25T12:47:30.626Z"
       },
       {
@@ -891,6 +1002,7 @@
         "firstName": "Αντώνης",
         "lastName": "Μαυρίδου",
         "phone": "691 8602789",
+        "email": "amayridoy@icloud.com",
         "createdAt": "2005-09-30T20:16:16.497Z"
       },
       {
@@ -898,6 +1010,7 @@
         "firstName": "Μιχάλης",
         "lastName": "Καραμανλής",
         "phone": "696 7642040",
+        "email": "michaliskaramanlis@yahoo.gr",
         "createdAt": "2004-07-30T16:01:06.079Z"
       },
       {
@@ -912,6 +1025,7 @@
         "firstName": "Παναγιώτα",
         "lastName": "Παπανικολάου",
         "phone": "699 8293007",
+        "email": "panagiota.papanikolaoy@yahoo.gr",
         "createdAt": "2008-01-08T21:40:04.441Z"
       },
       {
@@ -919,6 +1033,7 @@
         "firstName": "Αγγελική",
         "lastName": "Βλάχος",
         "phone": "695 3587887",
+        "email": "aggeliki.vlachos@gmail.com",
         "createdAt": "2018-03-21T13:17:39.440Z"
       },
       {
@@ -926,6 +1041,7 @@
         "firstName": "Νίκη",
         "lastName": "Τσιπρά",
         "phone": "698 8107863",
+        "email": "niki.tsipra@yahoo.gr",
         "createdAt": "2010-09-26T21:46:53.566Z"
       },
       {
@@ -933,6 +1049,7 @@
         "firstName": "Ξένια",
         "lastName": "Παπαδοπούλου",
         "phone": "694 4945170",
+        "email": "xpapadopoyloy@yahoo.gr",
         "createdAt": "2020-04-30T20:31:39.550Z"
       },
       {
@@ -940,6 +1057,7 @@
         "firstName": "Σταύρος",
         "lastName": "Βλάχος",
         "phone": "698 9158292",
+        "email": "svlachos@gmail.com",
         "createdAt": "2011-08-21T11:02:57.554Z"
       },
       {
@@ -947,6 +1065,7 @@
         "firstName": "Αγγελική",
         "lastName": "Καραμανλής",
         "phone": "694 4343557",
+        "email": "aggeliki_karamanlis@yahoo.gr",
         "createdAt": "2000-01-16T23:51:24.222Z"
       },
       {
@@ -961,6 +1080,7 @@
         "firstName": "Αθηνά",
         "lastName": "Χατζής",
         "phone": "696 6568778",
+        "email": "athina.chatzis@gmail.com",
         "createdAt": "2005-11-01T17:32:04.604Z"
       },
       {
@@ -968,6 +1088,7 @@
         "firstName": "Μιχάλης",
         "lastName": "Μαυρίδης",
         "phone": "695 2310932",
+        "email": "michalis.mayridis@gmail.com",
         "createdAt": "2013-11-23T04:29:40.613Z"
       },
       {
@@ -975,6 +1096,7 @@
         "firstName": "Αγγελική",
         "lastName": "Τσιπρά",
         "phone": "691 5300593",
+        "email": "aggeliki.tsipra@gmail.com",
         "createdAt": "2014-09-18T08:55:44.406Z"
       },
       {
@@ -989,6 +1111,7 @@
         "firstName": "Φώτης",
         "lastName": "Ιωαννίδου",
         "phone": "695 8755799",
+        "email": "fotis_ioannidoy@icloud.com",
         "createdAt": "2021-09-06T05:02:55.481Z"
       },
       {
@@ -996,6 +1119,7 @@
         "firstName": "Φωτεινή",
         "lastName": "Καραγιάννης",
         "phone": "696 8232578",
+        "email": "foteinikaragiannis@gmail.com",
         "createdAt": "2001-03-11T04:13:46.992Z"
       },
       {
@@ -1003,6 +1127,7 @@
         "firstName": "Χριστίνα",
         "lastName": "Σαμαράς",
         "phone": "697 7401004",
+        "email": "csamaras@hotmail.com",
         "createdAt": "2017-03-05T13:53:09.356Z"
       },
       {
@@ -1010,6 +1135,7 @@
         "firstName": "Χαράλαμπος",
         "lastName": "Σαμαράς",
         "phone": "698 1654853",
+        "email": "charalampos.samaras@icloud.com",
         "createdAt": "2007-05-13T16:10:23.801Z"
       },
       {
@@ -1017,6 +1143,7 @@
         "firstName": "Νίκη",
         "lastName": "Βλάχος",
         "phone": "690 6699664",
+        "email": "niki_vlachos@hotmail.com",
         "createdAt": "2000-09-13T20:17:04.306Z"
       },
       {
@@ -1024,6 +1151,7 @@
         "firstName": "Σταύρος",
         "lastName": "Κουτσούκου",
         "phone": "690 1644936",
+        "email": "stayros.koytsoykoy@gmail.com",
         "createdAt": "2018-09-17T19:45:17.501Z"
       },
       {
@@ -1038,6 +1166,7 @@
         "firstName": "Γρηγόρης",
         "lastName": "Παπαδόπουλος",
         "phone": "691 6232842",
+        "email": "grigoris.papadopoylos@hotmail.com",
         "createdAt": "2017-06-08T06:11:56.930Z"
       },
       {
@@ -1045,6 +1174,7 @@
         "firstName": "Νίκη",
         "lastName": "Καραγιάννης",
         "phone": "690 5952163",
+        "email": "nkaragiannis92@gmail.com",
         "createdAt": "2001-02-18T04:39:53.967Z"
       },
       {
@@ -1052,6 +1182,7 @@
         "firstName": "Κώστας",
         "lastName": "Σταματίου",
         "phone": "694 8354798",
+        "email": "kostasstamatioy@gmail.com",
         "createdAt": "2018-03-25T14:29:34.471Z"
       },
       {
@@ -1059,6 +1190,7 @@
         "firstName": "Αναστασία",
         "lastName": "Χατζή",
         "phone": "694 8011734",
+        "email": "anastasiachatzi@gmail.com",
         "createdAt": "2015-08-13T00:18:25.357Z"
       },
       {
@@ -1066,6 +1198,7 @@
         "firstName": "Αλέξανδρος",
         "lastName": "Παππάς",
         "phone": "697 5556514",
+        "email": "alexandros.pappas@gmail.com",
         "createdAt": "2011-02-18T10:12:32.117Z"
       },
       {
@@ -1073,6 +1206,7 @@
         "firstName": "Παναγιώτα",
         "lastName": "Μακρής",
         "phone": "693 5795084",
+        "email": "panagiota.makris@outlook.com",
         "createdAt": "2021-07-13T07:55:15.182Z"
       },
       {
@@ -1080,6 +1214,7 @@
         "firstName": "Χριστίνα",
         "lastName": "Πετροπούλου",
         "phone": "695 4951614",
+        "email": "cpetropoyloy@yahoo.gr",
         "createdAt": "2007-12-23T04:54:42.894Z"
       },
       {
@@ -1087,6 +1222,7 @@
         "firstName": "Σπύρος",
         "lastName": "Στεφανίδης",
         "phone": "699 7142407",
+        "email": "spyros_stefanidis@gmail.com",
         "createdAt": "2016-02-26T19:17:39.856Z"
       },
       {
@@ -1094,6 +1230,7 @@
         "firstName": "Αντώνης",
         "lastName": "Αντωνίου",
         "phone": "695 1507579",
+        "email": "aantonioy@gmail.com",
         "createdAt": "2021-03-22T19:01:54.556Z"
       },
       {
@@ -1101,6 +1238,7 @@
         "firstName": "Μαρία",
         "lastName": "Οικονόμου",
         "phone": "698 4593301",
+        "email": "maria.oikonomoy@gmail.com",
         "createdAt": "2009-03-03T07:02:27.796Z"
       },
       {
@@ -1108,6 +1246,7 @@
         "firstName": "Λευτέρης",
         "lastName": "Ιωαννίδης",
         "phone": "693 4560726",
+        "email": "leyteris_ioannidis@gmail.com",
         "createdAt": "2015-12-23T09:27:18.609Z"
       },
       {
@@ -1115,6 +1254,7 @@
         "firstName": "Άννα",
         "lastName": "Πετρόπουλος",
         "phone": "698 8429747",
+        "email": "anna_petropoylos@hotmail.com",
         "createdAt": "2005-06-25T03:56:31.989Z"
       },
       {
@@ -1122,6 +1262,7 @@
         "firstName": "Ηλίας",
         "lastName": "Σαμαρά",
         "phone": "697 5923595",
+        "email": "ilias_samara@yahoo.gr",
         "createdAt": "2024-12-23T23:25:47.274Z"
       },
       {
@@ -1129,6 +1270,7 @@
         "firstName": "Θωμάς",
         "lastName": "Βλάχου",
         "phone": "698 3644939",
+        "email": "thomas.vlachoy@hotmail.com",
         "createdAt": "2021-04-13T11:56:34.781Z"
       },
       {
@@ -1136,6 +1278,7 @@
         "firstName": "Παύλος",
         "lastName": "Παπαδοπούλου",
         "phone": "697 3105395",
+        "email": "paylos.papadopoyloy@outlook.com",
         "createdAt": "2014-12-13T23:01:44.804Z"
       },
       {
@@ -1143,6 +1286,7 @@
         "firstName": "Άγγελος",
         "lastName": "Παππά",
         "phone": "697 8901096",
+        "email": "aggelos.pappa@gmail.com",
         "createdAt": "2006-05-03T12:23:50.642Z"
       },
       {
@@ -1150,6 +1294,7 @@
         "firstName": "Στέλιος",
         "lastName": "Παππάς",
         "phone": "698 3581176",
+        "email": "spappas@icloud.com",
         "createdAt": "2006-09-28T09:24:56.677Z"
       },
       {
@@ -1157,6 +1302,7 @@
         "firstName": "Μαρία",
         "lastName": "Λάσκαρης",
         "phone": "690 6294220",
+        "email": "marialaskaris@yahoo.gr",
         "createdAt": "2006-03-21T19:46:52.703Z"
       },
       {
@@ -1171,6 +1317,7 @@
         "firstName": "Παναγιώτα",
         "lastName": "Αντωνίου",
         "phone": "699 3537765",
+        "email": "panagiota.antonioy@hotmail.com",
         "createdAt": "2003-09-08T16:04:12.541Z"
       },
       {
@@ -1178,6 +1325,7 @@
         "firstName": "Ξένια",
         "lastName": "Γεωργίου",
         "phone": "699 7086442",
+        "email": "xenia.georgioy@gmail.com",
         "createdAt": "2016-04-13T11:36:13.204Z"
       },
       {
@@ -1185,6 +1333,7 @@
         "firstName": "Ειρήνη",
         "lastName": "Παππά",
         "phone": "691 2322643",
+        "email": "eirini_pappa@yahoo.gr",
         "createdAt": "2017-04-03T08:52:43.250Z"
       },
       {
@@ -1192,6 +1341,7 @@
         "firstName": "Παύλος",
         "lastName": "Παππάς",
         "phone": "694 7692685",
+        "email": "paylos.pappas@outlook.com",
         "createdAt": "2019-05-22T02:10:13.774Z"
       },
       {
@@ -1199,6 +1349,7 @@
         "firstName": "Λαμπρινή",
         "lastName": "Βλάχου",
         "phone": "695 7920600",
+        "email": "lamprinivlachoy@gmail.com",
         "createdAt": "2021-02-24T17:14:08.010Z"
       },
       {
@@ -1206,6 +1357,7 @@
         "firstName": "Θανάσης",
         "lastName": "Χατζής",
         "phone": "691 5250807",
+        "email": "thanasischatzis@hotmail.com",
         "createdAt": "2019-12-07T07:56:09.422Z"
       },
       {
@@ -1213,6 +1365,7 @@
         "firstName": "Μιχάλης",
         "lastName": "Πετρόπουλος",
         "phone": "692 1884100",
+        "email": "mpetropoylos@outlook.com",
         "createdAt": "2024-02-26T01:35:13.119Z"
       },
       {
@@ -1220,6 +1373,7 @@
         "firstName": "Κυριάκος",
         "lastName": "Παππάς",
         "phone": "697 5865169",
+        "email": "kyriakospappas@gmail.com",
         "createdAt": "2017-05-20T23:56:08.999Z"
       },
       {
@@ -1227,6 +1381,7 @@
         "firstName": "Φωτεινή",
         "lastName": "Νικολάου",
         "phone": "697 4771063",
+        "email": "fnikolaoy@gmail.com",
         "createdAt": "2016-12-11T22:49:33.129Z"
       },
       {
@@ -1234,6 +1389,7 @@
         "firstName": "Λαμπρινή",
         "lastName": "Μαυρίδου",
         "phone": "696 4780250",
+        "email": "lamprini.mayridoy@outlook.com",
         "createdAt": "2004-04-29T20:54:25.767Z"
       },
       {
@@ -1241,6 +1397,7 @@
         "firstName": "Θανάσης",
         "lastName": "Τσιπρά",
         "phone": "693 5499569",
+        "email": "ttsipra@yahoo.gr",
         "createdAt": "2017-01-29T17:57:16.933Z"
       },
       {
@@ -1248,6 +1405,7 @@
         "firstName": "Γρηγόρης",
         "lastName": "Παππά",
         "phone": "691 8068504",
+        "email": "gpappa@gmail.com",
         "createdAt": "2011-12-22T22:14:42.178Z"
       },
       {
@@ -1255,6 +1413,7 @@
         "firstName": "Θανάσης",
         "lastName": "Λάσκαρης",
         "phone": "697 8028436",
+        "email": "thanasis.laskaris@icloud.com",
         "createdAt": "2021-06-30T21:57:23.957Z"
       },
       {
@@ -1262,6 +1421,7 @@
         "firstName": "Χαράλαμπος",
         "lastName": "Ιωαννίδου",
         "phone": "695 7356188",
+        "email": "charalampos_ioannidoy@yahoo.gr",
         "createdAt": "2011-08-04T07:31:16.344Z"
       },
       {
@@ -1269,6 +1429,7 @@
         "firstName": "Ξένια",
         "lastName": "Σταματίου",
         "phone": "694 5876996",
+        "email": "xenia.stamatioy@icloud.com",
         "createdAt": "2001-03-13T22:54:20.202Z"
       },
       {
@@ -1276,6 +1437,7 @@
         "firstName": "Ηλίας",
         "lastName": "Σαμαρά",
         "phone": "697 9172258",
+        "email": "ilias_samara@gmail.com",
         "createdAt": "2019-10-12T06:04:41.382Z"
       },
       {
@@ -1290,6 +1452,7 @@
         "firstName": "Νίκος",
         "lastName": "Ιωαννίδου",
         "phone": "693 9436073",
+        "email": "nikos.ioannidoy@icloud.com",
         "createdAt": "2001-04-12T08:55:02.025Z"
       },
       {
@@ -1297,6 +1460,7 @@
         "firstName": "Άννα",
         "lastName": "Κουτσούκος",
         "phone": "690 2572004",
+        "email": "anna_koytsoykos@icloud.com",
         "createdAt": "2012-01-04T10:37:14.020Z"
       },
       {
@@ -1304,6 +1468,7 @@
         "firstName": "Νίκος",
         "lastName": "Χατζή",
         "phone": "692 9975629",
+        "email": "nikos.chatzi@yahoo.gr",
         "createdAt": "2014-07-04T10:26:07.291Z"
       },
       {
@@ -1311,6 +1476,7 @@
         "firstName": "Λαμπρινή",
         "lastName": "Γεωργίου",
         "phone": "696 7201351",
+        "email": "lamprinigeorgioy@icloud.com",
         "createdAt": "2007-11-25T15:08:04.440Z"
       },
       {
@@ -1318,6 +1484,7 @@
         "firstName": "Ειρήνη",
         "lastName": "Σαμαρά",
         "phone": "697 6351842",
+        "email": "eirini_samara@outlook.com",
         "createdAt": "2018-10-01T06:18:06.074Z"
       },
       {
@@ -1325,6 +1492,7 @@
         "firstName": "Βασιλική",
         "lastName": "Οικονόμου",
         "phone": "690 3755041",
+        "email": "vasiliki.oikonomoy@icloud.com",
         "createdAt": "2025-06-26T22:04:48.362Z"
       },
       {
@@ -1332,6 +1500,7 @@
         "firstName": "Λευτέρης",
         "lastName": "Πετρόπουλος",
         "phone": "695 5718490",
+        "email": "lpetropoylos@hotmail.com",
         "createdAt": "2001-04-06T21:59:18.860Z"
       },
       {
@@ -1339,6 +1508,7 @@
         "firstName": "Νίκος",
         "lastName": "Παπαδόπουλος",
         "phone": "691 6847820",
+        "email": "nikos.papadopoylos@icloud.com",
         "createdAt": "2000-06-10T15:01:03.322Z"
       },
       {
@@ -1346,6 +1516,7 @@
         "firstName": "Κυριάκος",
         "lastName": "Λάσκαρης",
         "phone": "690 2534343",
+        "email": "kyriakoslaskaris@yahoo.gr",
         "createdAt": "2000-09-29T11:56:16.561Z"
       },
       {
@@ -1353,6 +1524,7 @@
         "firstName": "Ευδοκία",
         "lastName": "Παπαδόπουλος",
         "phone": "694 9600604",
+        "email": "eydokia.papadopoylos@gmail.com",
         "createdAt": "2011-03-20T08:34:05.571Z"
       },
       {
@@ -1360,6 +1532,7 @@
         "firstName": "Γιώργος",
         "lastName": "Πετρόπουλος",
         "phone": "699 2726233",
+        "email": "giorgos.petropoylos@hotmail.com",
         "createdAt": "2003-03-15T06:29:44.842Z"
       },
       {
@@ -1367,6 +1540,7 @@
         "firstName": "Ιωάννης",
         "lastName": "Σαμαρά",
         "phone": "693 6020402",
+        "email": "ioannis.samara@outlook.com",
         "createdAt": "2014-03-18T11:39:28.869Z"
       },
       {
@@ -1374,6 +1548,7 @@
         "firstName": "Βασιλική",
         "lastName": "Ιωαννίδης",
         "phone": "695 4941865",
+        "email": "vasiliki.ioannidis@outlook.com",
         "createdAt": "2026-01-25T05:47:53.931Z"
       },
       {
@@ -1381,6 +1556,7 @@
         "firstName": "Σωτήρης",
         "lastName": "Πετρόπουλος",
         "phone": "693 1064152",
+        "email": "spetropoylos@icloud.com",
         "createdAt": "2015-09-16T12:46:24.231Z"
       },
       {
@@ -1388,6 +1564,7 @@
         "firstName": "Γεωργία",
         "lastName": "Αντωνίου",
         "phone": "698 9891510",
+        "email": "gantonioy@outlook.com",
         "createdAt": "2010-02-13T06:08:17.461Z"
       },
       {
@@ -1395,6 +1572,7 @@
         "firstName": "Παύλος",
         "lastName": "Λάσκαρη",
         "phone": "696 8014036",
+        "email": "paylos.laskari@hotmail.com",
         "createdAt": "2013-05-31T21:54:01.949Z"
       },
       {
@@ -1402,6 +1580,7 @@
         "firstName": "Ολυμπία",
         "lastName": "Σαμαρά",
         "phone": "690 6020887",
+        "email": "olympia.samara@gmail.com",
         "createdAt": "2013-12-07T10:39:44.855Z"
       }
     ],
