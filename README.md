@@ -6,9 +6,9 @@ A self-contained web application for managing an auto repair garage. Track custo
 
 ## Features
 
-- **Πελάτες** — Manage customer records (name, phone, history).
+- **Πελάτες** — Manage customer records (name, phone, history). Προαιρετικό πεδίο **Σημειώσεις** με κουμπί `🎤` υπαγόρευσης (όπου υποστηρίζεται).
 - **Οχήματα** — Track vehicles linked to customers.
-- **Επισκέψεις** — Log service visits and repair work.
+- **Επισκέψεις** — Log service visits and repair work. Στις «Πρόσθετες Εργασίες» υπάρχει κουμπί `🎤` **υπαγόρευσης** (ομιλία σε κείμενο, ελληνικά) όπου υποστηρίζεται από τον browser (Chrome / Edge desktop & Android). Το ηχητικό σήμα επεξεργάζεται από την υπηρεσία αναγνώρισης ομιλίας του browser — όχι από κάποιο δικό μας server.
 - **Υπενθυμίσεις** — Auto-generated reminders (last service + 1 year), with archive / restore.
 - **Στατιστικά** — Aggregated insights with a year filter:
   - **Totals** για πελάτες, οχήματα, επισκέψεις και έσοδα (clickable, navigate to filtered list).

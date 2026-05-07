@@ -493,6 +493,81 @@
   textarea { resize: vertical; min-height: 80px; }
   select option { background: var(--card-solid); }
 
+  /* Dictation (speech-to-text) button overlaid on a textarea */
+  .textarea-wrap { position: relative; }
+  .textarea-wrap > textarea { padding-right: 48px; }
+  .mic-btn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--input-bg);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+  }
+  .mic-btn:hover { background: var(--card); }
+  .mic-btn.recording {
+    background: #dc2626;
+    color: #fff;
+    border-color: #dc2626;
+    animation: micPulse 1.2s ease-in-out infinite;
+  }
+  @keyframes micPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+    50%      { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0);    }
+  }
+
+  /* Camera scan button overlaid on a text input */
+  .input-wrap { position: relative; }
+  .input-wrap > input { padding-right: 48px; }
+  .scan-btn {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--input-bg);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  .scan-btn:hover { background: var(--card); }
+  /* Scanner viewfinder overlay inside the video */
+  .scanner-frame {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .scanner-frame-box {
+    width: 72%;
+    aspect-ratio: 3 / 1;
+    border: 2px solid rgba(99, 102, 241, 0.85);
+    border-radius: 8px;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.42);
+  }
+
   .badge {
     display: inline-block;
     padding: 3px 10px;
@@ -1554,6 +1629,14 @@
           <label for="customer-email">Email</label>
           <input type="email" id="customer-email" autocomplete="email" />
         </div>
+        <div class="form-group">
+          <label for="customer-notes">Σημειώσεις</label>
+          <div class="textarea-wrap">
+            <textarea id="customer-notes" placeholder="Προαιρετικές σημειώσεις για τον πελάτη..."></textarea>
+            <button type="button" id="customer-notes-mic" class="mic-btn" hidden
+                    aria-label="Υπαγόρευση" aria-pressed="false" title="Υπαγόρευση (ομιλία σε κείμενο)">🎤</button>
+          </div>
+        </div>
         <div class="form-group" id="customer-createdAt-row">
           <div class="field-label">Ημερομηνία Δημιουργίας</div>
           <div id="customer-createdAt" class="created-display"></div>
@@ -1588,11 +1671,19 @@
         <div class="form-row">
           <div class="form-group">
             <label for="vehicle-plate">Αριθμός Πινακίδας *</label>
-            <input type="text" id="vehicle-plate" required style="text-transform: uppercase;" />
+            <div class="input-wrap">
+              <input type="text" id="vehicle-plate" required style="text-transform: uppercase;" />
+              <button type="button" id="vehicle-plate-scan" class="scan-btn" hidden
+                      aria-label="Σάρωση πινακίδας" title="Σάρωση πινακίδας με κάμερα">📷</button>
+            </div>
           </div>
           <div class="form-group">
             <label for="vehicle-vin">Αριθμός Πλαισίου</label>
-            <input type="text" id="vehicle-vin" style="text-transform: uppercase;" />
+            <div class="input-wrap">
+              <input type="text" id="vehicle-vin" style="text-transform: uppercase;" />
+              <button type="button" id="vehicle-vin-scan" class="scan-btn" hidden
+                      aria-label="Σάρωση VIN barcode" title="Σάρωση VIN barcode με κάμερα">📷</button>
+            </div>
           </div>
         </div>
         <div class="form-row">
@@ -1672,7 +1763,11 @@
         </div>
         <div class="form-group">
           <label for="visit-extraWork">Πρόσθετες Εργασίες</label>
-          <textarea id="visit-extraWork" placeholder="π.χ. Αλλαγή τακάκια, ευθυγράμμιση..."></textarea>
+          <div class="textarea-wrap">
+            <textarea id="visit-extraWork" placeholder="π.χ. Αλλαγή τακάκια, ευθυγράμμιση..."></textarea>
+            <button type="button" id="visit-extraWork-mic" class="mic-btn" hidden
+                    aria-label="Υπαγόρευση" aria-pressed="false" title="Υπαγόρευση (ομιλία σε κείμενο)">🎤</button>
+          </div>
         </div>
         <div class="form-row">
           <div class="form-group">
@@ -1690,6 +1785,32 @@
         <button type="submit" class="btn btn-primary">Αποθήκευση</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- Camera Scanner Modal -->
+<div class="modal-overlay" id="scanner-modal" data-no-dismiss>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="scanner-modal-title" style="max-width:460px">
+    <div class="modal-header">
+      <h2 class="modal-title" id="scanner-modal-title">Σάρωση</h2>
+      <button type="button" class="modal-close" id="scanner-close" aria-label="Κλείσιμο">×</button>
+    </div>
+    <div class="modal-body" style="padding:0">
+      <div style="position:relative;background:#000;line-height:0">
+        <video id="scanner-video" playsinline muted style="width:100%;display:block;max-height:280px;object-fit:cover"></video>
+        <canvas id="scanner-canvas" style="display:none;width:100%;max-height:280px;object-fit:contain"></canvas>
+        <div id="scanner-frame-overlay" class="scanner-frame"><div class="scanner-frame-box"></div></div>
+        <button type="button" id="scanner-capture-btn"
+                style="display:none;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);padding:10px 22px;border-radius:999px;border:0;background:rgba(99,102,241,0.9);color:#fff;font-size:1rem;cursor:pointer">📸 Λήψη</button>
+      </div>
+      <div id="scanner-confirm-area" style="display:none;padding:14px 16px">
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="text" id="scanner-confirm-input" style="text-transform:uppercase;flex:1" placeholder="π.χ. ΑΒΓ̄1234" />
+          <button type="button" id="scanner-confirm-btn" class="btn btn-primary" style="white-space:nowrap">✔ Επιβεβαίωση</button>
+        </div>
+      </div>
+      <p id="scanner-status" style="margin:0;padding:10px 16px;text-align:center;font-size:0.9rem;opacity:0.75">Στόχευσε μέσα στο πλαίσιο…</p>
+    </div>
   </div>
 </div>
 
@@ -2348,6 +2469,7 @@
       lastName: cleanText(c.lastName),
       phone: cleanText(c.phone),
       email: cleanText(c.email),
+      notes: cleanText(c.notes),
       createdAt: cleanText(c.createdAt) || new Date().toISOString(),
     })) : [];
     const customerIds = new Set(customers.map(c => c.id));
@@ -2992,6 +3114,7 @@
       document.getElementById('customer-lastName').value = c.lastName;
       document.getElementById('customer-phone').value = c.phone;
       document.getElementById('customer-email').value = c.email || '';
+      document.getElementById('customer-notes').value = c.notes || '';
       document.getElementById('customer-createdAt').textContent = c.createdAt ? fmtDate(c.createdAt) : fmtDate(new Date().toISOString());
     } else {
       document.getElementById('customer-modal-title').textContent = 'Νέος Πελάτης';
@@ -3008,6 +3131,7 @@
       lastName: document.getElementById('customer-lastName').value.trim(),
       phone: document.getElementById('customer-phone').value.trim(),
       email: document.getElementById('customer-email').value.trim(),
+      notes: document.getElementById('customer-notes').value.trim(),
     };
     if (id) {
       const c = getCustomer(id);
@@ -3075,8 +3199,9 @@
       const emailCell = c.email
         ? `<div class="phone-cell"><a href="mailto:${escapeHtml(c.email)}" title="Αποστολή email" aria-label="Αποστολή email" class="phone-call">${escapeHtml(c.email)}<span class="phone-emoji">📧</span></a></div>`
         : '—';
+      const notesIcon = c.notes ? ` <span class="phone-icon" data-action="show-customer-notes" data-id="${escapeHtml(c.id)}" title="${escapeHtml(c.notes)}" aria-label="Εμφάνιση σημειώσεων" role="button" tabindex="0" style="cursor:pointer">📝</span>` : '';
       return `<tr>
-        <td data-label="Επίθετο">${escapeHtml(c.lastName)}</td>
+        <td data-label="Επίθετο">${escapeHtml(c.lastName)}${notesIcon}</td>
         <td data-label="Όνομα">${escapeHtml(c.firstName)}</td>
         <td data-label="Κινητό">${phoneCell}</td>
         <td data-label="Email">${emailCell}</td>
@@ -3212,7 +3337,7 @@
         <td data-label="Πινακίδα"><strong>${escapeHtml(v.plate)}</strong></td>
         <td data-label="Μάρκα / Μοντέλο">${escapeHtml(v.brand)} ${escapeHtml(v.model)}</td>
         <td data-label="Πελάτης">${escapeHtml(customerName(c))}</td>
-        <td data-label="Επισκέψεις"><span class="badge badge-link" title="Προβολή επισκέψεων" data-action="visits-for-vehicle" data-id="${escapeHtml(v.id)}">${visitCount} επίσκεψη${visitCount === 1 ? '' : 'εις'}</span></td>
+        <td data-label="Επισκέψεις"><span class="badge badge-link" title="Προβολή επισκέψεων" data-action="visits-for-vehicle" data-id="${escapeHtml(v.id)}">${visitCount} ${visitCount === 1 ? 'επίσκεψη' : 'επισκέψεις'}</span></td>
         <td data-label="Ενέργειες"><div class="actions">
           <button class="btn btn-secondary btn-sm" data-action="edit-vehicle" data-id="${escapeHtml(v.id)}">✏️ Επεξεργασία</button>
           <button class="btn btn-danger btn-sm" data-action="delete-vehicle" data-id="${escapeHtml(v.id)}">🗑️</button>
@@ -3667,6 +3792,24 @@
     'stats-visits': () => goToStatsFilteredList('visits'),
     'stats-brand': el => toggleStatsBrand(el.dataset.brand),
     'stats-model': el => toggleStatsModel(el.dataset.model),
+    'show-customer-notes': el => {
+      const c = getCustomer(el.dataset.id);
+      if (!c?.notes) return;
+      const overlay = document.getElementById('dialog-modal');
+      const msg = document.getElementById('dialog-modal-msg');
+      const cancel = document.getElementById('dialog-modal-cancel');
+      const ok = document.getElementById('dialog-modal-ok');
+      msg.innerHTML = `<strong>📝 ${escapeHtml(c.lastName)} ${escapeHtml(c.firstName)}</strong><br><br>${escapeHtml(c.notes).replace(/\n/g, '<br>')}`;
+      cancel.hidden = true;
+      ok.textContent = 'ΟΚ';
+      overlay.classList.add('active');
+      setTimeout(() => ok.focus(), 0);
+      function done() {
+        overlay.classList.remove('active');
+        ok.removeEventListener('click', done);
+      }
+      ok.addEventListener('click', done);
+    },
   };
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-action]');
@@ -4117,6 +4260,229 @@
   if (isAppInstalled() && installBtn) {
     installBtn.hidden = true;
   }
+
+  // ========== SPEECH-TO-TEXT (DICTATION) ==========
+  // Progressive enhancement: a mic button next to a textarea that streams
+  // speech into the field. Uses the Web Speech API (webkitSpeechRecognition
+  // on Chrome/Edge/Chrome-Android; standard SpeechRecognition where
+  // available). Button stays hidden on unsupported browsers (e.g. Firefox).
+  // Audio is processed by the browser's speech service (Google for Chrome);
+  // nothing is sent to our origin.
+  (function initDictation() {
+    const SpeechRec = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
+    if (!SpeechRec) return;
+
+    function attachDictation(textareaId, buttonId, { lang = 'el-GR', modalId = null } = {}) {
+      const ta  = document.getElementById(textareaId);
+      const btn = document.getElementById(buttonId);
+      if (!ta || !btn) return;
+      btn.hidden = false;
+
+      let rec = null;
+      let baseText = '';
+
+      const stop = () => {
+        if (!rec) return;
+        try { rec.stop(); } catch (_) { /* ignore */ }
+      };
+
+      btn.addEventListener('click', () => {
+        if (rec) { stop(); return; }
+
+        let instance;
+        try { instance = new SpeechRec(); }
+        catch (e) {
+          showToast('🎤 Η υπαγόρευση δεν είναι διαθέσιμη.', 'error');
+          return;
+        }
+        instance.lang = lang;
+        instance.continuous = true;
+        instance.interimResults = true;
+
+        baseText = ta.value;
+
+        instance.onresult = (e) => {
+          let finalChunk = '';
+          let interim = '';
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const t = e.results[i][0].transcript;
+            if (e.results[i].isFinal) finalChunk += t;
+            else interim += t;
+          }
+          if (finalChunk) {
+            const trimmed = finalChunk.trim();
+            baseText = baseText
+              ? baseText.replace(/\s+$/, '') + ' ' + trimmed
+              : trimmed;
+          }
+          ta.value = (baseText + (interim ? ' ' + interim : '')).trimStart();
+        };
+
+        instance.onerror = (e) => {
+          if (e.error === 'no-speech' || e.error === 'aborted') return;
+          const msg = e.error === 'not-allowed' || e.error === 'service-not-allowed'
+            ? 'Δεν δόθηκε άδεια για το μικρόφωνο.'
+            : `Σφάλμα υπαγόρευσης: ${e.error}`;
+          showToast(`🎤 ${msg}`, 'error');
+        };
+
+        instance.onend = () => {
+          btn.classList.remove('recording');
+          btn.setAttribute('aria-pressed', 'false');
+          rec = null;
+        };
+
+        try {
+          instance.start();
+        } catch (e) {
+          showToast(`🎤 ${e.message || 'Αποτυχία εκκίνησης υπαγόρευσης.'}`, 'error');
+          return;
+        }
+        rec = instance;
+        btn.classList.add('recording');
+        btn.setAttribute('aria-pressed', 'true');
+      });
+
+      // Auto-stop when the host modal closes (avoids the mic running in
+      // the background after the user dismisses the dialog).
+      if (modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+          new MutationObserver(() => {
+            if (!modal.classList.contains('active')) stop();
+          }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+        }
+      }
+    }
+
+    attachDictation('visit-extraWork', 'visit-extraWork-mic', { modalId: 'visit-modal' });
+    attachDictation('customer-notes',  'customer-notes-mic',  { modalId: 'customer-modal' });
+  })();
+
+  // ========== CAMERA SCANNER (capture + manual entry) ==========
+  // Opens camera, lets the user freeze a frame, then manually types the
+  // value they see. Works on all browsers that support getUserMedia
+  // (Chrome, Edge, Firefox, Safari iOS 14.5+) over HTTPS.
+  (function initScanner() {
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return;
+
+    const video        = document.getElementById('scanner-video');
+    const canvas       = document.getElementById('scanner-canvas');
+    const captureBtn   = document.getElementById('scanner-capture-btn');
+    const confirmArea  = document.getElementById('scanner-confirm-area');
+    const confirmInput = document.getElementById('scanner-confirm-input');
+    const confirmBtn   = document.getElementById('scanner-confirm-btn');
+    const frameOverlay = document.getElementById('scanner-frame-overlay');
+    const statusEl     = document.getElementById('scanner-status');
+    const modal        = document.getElementById('scanner-modal');
+    document.getElementById('scanner-close').addEventListener('click', stopScanner);
+
+    let _stream = null, _targetInput = null, _successMsg = null;
+
+    function resetUI() {
+      video.style.display        = 'block';
+      canvas.style.display       = 'none';
+      captureBtn.style.display   = 'none';
+      confirmArea.style.display  = 'none';
+      frameOverlay.style.display = '';
+    }
+
+    function stopScanner() {
+      if (_stream) { _stream.getTracks().forEach(t => t.stop()); _stream = null; }
+      video.srcObject = null;
+      modal.classList.remove('active');
+      resetUI();
+    }
+
+    async function openScanner({ targetInput, label, statusText, successMsg }) {
+      if (modal.classList.contains('active')) return;
+      _targetInput = targetInput;
+      _successMsg  = successMsg;
+      resetUI();
+      document.getElementById('scanner-modal-title').textContent = label;
+      statusEl.textContent = 'Εκκίνηση κάμερας…';
+
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } },
+          audio: false,
+        });
+      } catch (err) {
+        const msg = (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')
+          ? 'Δεν δόθηκε άδεια πρόσβασης στην κάμερα.'
+          : `Σφάλμα κάμερας: ${err.message}`;
+        showToast(`📷 ${msg}`, 'error');
+        return;
+      }
+      _stream = stream;
+      video.srcObject = stream;
+      try { await video.play(); } catch (_e) { /* already playing */ }
+      modal.classList.add('active');
+      statusEl.textContent = statusText;
+      captureBtn.style.display = 'block';
+    }
+
+    // Freeze frame → show canvas + confirm input
+    captureBtn.addEventListener('click', () => {
+      if (!_stream) return;
+      const w = video.videoWidth  || 640;
+      const h = video.videoHeight || 480;
+      canvas.width  = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(video, 0, 0, w, h);
+      _stream.getTracks().forEach(t => t.stop()); _stream = null;
+      video.style.display        = 'none';
+      canvas.style.display       = 'block';
+      captureBtn.style.display   = 'none';
+      frameOverlay.style.display = 'none';
+      confirmInput.value         = '';
+      confirmArea.style.display  = 'block';
+      statusEl.textContent       = 'Πληκτρολόγησε την τιμή που βλέπεις:';
+      setTimeout(() => confirmInput.focus(), 80);
+    });
+
+    // Confirm → fill the target field and close
+    function doConfirm() {
+      const val = confirmInput.value.trim().toUpperCase().replace(/\s+/g, '');
+      if (!val) { confirmInput.focus(); return; }
+      const inp = _targetInput && document.getElementById(_targetInput);
+      if (inp) {
+        inp.value = val;
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      showToast(`✅ ${_successMsg || ''}: ${val}`, 'success');
+      stopScanner();
+    }
+    confirmBtn.addEventListener('click', doConfirm);
+    confirmInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); doConfirm(); }
+    });
+
+    // Wire up the two buttons
+    const plateBtn = document.getElementById('vehicle-plate-scan');
+    const vinBtn   = document.getElementById('vehicle-vin-scan');
+
+    if (plateBtn) {
+      plateBtn.hidden = false;
+      plateBtn.addEventListener('click', () => openScanner({
+        targetInput: 'vehicle-plate',
+        label:       'Φωτογράφισε την Πινακίδα',
+        statusText:  'Στόχευσε την πινακίδα και πάτα 📸 Λήψη',
+        successMsg:  'Πινακίδα',
+      }));
+    }
+
+    if (vinBtn) {
+      vinBtn.hidden = false;
+      vinBtn.addEventListener('click', () => openScanner({
+        targetInput: 'vehicle-vin',
+        label:       'Φωτογράφισε τον Αριθμό Πλαισίου',
+        statusText:  'Στόχευσε τον αριθμό πλαισίου και πάτα 📸 Λήψη',
+        successMsg:  'Αριθμός Πλαισίου',
+      }));
+    }
+  })();
 </script>
 </body>
 </html>
