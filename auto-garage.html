@@ -596,19 +596,9 @@
     .phone-cell .phone-call { order: 2; }
     .phone-cell .phone-icon { order: 1; }
   }
-  /* Mobile: enlarge tap targets and add breathing room between icons */
+  /* Mobile: enlarge tap targets */
   @media (max-width: 720px) {
-    .phone-cell { gap: 18px; }
     .phone-call { gap: 10px; }
-    .phone-call .phone-emoji,
-    .phone-icon {
-      font-size: 1.75rem;
-      min-width: 44px;
-      min-height: 44px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
   }
   .created-display {
     padding: 11px 14px;
@@ -3201,7 +3191,7 @@
         : '—';
       const notesIcon = c.notes ? ` <span class="phone-icon" data-action="show-customer-notes" data-id="${escapeHtml(c.id)}" title="${escapeHtml(c.notes)}" aria-label="Εμφάνιση σημειώσεων" role="button" tabindex="0" style="cursor:pointer">📝</span>` : '';
       return `<tr>
-        <td data-label="Επίθετο">${escapeHtml(c.lastName)}${notesIcon}</td>
+        <td data-label="Επίθετο"><span>${escapeHtml(c.lastName)}${notesIcon}</span></td>
         <td data-label="Όνομα">${escapeHtml(c.firstName)}</td>
         <td data-label="Κινητό">${phoneCell}</td>
         <td data-label="Email">${emailCell}</td>
