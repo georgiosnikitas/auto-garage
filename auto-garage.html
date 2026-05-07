@@ -508,10 +508,33 @@
   .badge-link { cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; border: 1px solid transparent; }
   .badge-link:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(99,102,241,0.25); border-color: var(--accent); }
 
+  .mobile-only-label { display: none; }
+  @media (max-width: 720px) { .mobile-only-label { display: inline; } }
+
   .phone-cell { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .phone-call { color: var(--accent); text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
   .phone-call .phone-emoji { font-size: 1.5rem; line-height: 1; }
   .phone-icon { text-decoration: none; font-size: 1.5rem; line-height: 1; }
+  /* Desktop: place icons (📞/📧 and the message icons) on the left of the text */
+  @media (min-width: 721px) {
+    .phone-call { flex-direction: row-reverse; }
+    .phone-cell .phone-call { order: 2; }
+    .phone-cell .phone-icon { order: 1; }
+  }
+  /* Mobile: enlarge tap targets and add breathing room between icons */
+  @media (max-width: 720px) {
+    .phone-cell { gap: 18px; }
+    .phone-call { gap: 10px; }
+    .phone-call .phone-emoji,
+    .phone-icon {
+      font-size: 1.75rem;
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
   .created-display {
     padding: 11px 14px;
     background: var(--input-bg);
@@ -3191,7 +3214,7 @@
         <td data-label="Πελάτης">${escapeHtml(customerName(c))}</td>
         <td data-label="Επισκέψεις"><span class="badge badge-link" title="Προβολή επισκέψεων" data-action="visits-for-vehicle" data-id="${escapeHtml(v.id)}">${visitCount} επίσκεψη${visitCount === 1 ? '' : 'εις'}</span></td>
         <td data-label="Ενέργειες"><div class="actions">
-          <button class="btn btn-secondary btn-sm" data-action="edit-vehicle" data-id="${escapeHtml(v.id)}">✏️</button>
+          <button class="btn btn-secondary btn-sm" data-action="edit-vehicle" data-id="${escapeHtml(v.id)}">✏️ Επεξεργασία</button>
           <button class="btn btn-danger btn-sm" data-action="delete-vehicle" data-id="${escapeHtml(v.id)}">🗑️</button>
         </div></td>
       </tr>`;
@@ -3318,7 +3341,7 @@
         <td data-label="Τύπος"><span class="badge ${badgeCls}">${escapeHtml(vi.type)}</span></td>
         <td data-label="Ποσό"><strong>${fmtMoney(vi.amount)}</strong></td>
         <td data-label="Ενέργειες"><div class="actions">
-          <button class="btn btn-secondary btn-sm" data-action="edit-visit" data-id="${escapeHtml(vi.id)}">✏️</button>
+          <button class="btn btn-secondary btn-sm" data-action="edit-visit" data-id="${escapeHtml(vi.id)}">✏️<span class="mobile-only-label"> Επεξεργασία</span></button>
           <button class="btn btn-danger btn-sm" data-action="delete-visit" data-id="${escapeHtml(vi.id)}">🗑️</button>
         </div></td>
       </tr>`;
