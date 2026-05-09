@@ -1,4 +1,4 @@
-# Auto Garage — Σύστημα Διαχείρισης Συνεργείου
+# Auto Garage — Garage Management System
 
 A self-contained web application for managing an auto repair garage. Track customers, vehicles, repair visits, and appointments — all running entirely in the browser with no backend required.
 
@@ -6,26 +6,22 @@ A self-contained web application for managing an auto repair garage. Track custo
 
 ## Features
 
-- **Πελάτες** — Manage customer records (name, phone, history). Προαιρετικό πεδίο **Σημειώσεις** με κουμπί `🎤` υπαγόρευσης (όπου υποστηρίζεται).
-- **Οχήματα** — Track vehicles linked to customers.
-- **Επισκέψεις** — Log service visits and repair work. Στις «Πρόσθετες Εργασίες» υπάρχει κουμπί `🎤` **υπαγόρευσης** (ομιλία σε κείμενο, ελληνικά) όπου υποστηρίζεται από τον browser (Chrome / Edge desktop & Android). Το ηχητικό σήμα επεξεργάζεται από την υπηρεσία αναγνώρισης ομιλίας του browser — όχι από κάποιο δικό μας server.
-- **Υπενθυμίσεις** — Auto-generated reminders (last service + 1 year), with archive / restore.
-- **Στατιστικά** — Aggregated insights with a year filter:
-  - **Totals** για πελάτες, οχήματα, επισκέψεις και έσοδα (clickable, navigate to filtered list).
-  - **Οχήματα ανά Μάρκα** — breakdown με πλήθος, ποσοστό και bar ανά μάρκα. Κλικ σε μάρκα φιλτράρει τα μοντέλα παρακάτω.
-  - **Μοντέλα της επιλεγμένης μάρκας** — εμφανίζεται μόνο όταν επιλεγεί μάρκα· κλικ σε μοντέλο μεταβαίνει στη λίστα οχημάτων με προ-φιλτραρισμένη αναζήτηση.
-  - **Per-vehicle έσοδα** ανά έτος και σύνολο.
-- **Τοπική αποθήκευση** — data persists in browser `localStorage`; no server needed (see [Storage limits](#storage-limits)).
-- **Προσαρμοστικός σχεδιασμός** — adapts to desktop, tablet and mobile screens.
-- **Εξαγωγή δεδομένων** — JSON export of all data (see [sample-data.json](sample-data.json)).
-- **Εισαγωγή δεδομένων** — JSON import to restore or migrate data.
-- **Φόρτωση δεδομένων δείγματος** — one-click load of the bundled [sample-data.json](sample-data.json) for quick demos / testing (replaces current data after confirmation).
-- **Διαγραφή όλων των δεδομένων** — wipes every record from `localStorage` after a confirmation prompt for a clean slate.
-- **Εναλλαγή θέματος** — toggle between dark / light theme with modern gradient UI.
-- **Απόκρυψη ποσών** — `👁️` toggle to blur monetary values for over-the-shoulder privacy.
-- **Εγκατάσταση εφαρμογής** — installable PWA, works offline after first load (when served over HTTPS).
-- **Buy Me a Coffee** — optional support link in the overflow menu (configured via `LICENSE_CONFIG.purchaseUrlAlt` in [auto-garage.html](auto-garage.html)).
-- **Διαχείριση άδειας** — optional Lemon Squeezy license-key gate with hard-block UI and an opt-in **Demo mode**.
+- **Customers** — manage customer records (name, phone, history) with optional notes and `🎤` dictation.
+- **Vehicles** — track vehicles linked to customers.
+- **Visits** — log service visits and repair work with optional `🎤` speech-to-text dictation (browser-native, no external server).
+- **Reminders** — auto-generated reminders (last service + 1 year) with archive / restore.
+- **Statistics** — aggregated insights with year filter: totals, vehicles by make/model, and per-vehicle revenue.
+- **Local storage** — data persists in browser `localStorage`; no server needed (see [Storage limits](#storage-limits)).
+- **Responsive design** — adapts to desktop, tablet, and mobile screens.
+- **Data export** — JSON export of all data.
+- **Data import** — JSON import to restore or migrate data.
+- **Load sample data** — one-click load of bundled sample data for quick demos / testing.
+- **Delete all data** — wipes every record from `localStorage` after confirmation.
+- **Theme toggle** — switch between dark / light theme with modern gradient UI.
+- **Hide amounts** — `👁️` toggle to blur monetary values for over-the-shoulder privacy.
+- **Install as app** — installable PWA, works offline after first load (requires HTTPS).
+- **Buy Me a Coffee** — optional support link in the overflow menu (set `LICENSE_CONFIG.purchaseUrlAlt` in [auto-garage.html](auto-garage.html)).
+- **License management** — optional Lemon Squeezy license-key gate with hard-block UI and demo mode (see [Selling licenses](#selling-licenses-optional)).
   
 ## Project Structure
 
@@ -36,7 +32,7 @@ A self-contained web application for managing an auto repair garage. Track custo
 | [manifest.webmanifest](manifest.webmanifest) | PWA manifest (name, icons, theme). |
 | [sw.js](sw.js) | Service worker (offline cache of the app shell). |
 | [icon.svg](icon.svg) | App icon used by the manifest. |
-| [sample-data.json](sample-data.json) | Sample dataset for demo / testing. |
+| [sample-data-el.json](sample-data-el.json) / [sample-data-en.json](sample-data-en.json) | Sample datasets for demo / testing. |
 | [_headers](_headers) | HTTP headers (cache + security). |
 | [_redirects](_redirects) | URL redirects (e.g. `/` → the app). |
 | [wrangler.toml](wrangler.toml) | Cloudflare Workers / Static Assets config. |
@@ -98,15 +94,15 @@ quota (typically ~5 MB) and can fail to write under several conditions:
 quota exceeded, private/incognito mode in some browsers, disk full, or
 site-data restrictions enforced by the browser.
 
-If a save fails, the app shows an error toast (`Αποτυχία αποθήκευσης…`)
+If a save fails, the app shows an error toast ("Save failed…")
 and logs the error to the console. The change stays in memory for the
 current session but **will be lost on the next reload**. Export your
-data regularly via **Περισσότερα → Εξαγωγή δεδομένων** as a backup,
+data regularly via **More → Export data** as a backup,
 especially before clearing browser data.
 
 ## Language
 
-The UI is in **Greek (el)**.
+The UI supports **Greek (el)** and **English (en)**.
 
 ## Selling licenses (optional)
 
@@ -130,7 +126,7 @@ The gate is controlled by the `LICENSE_CONFIG` block in [auto-garage.html](auto-
      productId: '1027620',                                                       // your numeric product id
      purchaseUrl: 'https://georgiosnikitas.lemonsqueezy.com/buy/1611889',         // public buy URL
      offlineGraceDays: 14,
-     allowDemo: true,                                                          // show "Δοκιμή με δείγματα (Demo)" button
+     allowDemo: true,                                                          // show "Try with samples (Demo)" button
    };
    ```
 
@@ -142,15 +138,15 @@ The gate is controlled by the `LICENSE_CONFIG` block in [auto-garage.html](auto-
 - The key is **activated** against Lemon Squeezy (`POST /v1/licenses/activate`), binding it to this device.
 - The key + instance ID are saved in `localStorage` and re-validated in the background on every launch.
 - Works offline for `offlineGraceDays` between successful validations.
-- Users can move to another device via **Απενεργοποίηση από αυτή τη συσκευή** in the gate (🔑 button in the header).
+- Users can move to another device via **Deactivate from this device** in the gate (🔑 button in the header).
 
 ### Demo mode (optional)
 
-When `allowDemo: true`, the activation overlay shows a **`Δοκιμή με δείγματα (Demo)`** button:
+When `allowDemo: true`, the activation overlay shows a **"Try with samples (Demo)"** button:
 
 - Data source depends on how the page is served:
-  - **`http(s)`** — fetches the bundled [sample-data.json](sample-data.json).
-  - **`file://`** — `fetch` is unavailable, so the app falls back to a small synthetic dataset generated in-memory by `buildSyntheticDemoData()` in [auto-garage.html](auto-garage.html), so Demo still works when the file is opened directly.
+  - **`http(s)`** — fetches the bundled sample dataset for the selected language ([sample-data-el.json](sample-data-el.json) / [sample-data-en.json](sample-data-en.json)).
+  - **`file://`** — `fetch` is unavailable, so the app falls back to a small synthetic dataset for the selected language generated in-memory by `buildSyntheticDemoData()` in [auto-garage.html](auto-garage.html), so Demo still works when the file is opened directly.
 - A persistent banner at the top of the app indicates Demo mode and offers a buy link.
 - **Read-only-ish:** the user can browse, search, sort, edit existing records, archive / restore appointments, and export the dataset. Creating new customers / vehicles / visits, deleting records, and importing data are blocked with a notification prompting to purchase a license.
 - Demo state persists across reloads via the `autoGarageDemoMode` `localStorage` flag.
