@@ -1,9 +1,9 @@
 {
-  "id": "/auto-garage.html",
+  "id": "/",
   "name": "Auto Garage — Σύστημα Διαχείρισης Συνεργείου",
   "short_name": "Auto Garage",
   "description": "Σύστημα διαχείρισης συνεργείου: πελάτες, οχήματα, επισκευές, ραντεβού.",
-  "start_url": "./auto-garage.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
