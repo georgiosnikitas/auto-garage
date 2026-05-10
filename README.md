@@ -1,6 +1,6 @@
 # Auto Garage — Garage Management System
 
-A self-contained web application for managing an auto repair garage. Track customers, vehicles, repair visits, and appointments — all running entirely in the browser with no backend required.
+A self-contained web application for managing an auto repair garage. Track customers, vehicles, repair visits, and service reminders — all running entirely in the browser with no backend required.
 
 🌐 **Live:** https://auto-garage.georgiosnikitas.workers.dev — deployed on Cloudflare Workers.
 
