@@ -1,0 +1,4 @@
+
+# Wrangler local state
+.wrangler/
+dist/

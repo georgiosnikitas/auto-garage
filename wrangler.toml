@@ -1,9 +1,13 @@
 name = "auto-garage"
 compatibility_date = "2025-05-01"
 
-# Serve the repo root as static assets.
+# Serve only the app files (not .git, node_modules, etc.).
+# The build command copies the needed files into dist/.
+[build]
+command = "sh -c 'mkdir -p dist && cp auto-garage.html index.html manifest.webmanifest sw.js icon.svg icon-192.png icon-512.png _headers _redirects sample-data-el.json sample-data-en.json dist/'"
+
 # https://developers.cloudflare.com/workers/static-assets/
 [assets]
-directory = "."
+directory = "./dist"
 # Treat unknown paths as a single-page app fallback (also covers the root URL).
 not_found_handling = "single-page-application"
