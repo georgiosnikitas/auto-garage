@@ -1,3 +1,4 @@
 # Cloudflare Workers Static Assets _redirects file.
-# 200 = internal rewrite: the URL stays as `/` while serving auto-garage.html.
-/    /auto-garage.html    200
+# 200 = internal rewrite: serves auto-garage.html content at the given path.
+/               /auto-garage.html    200
+/auto-garage     /auto-garage.html    200

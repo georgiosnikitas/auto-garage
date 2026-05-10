@@ -9,5 +9,9 @@ command = "sh -c 'mkdir -p dist && cp auto-garage.html index.html manifest.webma
 # https://developers.cloudflare.com/workers/static-assets/
 [assets]
 directory = "./dist"
+# Disable pretty-URL redirects so /auto-garage.html serves directly (200)
+# instead of 307 → /auto-garage.  This is required for PWA installability
+# because Chrome needs start_url to return 200, not a redirect.
+html_handling = "none"
 # Treat unknown paths as a single-page app fallback (also covers the root URL).
 not_found_handling = "single-page-application"
