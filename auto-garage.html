@@ -1364,43 +1364,47 @@
         Εγκαταστήστε το Auto Garage ως εφαρμογή για γρήγορη πρόσβαση από την επιφάνεια εργασίας ή την αρχική οθόνη του κινητού σας — λειτουργεί και χωρίς σύνδεση στο internet.
       </p>
 
-      <div id="install-prompt-available" hidden style="margin:18px 0;padding:16px;border:1px solid var(--accent);border-radius:12px;background:var(--badge-indigo-bg);">
-        <strong>Άμεση εγκατάσταση διαθέσιμη</strong>
-        <p style="margin:8px 0 12px;color:var(--muted);font-size:0.9rem;">Πατήστε το κουμπί παρακάτω για να εγκαταστήσετε την εφαρμογή.</p>
-        <button type="button" class="btn btn-primary" id="install-now-btn">Εγκατάσταση τώρα</button>
-      </div>
-
       <div id="install-already" hidden style="margin:18px 0;padding:16px;border:1px solid var(--success);border-radius:12px;background:var(--badge-emerald-bg);color:var(--badge-emerald-fg);">
         ✓ Η εφαρμογή είναι ήδη εγκατεστημένη σε αυτή τη συσκευή.
       </div>
 
-      <details id="install-help-android" style="margin-top:14px;border:1px solid var(--border);border-radius:10px;padding:10px 14px;">
-        <summary style="cursor:pointer;font-weight:600;">📱 Android (Chrome / Edge)</summary>
-        <ol style="margin:10px 0 4px;padding-left:20px;color:var(--muted);font-size:0.9rem;line-height:1.7;">
-          <li>Πατήστε το μενού του browser (⋮) πάνω δεξιά.</li>
-          <li>Επιλέξτε <strong>«Εγκατάσταση εφαρμογής»</strong> ή <strong>«Προσθήκη στην αρχική οθόνη»</strong>.</li>
-          <li>Επιβεβαιώστε. Το εικονίδιο θα εμφανιστεί στην αρχική οθόνη.</li>
-        </ol>
-      </details>
+      <div id="install-prompt-available" hidden style="margin:18px 0;padding:20px;border:1px solid var(--accent);border-radius:12px;background:var(--badge-indigo-bg);text-align:center;">
+        <strong style="font-size:1.05rem;">Εγκατάσταση με ένα κλικ</strong>
+        <p style="margin:8px 0 14px;color:var(--muted);font-size:0.9rem;">Πατήστε το κουμπί παρακάτω για άμεση εγκατάσταση.</p>
+        <button type="button" class="btn btn-primary" id="install-now-btn" style="font-size:1rem;padding:14px 28px;">📥 Εγκατάσταση τώρα</button>
+      </div>
 
-      <details id="install-help-ios" style="margin-top:10px;border:1px solid var(--border);border-radius:10px;padding:10px 14px;">
-        <summary style="cursor:pointer;font-weight:600;">🍎 iPhone / iPad (Safari)</summary>
-        <ol style="margin:10px 0 4px;padding-left:20px;color:var(--muted);font-size:0.9rem;line-height:1.7;">
-          <li>Ανοίξτε τη σελίδα στο <strong>Safari</strong> (όχι σε Chrome/Firefox).</li>
-          <li>Πατήστε το κουμπί κοινοποίησης <strong>⬆️</strong> στο κάτω μέρος.</li>
-          <li>Επιλέξτε <strong>«Προσθήκη στην οθόνη Αφετηρίας»</strong> (Add to Home Screen).</li>
-          <li>Πατήστε <strong>«Προσθήκη»</strong>. Η εφαρμογή θα εμφανιστεί ως εικονίδιο.</li>
-        </ol>
-      </details>
+      <div style="margin-top:18px;">
+        <p style="margin:0 0 10px;font-weight:600;color:var(--muted);font-size:0.9rem;">🔧 Χειροκίνητη εγκατάσταση</p>
 
-      <details id="install-help-desktop" style="margin-top:10px;border:1px solid var(--border);border-radius:10px;padding:10px 14px;">
-        <summary style="cursor:pointer;font-weight:600;">💻 Desktop (Chrome / Edge)</summary>
-        <ol style="margin:10px 0 4px;padding-left:20px;color:var(--muted);font-size:0.9rem;line-height:1.7;">
-          <li>Δείτε για το εικονίδιο εγκατάστασης <strong>⊕</strong> στη μπάρα διευθύνσεων (δεξιά).</li>
-          <li>Εναλλακτικά: μενού browser → <strong>«Εγκατάσταση Auto Garage…»</strong> ή <strong>«Cast, save and share» → «Install page as app»</strong>.</li>
-          <li>Επιβεβαιώστε. Η εφαρμογή θα ανοίγει σε δικό της παράθυρο.</li>
-        </ol>
-      </details>
+        <details id="install-help-android" style="margin-top:8px;border:1px solid var(--border);border-radius:10px;padding:10px 14px;">
+          <summary style="cursor:pointer;font-weight:600;">📱 Android (Chrome / Edge)</summary>
+          <ol style="margin:10px 0 4px;padding-left:20px;color:var(--muted);font-size:0.9rem;line-height:1.7;">
+            <li>Πατήστε το μενού του browser (⋮) πάνω δεξιά.</li>
+            <li>Επιλέξτε <strong>«Εγκατάσταση εφαρμογής»</strong> ή <strong>«Προσθήκη στην αρχική οθόνη»</strong>.</li>
+            <li>Επιβεβαιώστε. Το εικονίδιο θα εμφανιστεί στην αρχική οθόνη.</li>
+          </ol>
+        </details>
+
+        <details id="install-help-ios" style="margin-top:8px;border:1px solid var(--border);border-radius:10px;padding:10px 14px;">
+          <summary style="cursor:pointer;font-weight:600;">🍎 iPhone / iPad (Safari)</summary>
+          <ol style="margin:10px 0 4px;padding-left:20px;color:var(--muted);font-size:0.9rem;line-height:1.7;">
+            <li>Ανοίξτε τη σελίδα στο <strong>Safari</strong> (όχι σε Chrome/Firefox).</li>
+            <li>Πατήστε το κουμπί κοινοποίησης <strong>⬆️</strong> στο κάτω μέρος.</li>
+            <li>Επιλέξτε <strong>«Προσθήκη στην οθόνη Αφετηρίας»</strong> (Add to Home Screen).</li>
+            <li>Πατήστε <strong>«Προσθήκη»</strong>. Η εφαρμογή θα εμφανιστεί ως εικονίδιο.</li>
+          </ol>
+        </details>
+
+        <details id="install-help-desktop" style="margin-top:8px;border:1px solid var(--border);border-radius:10px;padding:10px 14px;">
+          <summary style="cursor:pointer;font-weight:600;">💻 Desktop (Chrome / Edge)</summary>
+          <ol style="margin:10px 0 4px;padding-left:20px;color:var(--muted);font-size:0.9rem;line-height:1.7;">
+            <li>Δείτε για το εικονίδιο εγκατάστασης <strong>⊕</strong> στη μπάρα διευθύνσεων (δεξιά).</li>
+            <li>Εναλλακτικά: μενού browser → <strong>«Εγκατάσταση Auto Garage…»</strong> ή <strong>«Cast, save and share» → «Install page as app»</strong>.</li>
+            <li>Επιβεβαιώστε. Η εφαρμογή θα ανοίγει σε δικό της παράθυρο.</li>
+          </ol>
+        </details>
+      </div>
 
       <p style="margin:16px 0 0;color:var(--muted);font-size:0.8rem;">
         Σημείωση: Η εγκατάσταση απαιτεί πρόσβαση μέσω <code>https://</code> (όχι από αρχείο τοπικά).
@@ -4610,9 +4614,6 @@
   const installNowBtn = document.getElementById('install-now-btn');
   const installPromptBox = document.getElementById('install-prompt-available');
   const installAlreadyBox = document.getElementById('install-already');
-  const helpAndroid = document.getElementById('install-help-android');
-  const helpIOS = document.getElementById('install-help-ios');
-  const helpDesktop = document.getElementById('install-help-desktop');
 
   function isAppInstalled() {
     return globalThis.matchMedia('(display-mode: standalone)').matches
@@ -4640,19 +4641,9 @@
 
   function refreshInstallUI() {
     const installed = isAppInstalled();
-    const platform = detectPlatform();
 
     if (installAlreadyBox) installAlreadyBox.hidden = !installed;
     if (installPromptBox) installPromptBox.hidden = installed || !deferredInstallPrompt;
-
-    // Auto-open the relevant platform's instructions section only the
-    // first time the modal opens, so we don't override the user's
-    // expand/collapse choices on subsequent opens.
-    if (!installModalOpened) {
-      if (helpAndroid) helpAndroid.open = !installed && platform === 'android' && !deferredInstallPrompt;
-      if (helpIOS) helpIOS.open = !installed && platform === 'ios';
-      if (helpDesktop) helpDesktop.open = !installed && platform === 'desktop' && !deferredInstallPrompt;
-    }
   }
 
   if (installBtn) {
