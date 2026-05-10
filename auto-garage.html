@@ -1361,7 +1361,7 @@
         ✓ Η εφαρμογή είναι ήδη εγκατεστημένη σε αυτή τη συσκευή.
       </div>
 
-      <div id="install-prompt-available" hidden style="margin:18px 0;padding:20px;border:1px solid var(--accent);border-radius:12px;background:var(--badge-indigo-bg);text-align:center;">
+      <div id="install-prompt-available" style="margin:18px 0;padding:20px;border:1px solid var(--accent);border-radius:12px;background:var(--badge-indigo-bg);text-align:center;">
         <strong style="font-size:1.05rem;">Εγκατάσταση με ένα κλικ</strong>
         <p style="margin:8px 0 14px;color:var(--muted);font-size:0.9rem;">Πατήστε το κουμπί παρακάτω για άμεση εγκατάσταση.</p>
         <button type="button" class="btn btn-primary" id="install-now-btn" style="font-size:1rem;padding:14px 28px;">📥 Εγκατάσταση τώρα</button>
@@ -1927,6 +1927,7 @@
       'toast.sampleLoaded':'Sample data loaded successfully.','toast.sampleFailed':'Failed to load sample data.',
       'toast.dataCleared':'All data deleted.','toast.archived':'📦 Appointment archived.',
       'toast.unarchived':'📬 Appointment restored.','toast.installed':'📦 App installed successfully!',
+      'toast.alreadyInstalled':'✅ The app is already installed on this device.','toast.useManualInstall':'👆 Use the manual instructions below to install.',
       'toast.saveFailed':'Failed to save to local storage: ',
       'toast.demoBlocked':'This action is not available in Demo mode. Purchase a license to use all features.',
       'confirm.deleteCustomerSimple':'Delete customer?','confirm.deleteVehicleSimple':'Delete vehicle?',
@@ -2041,6 +2042,7 @@
       'toast.sampleLoaded':'Τα δεδομένα δείγματος φορτώθηκαν επιτυχώς.','toast.sampleFailed':'Αποτυχία φόρτωσης δεδομένων δείγματος.',
       'toast.dataCleared':'Όλα τα δεδομένα διαγράφηκαν.','toast.archived':'📦 Το ραντεβού αρχειοθετήθηκε.',
       'toast.unarchived':'📬 Το ραντεβού επαναφέρθηκε.','toast.installed':'📦 Η εφαρμογή εγκαταστάθηκε επιτυχώς!',
+      'toast.alreadyInstalled':'✅ Η εφαρμογή είναι ήδη εγκατεστημένη σε αυτή τη συσκευή.','toast.useManualInstall':'👆 Χρησιμοποιήστε τις χειροκίνητες οδηγίες παρακάτω για εγκατάσταση.',
       'toast.saveFailed':'Αποτυχία αποθήκευσης στον τοπικό χώρο: ',
       'toast.demoBlocked':'Αυτή η ενέργεια δεν είναι διαθέσιμη στη λειτουργία Demo. Αγοράστε άδεια για να χρησιμοποιήσετε όλες τις λειτουργίες.',
       'confirm.deleteCustomerSimple':'Διαγραφή πελάτη;','confirm.deleteVehicleSimple':'Διαγραφή οχήματος;',
@@ -4636,7 +4638,8 @@
     const installed = isAppInstalled();
 
     if (installAlreadyBox) installAlreadyBox.hidden = !installed;
-    if (installPromptBox) installPromptBox.hidden = installed || !deferredInstallPrompt;
+    // Always show the install button (hide only in standalone mode)
+    if (installPromptBox) installPromptBox.hidden = installed && !deferredInstallPrompt;
   }
 
   if (installBtn) {
@@ -4649,7 +4652,20 @@
 
   if (installNowBtn) {
     installNowBtn.addEventListener('click', async () => {
-      if (!deferredInstallPrompt) return;
+      if (!deferredInstallPrompt) {
+        // No native prompt available — guide user to manual instructions
+        if (isAppInstalled()) {
+          showToast(t('toast.alreadyInstalled'), 'success', 4000);
+        } else {
+          showToast(t('toast.useManualInstall'), 'warn', 5000);
+          // Auto-expand the relevant platform instructions
+          const p = detectPlatform();
+          const id = p === 'ios' ? 'install-help-ios' : p === 'android' ? 'install-help-android' : 'install-help-desktop';
+          const el = document.getElementById(id);
+          if (el) el.open = true;
+        }
+        return;
+      }
       const promptEvent = deferredInstallPrompt;
       deferredInstallPrompt = null;
       try {
