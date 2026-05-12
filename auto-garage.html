@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://api.lemonsqueezy.com; manifest-src 'self' data:; base-uri 'none'; form-action 'self';" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Auto Garage — Σύστημα Διαχείρισης Συνεργείου</title>
+<title>Auto Garage — Garage Management System</title>
 <meta name="theme-color" content="#6366f1" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -1269,13 +1269,11 @@
       <button type="submit" class="btn btn-primary" id="license-submit">Ενεργοποίηση</button>
     </form>
     <button type="button" class="btn btn-secondary" id="license-close-btn" style="width: 100%; justify-content: center; margin-top: 8px;" hidden>Κλείσιμο</button>
+    <button type="button" class="btn btn-secondary" id="license-deactivate-btn" style="width: 100%; justify-content: center; margin-top: 8px; background: var(--badge-rose-bg); color: var(--badge-rose-fg); border-color: var(--danger);" hidden>Απενεργοποίηση από αυτή τη συσκευή</button>
     <button type="button" class="btn btn-secondary" id="license-demo-btn" style="width: 100%; justify-content: center; margin-top: 8px;" hidden>Δοκιμή με δείγματα (Demo)</button>
     <p class="license-error" id="license-error" hidden></p>
     <p class="license-meta" id="license-buy-row">
       <span id="license-buy-prefix">Δεν έχετε άδεια; </span><a id="license-buy-link" href="#" target="_blank" rel="noopener noreferrer">Αγορά άδειας</a>
-    </p>
-    <p class="license-meta" id="license-deactivate-row" hidden>
-      <button type="button" class="license-link-btn" id="license-deactivate-btn">Απενεργοποίηση από αυτή τη συσκευή</button>
     </p>
   </div>
 </div>
@@ -2373,6 +2371,7 @@
     document.getElementById('license-form').hidden = true;
     document.getElementById('license-info').hidden = false;
     document.getElementById('license-close-btn').hidden = false;
+    document.getElementById('license-deactivate-btn').hidden = false;
     const demoBtn = document.getElementById('license-demo-btn');
     if (demoBtn) demoBtn.hidden = true;
     document.getElementById('license-buy-row').hidden = false;
@@ -2391,6 +2390,7 @@
     // If the user is already in demo mode, allow closing so they
     // can return to the demo session.
     document.getElementById('license-close-btn').hidden = !isDemoMode();
+    document.getElementById('license-deactivate-btn').hidden = true;
     const demoBtn = document.getElementById('license-demo-btn');
     if (demoBtn) demoBtn.hidden = !LICENSE_CONFIG.allowDemo || isDemoMode();
     document.getElementById('license-buy-row').hidden = false;
@@ -2399,7 +2399,6 @@
   function showLicenseOverlay(opts) {
     opts = opts || {};
     setLicenseError(opts);
-    document.getElementById('license-deactivate-row').hidden = !opts.canDeactivate;
     if (opts.manage) renderLicenseManageMode();
     else renderLicenseActivationMode();
     document.getElementById('license-overlay').hidden = false;
