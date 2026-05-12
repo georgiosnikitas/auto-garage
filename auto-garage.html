@@ -1259,6 +1259,7 @@
       <button type="button" id="license-lang-el" data-lang="el" aria-pressed="false">🇬🇷 Ελληνικά</button>
     </fieldset>
     <div id="license-info" hidden>
+      <p id="license-info-status" style="margin: 0 0 12px; display: inline-block; padding: 4px 14px; border-radius: 999px; font-size: 0.9rem; font-weight: 600; background: var(--badge-emerald-bg); color: var(--badge-emerald-fg);">✓ Active</p>
       <p class="license-meta" style="margin: 0 0 6px;"><strong>Κάτοχος:</strong> <span id="license-info-customer">—</span></p>
       <p class="license-meta" style="margin: 0 0 6px;"><strong>Κλειδί:</strong> <code id="license-info-key"></code></p>
       <p class="license-meta" style="margin: 0 0 16px;"><strong>Τελευταία επαλήθευση:</strong> <span id="license-info-validated">—</span></p>
@@ -1945,7 +1946,7 @@
       'license.language':'Language','license.english':'English','license.greek':'Greek',
       'license.noBuy':"Don't have a license? ",'license.buy':'Buy license','license.needMore':'Need more licenses? ',
       'license.deactivate':'Deactivate from this device','license.manageTitle':'Manage License',
-      'license.manageSub':'License is active on this device.','license.verifying':'Verifying…',
+      'license.manageSub':'License is active on this device.','license.statusActive':'✓ Active','license.verifying':'Verifying…',
       'license.invalidKey':'Invalid license key.','license.wrongProduct':'Key does not match this product.',
       'license.activationError':'Activation error.','license.noLongerValid':'License is no longer valid.',
       'license.connectForVerify':'Please connect to the internet for license verification.',
@@ -2060,7 +2061,7 @@
       'license.language':'Γλώσσα','license.english':'Αγγλικά','license.greek':'Ελληνικά',
       'license.noBuy':'Δεν έχετε άδεια; ','license.buy':'Αγορά άδειας','license.needMore':'Χρειάζεστε επιπλέον άδειες; ',
       'license.deactivate':'Απενεργοποίηση από αυτή τη συσκευή','license.manageTitle':'Διαχείριση Άδειας',
-      'license.manageSub':'Η άδεια είναι ενεργή σε αυτή τη συσκευή.','license.verifying':'Επαλήθευση…',
+      'license.manageSub':'Η άδεια είναι ενεργή σε αυτή τη συσκευή.','license.statusActive':'✓ Ενεργή','license.verifying':'Επαλήθευση…',
       'license.invalidKey':'Άκυρος κωδικός άδειας.','license.wrongProduct':'Ο κωδικός δεν αντιστοιχεί σε αυτό το προϊόν.',
       'license.activationError':'Σφάλμα ενεργοποίησης.','license.noLongerValid':'Η άδεια δεν είναι πλέον έγκυρη.',
       'license.connectForVerify':'Παρακαλώ συνδεθείτε στο διαδίκτυο για επαλήθευση της άδειας.',
@@ -2212,7 +2213,8 @@
       b.title = t(key);
       b.setAttribute('aria-label', t(key));
     });
-    [['#license-info p:nth-child(1) strong','license.owner'],['#license-info p:nth-child(2) strong','license.key'],['#license-info p:nth-child(3) strong','license.lastValidated']].forEach(([sel,key])=>{ const el=_q(sel); if(el) el.textContent=t(key); });
+    [['#license-info p:nth-child(2) strong','license.owner'],['#license-info p:nth-child(3) strong','license.key'],['#license-info p:nth-child(4) strong','license.lastValidated']].forEach(([sel,key])=>{ const el=_q(sel); if(el) el.textContent=t(key); });
+    { const sEl=_q('#license-info-status'); if(sEl) sEl.textContent=t('license.statusActive'); }
     const overlay = document.getElementById('license-overlay');
     if (overlay && !overlay.hidden) {
       const info = document.getElementById('license-info');
@@ -2376,6 +2378,8 @@
     document.getElementById('license-buy-row').hidden = false;
     setLicenseBuyLink(t('license.needMore'));
     fillLicenseInfo(getLicenseRecord());
+    const statusEl = document.getElementById('license-info-status');
+    if (statusEl) statusEl.textContent = t('license.statusActive');
   }
   function renderLicenseActivationMode() {
     document.getElementById('license-title').textContent = t('license.activateTitle');
