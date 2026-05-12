@@ -1273,6 +1273,7 @@
     <button type="button" class="btn btn-secondary" id="license-close-btn" style="width: 100%; justify-content: center; margin-top: 8px;" hidden>Κλείσιμο</button>
     <button type="button" class="btn btn-secondary" id="license-demo-btn" style="width: 100%; justify-content: center; margin-top: 8px;" hidden>Δοκιμή με δείγματα (Demo)</button>
     <p class="license-error" id="license-error" hidden></p>
+    <p class="license-meta" id="license-orders-row" style="margin-top: 12px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--badge-indigo-bg); font-size: 0.9rem; color: var(--text); text-align: center;">🔗 <span id="license-orders-text">Restore or manage your licenses</span> <a href="https://app.lemonsqueezy.com/my-orders/login" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:600; text-decoration:underline;" id="license-orders-link">here</a></p>
     <p class="license-meta" id="license-buy-row">
       <span id="license-buy-prefix">Δεν έχετε άδεια; </span><a id="license-buy-link" href="#" target="_blank" rel="noopener noreferrer">Αγορά άδειας</a>
     </p>
@@ -1332,6 +1333,10 @@
           <span class="overflow-icon">📦</span>
           <span class="overflow-label">Εγκατάσταση εφαρμογής</span>
         </button>
+        <button class="overflow-item" id="privacy-info-btn" role="menuitem">
+          <span class="overflow-icon">🛡️</span>
+          <span class="overflow-label">Data &amp; Privacy</span>
+        </button>
         <button class="overflow-item" id="license-manage-btn" role="menuitem" hidden>
           <span class="overflow-icon">🔑</span>
           <span class="overflow-label">Διαχείριση άδειας</span>
@@ -1345,6 +1350,57 @@
   </nav>
 </header>
 
+<!-- Data & Privacy Modal -->
+<div class="modal-overlay" id="privacy-modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title">
+    <div class="modal-header">
+      <h2 class="modal-title" id="privacy-modal-title">🛡️ Data &amp; Privacy</h2>
+      <button type="button" class="modal-close" data-action="close-modal" data-modal="privacy-modal" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+
+      <details open style="margin-bottom:12px;border:1px solid var(--border);border-radius:10px;padding:10px 14px;">
+        <summary style="cursor:pointer;font-weight:600;">💾 <span id="privacy-storage-title">Local storage only</span></summary>
+        <p style="margin:10px 0 4px;color:var(--muted);font-size:0.9rem;line-height:1.7;" id="privacy-storage-text">
+          All your data (customers, vehicles, visits) are stored <strong>only on this device</strong>, inside your browser's local storage. Nothing is sent to or saved on any external server.
+        </p>
+      </details>
+
+      <details open style="margin-bottom:12px;border:1px solid var(--border);border-radius:10px;padding:10px 14px;">
+        <summary style="cursor:pointer;font-weight:600;">⚠️ <span id="privacy-clear-title">Browser data</span></summary>
+        <p style="margin:10px 0 4px;color:var(--muted);font-size:0.9rem;line-height:1.7;" id="privacy-clear-text">
+          If you clear your browser's data, <strong>all app data will be permanently erased</strong>. To protect yourself, regularly ⬇️ <strong>export your data</strong> from the menu and keep the file safe. You can restore it at any time using ⬆️ <strong>import data</strong>.
+        </p>
+      </details>
+
+      <details open style="margin-bottom:12px;border:1px solid var(--border);border-radius:10px;padding:10px 14px;">
+        <summary style="cursor:pointer;font-weight:600;">📤 <span id="privacy-backup-title">Backups</span></summary>
+        <p style="margin:10px 0 4px;color:var(--muted);font-size:0.9rem;line-height:1.7;" id="privacy-backup-text">
+          It is good practice to regularly keep a backup of your data, so you can restore them if needed.
+        </p>
+      </details>
+
+      <details open style="margin-bottom:12px;border:1px solid var(--border);border-radius:10px;padding:10px 14px;">
+        <summary style="cursor:pointer;font-weight:600;">🔄 <span id="privacy-sharing-title">Sharing between devices</span></summary>
+        <p style="margin:10px 0 4px;color:var(--muted);font-size:0.9rem;line-height:1.7;" id="privacy-sharing-text">
+          The exported file also lets you <strong>share data between devices</strong>.
+        </p>
+      </details>
+
+      <details open style="margin-bottom:12px;border:1px solid var(--border);border-radius:10px;padding:10px 14px;">
+        <summary style="cursor:pointer;font-weight:600;">🔑 <span id="privacy-license-title">License &amp; devices</span></summary>
+        <p style="margin:10px 0 4px;color:var(--muted);font-size:0.9rem;line-height:1.7;" id="privacy-license-text">
+          Your license can be activated on up to <strong>2 devices</strong>. Keep the email you received with your license — it contains a link to your order in the store where you can <strong>deactivate the license from devices you no longer use</strong>, freeing up a slot for a new device. You can also see your orders <a href="https://app.lemonsqueezy.com/my-orders/login" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">here</a>.
+        </p>
+      </details>
+
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-action="close-modal" data-modal="privacy-modal" id="privacy-close-btn">Close</button>
+    </div>
+  </div>
+</div>
+
 <!-- Install App Modal -->
 <div class="modal-overlay" id="install-modal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
@@ -1354,7 +1410,7 @@
     </div>
     <div class="modal-body">
       <p style="margin-top:0;color:var(--muted);font-size:0.95rem;">
-        Εγκαταστήστε το Auto Garage ως εφαρμογή για γρήγορη πρόσβαση από την επιφάνεια εργασίας ή την αρχική οθόνη του κινητού σας — λειτουργεί και χωρίς σύνδεση στο internet.
+        Εγκαταστήστε το Auto Garage ως εφαρμογή για γρήγορη πρόσβαση από την επιφάνεια εργασίας ή την αρχική οθόνη του κινητού σας — <strong>λειτουργεί και χωρίς σύνδεση στο internet</strong>.
       </p>
 
       <div id="install-already" hidden style="margin:18px 0;padding:16px;border:1px solid var(--success);border-radius:12px;background:var(--badge-emerald-bg);color:var(--badge-emerald-fg);">
@@ -1871,7 +1927,8 @@
       'nav.customers':'Customers','nav.vehicles':'Vehicles','nav.visits':'Visits','nav.appointments':'Reminders','nav.reports':'Statistics','nav.more':'More',
       'menu.themeDark':'Dark theme','menu.themeLight':'Light theme','menu.blurHide':'Hide amounts','menu.blurShow':'Show amounts',
       'menu.export':'Export data','menu.import':'Import data','menu.sampleData':'Load sample data','menu.clearData':'Delete all data',
-      'menu.install':'Install app','menu.license':'Manage license','menu.language':'🇬🇧 → 🇬🇷',
+      'menu.install':'Install app','menu.license':'Manage license','menu.language':'🇬🇧 → 🇬🇷','menu.privacy':'Data & Privacy',
+      'privacy.title':'🛡️ Data & Privacy','privacy.storageTitle':'Local storage only','privacy.storageText':'All your data (customers, vehicles, visits) are stored <strong>only on this device</strong>, inside your browser\'s local storage. Nothing is sent to or saved on any external server.','privacy.backupTitle':'Backups','privacy.backupText':'It is good practice to regularly keep a backup of your data, so you can restore them if needed.','privacy.sharingTitle':'Sharing between devices','privacy.sharingText':'The exported file also lets you <strong>share data between devices</strong>.','privacy.clearTitle':'Browser data','privacy.clearText':'If you clear your browser\'s data, <strong>all app data will be permanently erased</strong>. To protect yourself, regularly ⬇️ <strong>export your data</strong> from the menu and keep the file safe. You can restore it at any time using ⬆️ <strong>import data</strong>.','privacy.licenseTitle':'License & devices','privacy.licenseText':'Your license can be activated on up to <strong>2 devices</strong>. You can <strong>restore your license key</strong> and <strong>deactivate devices</strong> you no longer use from your <a href="https://app.lemonsqueezy.com/my-orders/login" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">orders page</a>.','privacy.close':'Close',
       'customers.title':'Customers','customers.subtitle':'Manage garage customers','customers.new':'＋ New Customer',
       'customers.search':'🔍 Search by name, surname or phone...','customers.empty':'No customers found',
       'customers.th.lastName':'Last Name','customers.th.firstName':'First Name','customers.th.phone':'Mobile',
@@ -1928,6 +1985,7 @@
       'toast.dataCleared':'All data deleted.','toast.archived':'📦 Appointment archived.',
       'toast.unarchived':'📬 Appointment restored.','toast.installed':'📦 App installed successfully!',
       'toast.alreadyInstalled':'✅ The app is already installed on this device.','toast.useManualInstall':'👆 Use the manual instructions below to install.',
+      'toast.licenseActivated':'✅ License activated successfully.','toast.licenseDeactivated':'✅ License deactivated from this device.',
       'toast.saveFailed':'Failed to save to local storage: ',
       'toast.demoBlocked':'This action is not available in Demo mode. Purchase a license to use all features.',
       'confirm.deleteCustomerSimple':'Delete customer?','confirm.deleteVehicleSimple':'Delete vehicle?',
@@ -1945,15 +2003,16 @@
       'license.language':'Language','license.english':'English','license.greek':'Greek',
       'license.noBuy':"Don't have a license? ",'license.buy':'Buy license',
       'license.deactivate':'Deactivate from this device','license.manageTitle':'Manage License',
+      'license.ordersText':'Restore or manage your licenses','license.ordersLink':'here',
       'license.manageSub':'License is active on this device.','license.statusActive':'✓ Active','license.verifying':'Verifying…',
-      'license.invalidKey':'Invalid license key.','license.wrongProduct':'Key does not match this product.',
+      'license.invalidKey':'Invalid license key.','license.notFound':'License key not found. Please check and try again.','license.limitReached':'This license key has reached the activation limit. Deactivate a device from your orders to free up a slot.','license.wrongProduct':'Key does not match this product.',
       'license.activationError':'Activation error.','license.noLongerValid':'License is no longer valid.',
       'license.connectForVerify':'Please connect to the internet for license verification.',
       'license.storedMismatch':'Stored license does not match this product. Please enter a valid key.',
       'license.manageBtnActive':'Manage license','license.manageBtnInactive':'Activate / Buy license','license.loading':'Loading…',
       'demo.banner':'⚠️ Demo Mode — you cannot save changes.','demo.buyLicense':'Buy license','demo.haveKey':'I have a license key',
       'install.title':'📲 Install app',
-      'install.desc':'Install Auto Garage as an app for quick access from your desktop or mobile home screen — works offline too.',
+      'install.desc':'Install Auto Garage as an app for quick access from your desktop or mobile home screen — <strong>works offline too</strong>.',
       'install.promptTitle':'Instant installation available','install.promptDesc':'Click the button below to install the app.',
       'install.nowBtn':'Install now','install.already':'✓ The app is already installed on this device.',
       'install.androidTitle':'📱 Android (Chrome / Edge)',
@@ -1986,7 +2045,8 @@
       'nav.customers':'Πελάτες','nav.vehicles':'Οχήματα','nav.visits':'Επισκέψεις','nav.appointments':'Υπενθυμίσεις','nav.reports':'Στατιστικά','nav.more':'Περισσότερα',
       'menu.themeDark':'Σκούρο θέμα','menu.themeLight':'Φωτεινό θέμα','menu.blurHide':'Απόκρυψη ποσών','menu.blurShow':'Εμφάνιση ποσών',
       'menu.export':'Εξαγωγή δεδομένων','menu.import':'Εισαγωγή δεδομένων','menu.sampleData':'Φόρτωση δεδομένων δείγματος',
-      'menu.clearData':'Διαγραφή όλων των δεδομένων','menu.install':'Εγκατάσταση εφαρμογής','menu.license':'Διαχείριση άδειας','menu.language':'🇬🇷 → 🇬🇧',
+      'menu.clearData':'Διαγραφή όλων των δεδομένων','menu.install':'Εγκατάσταση εφαρμογής','menu.license':'Διαχείριση άδειας','menu.language':'🇬🇷 → 🇬🇧','menu.privacy':'Δεδομένα & Απόρρητο',
+      'privacy.title':'🛡️ Δεδομένα & Απόρρητο','privacy.storageTitle':'Τοπική αποθήκευση μόνο','privacy.storageText':'Όλα τα δεδομένα σας (πελάτες, οχήματα, επισκέψεις) αποθηκεύονται <strong>μόνο σε αυτή τη συσκευή</strong>, στην τοπική μνήμη του browser σας. Τίποτα δεν αποστέλλεται ούτε αποθηκεύεται σε κάποιον εξωτερικό server.','privacy.backupTitle':'Αντίγραφα ασφαλείας','privacy.backupText':'Είναι καλή πρακτική να κρατάτε τακτικά αντίγραφο ασφαλείας των δεδομένων σας, ώστε να μπορείτε να τα επαναφέρετε αν χρειαστεί.','privacy.sharingTitle':'Κοινή χρήση μεταξύ συσκευών','privacy.sharingText':'Το εξαγόμενο αρχείο σας επιτρέπει επίσης να <strong>μοιράζεστε δεδομένα μεταξύ συσκευών</strong>.','privacy.clearTitle':'Δεδομένα browser','privacy.clearText':'Αν διαγράψετε τα δεδομένα του browser σας, <strong>όλα τα δεδομένα της εφαρμογής θα διαγραφούν οριστικά</strong>. Για να προστατευτείτε, κάνετε τακτικά ⬇️ <strong>εξαγωγή δεδομένων</strong> από το μενού και κρατήστε το αρχείο σε ασφαλές μέρος. Μπορείτε να τα επαναφέρετε ανά πάσα στιγμή με ⬆️ <strong>εισαγωγή δεδομένων</strong>.','privacy.licenseTitle':'Άδεια & συσκευές','privacy.licenseText':'Η άδειά σας μπορεί να ενεργοποιηθεί σε έως <strong>2 συσκευές</strong>. Μπορείτε να <strong>ανακτήσετε τον κωδικό άδειας</strong> και να <strong>απενεργοποιήσετε συσκευές</strong> που δεν χρησιμοποιείτε πλέον από τη <a href="https://app.lemonsqueezy.com/my-orders/login" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">σελίδα παραγγελιών</a> σας.','privacy.close':'Κλείσιμο',
       'customers.title':'Πελάτες','customers.subtitle':'Διαχείριση των πελατών του συνεργείου','customers.new':'＋ Νέος Πελάτης',
       'customers.search':'🔍 Αναζήτηση με όνομα, επίθετο ή τηλέφωνο...','customers.empty':'Δεν βρέθηκαν πελάτες',
       'customers.th.lastName':'Επίθετο','customers.th.firstName':'Όνομα','customers.th.phone':'Κινητό',
@@ -2043,6 +2103,7 @@
       'toast.dataCleared':'Όλα τα δεδομένα διαγράφηκαν.','toast.archived':'📦 Το ραντεβού αρχειοθετήθηκε.',
       'toast.unarchived':'📬 Το ραντεβού επαναφέρθηκε.','toast.installed':'📦 Η εφαρμογή εγκαταστάθηκε επιτυχώς!',
       'toast.alreadyInstalled':'✅ Η εφαρμογή είναι ήδη εγκατεστημένη σε αυτή τη συσκευή.','toast.useManualInstall':'👆 Χρησιμοποιήστε τις χειροκίνητες οδηγίες παρακάτω για εγκατάσταση.',
+      'toast.licenseActivated':'✅ Η άδεια ενεργοποιήθηκε επιτυχώς.','toast.licenseDeactivated':'✅ Η άδεια απενεργοποιήθηκε από αυτή τη συσκευή.',
       'toast.saveFailed':'Αποτυχία αποθήκευσης στον τοπικό χώρο: ',
       'toast.demoBlocked':'Αυτή η ενέργεια δεν είναι διαθέσιμη στη λειτουργία Demo. Αγοράστε άδεια για να χρησιμοποιήσετε όλες τις λειτουργίες.',
       'confirm.deleteCustomerSimple':'Διαγραφή πελάτη;','confirm.deleteVehicleSimple':'Διαγραφή οχήματος;',
@@ -2060,15 +2121,16 @@
       'license.language':'Γλώσσα','license.english':'Αγγλικά','license.greek':'Ελληνικά',
       'license.noBuy':'Δεν έχετε άδεια; ','license.buy':'Αγορά άδειας',
       'license.deactivate':'Απενεργοποίηση από αυτή τη συσκευή','license.manageTitle':'Διαχείριση Άδειας',
+      'license.ordersText':'Επαναφορά ή διαχείριση των αδειών σας','license.ordersLink':'εδώ',
       'license.manageSub':'Η άδεια είναι ενεργή σε αυτή τη συσκευή.','license.statusActive':'✓ Ενεργή','license.verifying':'Επαλήθευση…',
-      'license.invalidKey':'Άκυρος κωδικός άδειας.','license.wrongProduct':'Ο κωδικός δεν αντιστοιχεί σε αυτό το προϊόν.',
+      'license.invalidKey':'Άκυρος κωδικός άδειας.','license.notFound':'Ο κωδικός άδειας δεν βρέθηκε. Ελέγξτε και δοκιμάστε ξανά.','license.limitReached':'Αυτός ο κωδικός άδειας έχει φτάσει το όριο ενεργοποιήσεων. Απενεργοποιήστε μια συσκευή από τις παραγγελίες σας για να ελευθερώσετε θέση.','license.wrongProduct':'Ο κωδικός δεν αντιστοιχεί σε αυτό το προϊόν.',
       'license.activationError':'Σφάλμα ενεργοποίησης.','license.noLongerValid':'Η άδεια δεν είναι πλέον έγκυρη.',
       'license.connectForVerify':'Παρακαλώ συνδεθείτε στο διαδίκτυο για επαλήθευση της άδειας.',
       'license.storedMismatch':'Η αποθηκευμένη άδεια δεν αντιστοιχεί σε αυτό το προϊόν. Παρακαλώ εισάγετε έγκυρο κωδικό.',
       'license.manageBtnActive':'Διαχείριση άδειας','license.manageBtnInactive':'Ενεργοποίηση / Αγορά άδειας','license.loading':'Φόρτωση…',
       'demo.banner':'⚠️ Λειτουργία Demo — δεν μπορείτε να αποθηκεύσετε αλλαγές.','demo.buyLicense':'Αγορά άδειας','demo.haveKey':'Έχω κωδικό άδειας',
       'install.title':'📲 Εγκατάσταση εφαρμογής',
-      'install.desc':'Εγκαταστήστε το Auto Garage ως εφαρμογή για γρήγορη πρόσβαση από την επιφάνεια εργασίας ή την αρχική οθόνη του κινητού σας — λειτουργεί και χωρίς σύνδεση στο internet.',
+      'install.desc':'Εγκαταστήστε το Auto Garage ως εφαρμογή για γρήγορη πρόσβαση από την επιφάνεια εργασίας ή την αρχική οθόνη του κινητού σας — <strong>λειτουργεί και χωρίς σύνδεση στο internet</strong>.',
       'install.promptTitle':'Άμεση εγκατάσταση διαθέσιμη','install.promptDesc':'Πατήστε το κουμπί παρακάτω για να εγκαταστήσετε την εφαρμογή.',
       'install.nowBtn':'Εγκατάσταση τώρα','install.already':'✓ Η εφαρμογή είναι ήδη εγκατεστημένη σε αυτή τη συσκευή.',
       'install.androidTitle':'📱 Android (Chrome / Edge)',
@@ -2125,7 +2187,7 @@
     _qa('.nav-btn[data-view]').forEach(b => { const l = b.querySelector('.nav-label'); if (l) l.textContent = ' ' + t('nav.' + b.dataset.view); });
     const mt = document.getElementById('overflow-toggle');
     if (mt) { const l = mt.querySelector('.nav-label'); if (l) l.textContent = ' ' + t('nav.more'); mt.title = t('nav.more'); mt.setAttribute('aria-label', t('nav.more')); }
-    [['export-btn','menu.export'],['import-btn','menu.import'],['sample-data-btn','menu.sampleData'],['clear-data-btn','menu.clearData'],['install-btn','menu.install'],['license-manage-btn','menu.license']].forEach(([id,k])=>{
+    [['export-btn','menu.export'],['import-btn','menu.import'],['sample-data-btn','menu.sampleData'],['clear-data-btn','menu.clearData'],['privacy-info-btn','menu.privacy'],['install-btn','menu.install'],['license-manage-btn','menu.license']].forEach(([id,k])=>{
       const el=document.getElementById(id); if(el){const l=el.querySelector('.overflow-label'); if(l) l.textContent=t(k);}
     });
     const ll = document.getElementById('lang-toggle-label'); if (ll) ll.textContent = t('menu.language');
@@ -2154,8 +2216,20 @@
     ['reports.totalCustomers','reports.totalVehicles','reports.visits','reports.totalRevenue'].forEach((k,i)=>{ if(sls[i]) sls[i].textContent=t(k); });
     const yl = _q('label[for="stats-year"]'); if(yl) yl.textContent = t('reports.yearLabel');
     const bst = _q('#brand-stats-card > .brand-stats-title'); if(bst) bst.textContent = t('reports.byBrand');
+    const pmt = document.getElementById('privacy-modal-title'); if(pmt) pmt.textContent = t('privacy.title');
+    const pst = document.getElementById('privacy-storage-title'); if(pst) pst.textContent = t('privacy.storageTitle');
+    const pstx = document.getElementById('privacy-storage-text'); if(pstx) pstx.innerHTML = t('privacy.storageText');
+    const pbt = document.getElementById('privacy-backup-title'); if(pbt) pbt.textContent = t('privacy.backupTitle');
+    const pbtx = document.getElementById('privacy-backup-text'); if(pbtx) pbtx.innerHTML = t('privacy.backupText');
+    const psht = document.getElementById('privacy-sharing-title'); if(psht) psht.textContent = t('privacy.sharingTitle');
+    const pshtx = document.getElementById('privacy-sharing-text'); if(pshtx) pshtx.innerHTML = t('privacy.sharingText');
+    const pct = document.getElementById('privacy-clear-title'); if(pct) pct.textContent = t('privacy.clearTitle');
+    const pctx = document.getElementById('privacy-clear-text'); if(pctx) pctx.innerHTML = t('privacy.clearText');
+    const plt = document.getElementById('privacy-license-title'); if(plt) plt.textContent = t('privacy.licenseTitle');
+    const pltx = document.getElementById('privacy-license-text'); if(pltx) pltx.innerHTML = t('privacy.licenseText');
+    const pcb = document.getElementById('privacy-close-btn'); if(pcb) pcb.textContent = t('privacy.close');
     const imt = document.getElementById('install-modal-title'); if(imt) imt.textContent = t('install.title');
-    const imd = _q('#install-modal .modal-body > p:first-of-type'); if(imd) imd.textContent = t('install.desc');
+    const imd = _q('#install-modal .modal-body > p:first-of-type'); if(imd) imd.innerHTML = t('install.desc');
     const ips = _q('#install-prompt-available strong'); if(ips) ips.textContent = t('install.promptTitle');
     const ipd = _q('#install-prompt-available p'); if(ipd) ipd.textContent = t('install.promptDesc');
     const inb = document.getElementById('install-now-btn'); if(inb) inb.textContent = t('install.nowBtn');
@@ -2203,6 +2277,8 @@
     const lic = document.getElementById('license-close-btn'); if(lic) lic.textContent = t('license.close');
     const lid = document.getElementById('license-demo-btn'); if(lid) lid.textContent = t('license.demo');
     const ldb = document.getElementById('license-deactivate-btn'); if(ldb) ldb.textContent = t('license.deactivate');
+    const lot = document.getElementById('license-orders-text'); if(lot) lot.textContent = t('license.ordersText');
+    const lol = document.getElementById('license-orders-link'); if(lol) lol.textContent = t('license.ordersLink');
     const llt = document.getElementById('license-lang-toggle'); if(llt) llt.setAttribute('aria-label', t('license.language'));
     [['license-lang-en','en','license.english'],['license-lang-el','el','license.greek']].forEach(([id,code,key])=>{
       const b=document.getElementById(id); if(!b) return;
@@ -2322,7 +2398,9 @@
     let json = null;
     try { json = await res.json(); } catch { /* non-JSON or empty body */ }
     if (!res.ok && res.status !== 400) {
-      const msg = (json && json.error) || (t('license.activationError') + ' (' + res.status + ').');
+      const rawErr = String((json && json.error) || (json && json.message) || '');
+      const isNotFound = /not.?found/i.test(rawErr);
+      const msg = isNotFound ? t('license.notFound') : (t('license.activationError') + ' (' + res.status + ').');
       throw new Error(msg);
     }
     return json || {};
@@ -2414,7 +2492,11 @@
     const instanceName = 'Auto Garage @ ' + (navigator.platform || 'web') + ' / ' + new Date().toISOString().slice(0, 10);
     const json = await lsLicenseCall('/activate', { license_key: key, instance_name: instanceName });
     if (!json || !json.activated) {
-      throw new Error((json && json.error) || t('license.invalidKey'));
+      const apiErr = String((json && json.error) || (json && json.message) || '');
+      const isNotFound = /not.?found/i.test(apiErr);
+      const isLimitReached = /activation.?limit/i.test(apiErr);
+      const msg = isNotFound ? t('license.notFound') : isLimitReached ? t('license.limitReached') : t('license.invalidKey');
+      throw new Error(msg);
     }
     if (LICENSE_CONFIG.productId && json.meta && String(json.meta.product_id) !== String(LICENSE_CONFIG.productId)) {
       throw new Error(t('license.wrongProduct'));
@@ -2473,6 +2555,8 @@
       input.value = '';
       refreshLicenseManageButton();
       safeRenderAll();
+      showToast(t('toast.licenseActivated'), 'success', 5000);
+      setTimeout(() => openModal('privacy-modal'), 400);
     } catch (err) {
       errEl.textContent = (err && err.message) || t('license.activationError');
       errEl.hidden = false;
@@ -2485,6 +2569,7 @@
     hideLicenseOverlay();
     if (await showConfirm(t('confirm.deactivateLicense'))) {
       deactivateLicense();
+      showToast(t('toast.licenseDeactivated'), 'success', 5000);
     } else {
       showLicenseOverlay({ manage: true, canDeactivate: true });
     }
@@ -4604,6 +4689,14 @@
       navigator.serviceWorker.register('./sw.js').catch((err) => {
         console.warn('Service worker registration failed:', err);
       });
+    });
+  }
+
+  // ========== DATA & PRIVACY ==========
+  const privacyBtn = document.getElementById('privacy-info-btn');
+  if (privacyBtn) {
+    privacyBtn.addEventListener('click', () => {
+      openModal('privacy-modal');
     });
   }
 
