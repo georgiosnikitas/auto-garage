@@ -4543,19 +4543,41 @@
   }
 
   // ========== EXPORT / IMPORT ==========
-  function exportData() {
+  async function exportData() {
     const payload = {
       app: 'autoGarage',
       version: 1,
       exportedAt: new Date().toISOString(),
       data: state
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const json = JSON.stringify(payload, null, 2);
+    const ts = new Date().toISOString().replaceAll(/[:.]/g, '-').slice(0, 19);
+    const fileName = `auto-garage-backup-${ts}.json`;
+
+    // Use File System Access API when available — toast only after the user saves
+    if (window.showSaveFilePicker) {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: fileName,
+          types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }]
+        });
+        const writable = await handle.createWritable();
+        await writable.write(json);
+        await writable.close();
+        showToast(t('toast.exported'), 'success');
+      } catch (err) {
+        // User cancelled the save dialog — do nothing
+        if (err.name !== 'AbortError') console.error(err);
+      }
+      return;
+    }
+
+    // Fallback: programmatic download (no way to detect actual save)
+    const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    const ts = new Date().toISOString().replaceAll(/[:.]/g, '-').slice(0, 19);
     a.href = url;
-    a.download = `auto-garage-backup-${ts}.json`;
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
     a.remove();
