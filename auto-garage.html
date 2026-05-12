@@ -2375,8 +2375,7 @@
     document.getElementById('license-deactivate-btn').hidden = false;
     const demoBtn = document.getElementById('license-demo-btn');
     if (demoBtn) demoBtn.hidden = true;
-    document.getElementById('license-buy-row').hidden = false;
-    setLicenseBuyLink(t('license.needMore'));
+    document.getElementById('license-buy-row').hidden = true;
     fillLicenseInfo(getLicenseRecord());
     const statusEl = document.getElementById('license-info-status');
     if (statusEl) statusEl.textContent = t('license.statusActive');
