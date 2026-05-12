@@ -18,7 +18,7 @@
   if (!location.protocol.startsWith('http')) {
     var mLink = document.querySelector('link[rel="manifest"]');
     if (mLink) mLink.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify({
-      name: "Auto Garage — Σύστημα Διαχείρισης Συνεργείου",
+      name: "Auto Garage",
       short_name: "Auto Garage",
       start_url: ".",
       display: "standalone",
@@ -1080,7 +1080,7 @@
      not just blurred. */
   body.license-locked > header,
   body.license-locked > main,
-  body.license-locked > .modal-overlay {
+  body.license-locked > .modal-overlay:not(#dialog-modal) {
     display: none !important;
   }
   .license-card {
@@ -1268,8 +1268,8 @@
       <input type="text" id="license-key-input" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" required />
       <button type="submit" class="btn btn-primary" id="license-submit">Ενεργοποίηση</button>
     </form>
+    <button type="button" class="btn btn-primary" id="license-deactivate-btn" style="width: 100%; justify-content: center; background: var(--danger); border-color: var(--danger); color: #fff;" hidden>Απενεργοποίηση από αυτή τη συσκευή</button>
     <button type="button" class="btn btn-secondary" id="license-close-btn" style="width: 100%; justify-content: center; margin-top: 8px;" hidden>Κλείσιμο</button>
-    <button type="button" class="btn btn-secondary" id="license-deactivate-btn" style="width: 100%; justify-content: center; margin-top: 8px; background: var(--badge-rose-bg); color: var(--badge-rose-fg); border-color: var(--danger);" hidden>Απενεργοποίηση από αυτή τη συσκευή</button>
     <button type="button" class="btn btn-secondary" id="license-demo-btn" style="width: 100%; justify-content: center; margin-top: 8px;" hidden>Δοκιμή με δείγματα (Demo)</button>
     <p class="license-error" id="license-error" hidden></p>
     <p class="license-meta" id="license-buy-row">
