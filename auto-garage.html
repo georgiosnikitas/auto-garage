@@ -4598,7 +4598,6 @@
       saveState();
       renderAll();
       showToast(t('toast.importSuccess'), 'success');
-      await showAlert(t('alert.importSuccess'));
     } catch (err) {
       console.error(err);
       await showAlert(t('alert.importError') + err.message);
