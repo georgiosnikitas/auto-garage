@@ -1943,7 +1943,7 @@
       'license.owner':'Owner:','license.key':'Key:','license.lastValidated':'Last verification:',
       'license.activate':'Activate','license.close':'Close','license.demo':'Try with samples (Demo)',
       'license.language':'Language','license.english':'English','license.greek':'Greek',
-      'license.noBuy':"Don't have a license? ",'license.buy':'Buy license','license.needMore':'Need more licenses? ',
+      'license.noBuy':"Don't have a license? ",'license.buy':'Buy license',
       'license.deactivate':'Deactivate from this device','license.manageTitle':'Manage License',
       'license.manageSub':'License is active on this device.','license.statusActive':'✓ Active','license.verifying':'Verifying…',
       'license.invalidKey':'Invalid license key.','license.wrongProduct':'Key does not match this product.',
@@ -2058,7 +2058,7 @@
       'license.owner':'Κάτοχος:','license.key':'Κλειδί:','license.lastValidated':'Τελευταία επαλήθευση:',
       'license.activate':'Ενεργοποίηση','license.close':'Κλείσιμο','license.demo':'Δοκιμή με δείγματα (Demo)',
       'license.language':'Γλώσσα','license.english':'Αγγλικά','license.greek':'Ελληνικά',
-      'license.noBuy':'Δεν έχετε άδεια; ','license.buy':'Αγορά άδειας','license.needMore':'Χρειάζεστε επιπλέον άδειες; ',
+      'license.noBuy':'Δεν έχετε άδεια; ','license.buy':'Αγορά άδειας',
       'license.deactivate':'Απενεργοποίηση από αυτή τη συσκευή','license.manageTitle':'Διαχείριση Άδειας',
       'license.manageSub':'Η άδεια είναι ενεργή σε αυτή τη συσκευή.','license.statusActive':'✓ Ενεργή','license.verifying':'Επαλήθευση…',
       'license.invalidKey':'Άκυρος κωδικός άδειας.','license.wrongProduct':'Ο κωδικός δεν αντιστοιχεί σε αυτό το προϊόν.',
@@ -2222,7 +2222,7 @@
       const subtitle = document.getElementById('license-subtitle');
       if (title) title.textContent = manageMode ? t('license.manageTitle') : t('license.activateTitle');
       if (subtitle) subtitle.textContent = manageMode ? t('license.manageSub') : t('license.activateSub');
-      if (typeof setLicenseBuyLink === 'function') setLicenseBuyLink(manageMode ? t('license.needMore') : t('license.noBuy'));
+      if (typeof setLicenseBuyLink === 'function' && !manageMode) setLicenseBuyLink(t('license.noBuy'));
       if (manageMode && typeof fillLicenseInfo === 'function') fillLicenseInfo(getLicenseRecord());
     }
     if (typeof appBooted !== 'undefined' && appBooted) { try { renderAll(); } catch(e) {} }
