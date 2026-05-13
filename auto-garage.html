@@ -4392,11 +4392,13 @@
   function convertBookingToVisit(id) {
     const b = state.bookings.find(x => x.id === id);
     if (!b) return;
+    // Note: do NOT prefill `date` from the booking — the visit's date is
+    // the date the service was actually performed (today by default), not
+    // the appointment's scheduled date.
     openVisitModal(null, {
       customerId: b.customerId,
       vehicleId: b.vehicleId,
       type: b.type,
-      date: b.date,
       extraWork: b.notes || '',
     });
   }
