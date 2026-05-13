@@ -1224,6 +1224,7 @@
   body.demo-mode [data-action="new-vehicle"],
   body.demo-mode [data-action="new-visit"],
   body.demo-mode [data-action="new-booking"],
+  body.demo-mode [data-action="convert-booking-to-visit"],
   body.demo-mode #import-btn,
   body.demo-mode [data-action="delete-customer"],
   body.demo-mode [data-action="delete-vehicle"],
@@ -2123,7 +2124,7 @@
       'bookingModal.createdAt':'Date Created','bookingModal.cancel':'Cancel','bookingModal.save':'Save',
       'toast.bookingAdded':'✅ Appointment added.','toast.bookingUpdated':'✅ Appointment updated.','toast.bookingDeleted':'🗑️ Appointment deleted.',
       'confirm.deleteBooking':'Delete appointment?',
-      'action.viewCustomer':'Open customer','action.viewVehicle':'Open vehicle','action.viewLastVisit':'Open last visit','action.showNotes':'Show notes','action.noLastVisit':'No previous visit',
+      'action.viewCustomer':'Open customer','action.viewVehicle':'Open vehicle','action.viewLastVisit':'Open last visit','action.showNotes':'Show notes','action.noLastVisit':'No previous visit','action.convertToVisit':'Create visit from appointment',
       'appointments.title':'Reminders','appointments.subtitle':'Vehicles needing service',
       'appointments.durationLabel':'Remind after:',
       'appointments.duration3':'+3 months','appointments.duration6':'+6 months','appointments.duration12':'+12 months','appointments.duration24':'+24 months','appointments.duration48':'+48 months',
@@ -2259,7 +2260,7 @@
       'bookingModal.createdAt':'Ημερομηνία Δημιουργίας','bookingModal.cancel':'Άκυρο','bookingModal.save':'Αποθήκευση',
       'toast.bookingAdded':'✅ Το ραντεβού καταχωρήθηκε.','toast.bookingUpdated':'✅ Το ραντεβού ενημερώθηκε.','toast.bookingDeleted':'🗑️ Το ραντεβού διαγράφηκε.',
       'confirm.deleteBooking':'Διαγραφή ραντεβού;',
-      'action.viewCustomer':'Άνοιγμα πελάτη','action.viewVehicle':'Άνοιγμα οχήματος','action.viewLastVisit':'Άνοιγμα τελευταίας επίσκεψης','action.showNotes':'Εμφάνιση σημειώσεων','action.noLastVisit':'Καμία προηγούμενη επίσκεψη',
+      'action.viewCustomer':'Άνοιγμα πελάτη','action.viewVehicle':'Άνοιγμα οχήματος','action.viewLastVisit':'Άνοιγμα τελευταίας επίσκεψης','action.showNotes':'Εμφάνιση σημειώσεων','action.noLastVisit':'Καμία προηγούμενη επίσκεψη','action.convertToVisit':'Δημιουργία επίσκεψης από ραντεβού',
       'appointments.title':'Υπενθυμίσεις','appointments.subtitle':'Οχήματα που χρειάζονται service',
       'appointments.durationLabel':'Υπενθύμιση μετά από:',
       'appointments.duration3':'+3 μήνες','appointments.duration6':'+6 μήνες','appointments.duration12':'+12 μήνες','appointments.duration24':'+24 μήνες','appointments.duration48':'+48 μήνες',
@@ -3033,6 +3034,7 @@
   const DEMO_BLOCKED_ACTIONS = new Set([
     'new-customer','new-vehicle','new-visit','new-booking',
     'delete-customer','delete-vehicle','delete-visit','delete-booking',
+    'convert-booking-to-visit',
   ]);
   function bootLicenseGate() {
     if (!LICENSE_CONFIG.enabled) {
@@ -4146,7 +4148,7 @@
   document.getElementById('search-vehicles').addEventListener('input', debounce(() => { pageState.vehicles = 1; renderVehicles(); }, 120));
 
   // ========== VISITS ==========
-  async function openVisitModal(id) {
+  async function openVisitModal(id, prefill) {
     if (!state.vehicles.length) {
       await showAlert(t('alert.addVehicleFirst'));
       return;
@@ -4182,6 +4184,16 @@
     } else {
       document.getElementById('visit-modal-title').textContent = t('visitModal.new');
       document.getElementById('visit-date').value = new Date().toISOString().slice(0, 10);
+      if (prefill) {
+        if (prefill.customerId) {
+          visitCustCombo.setValue(prefill.customerId);
+          updateVehicleOptions(prefill.customerId);
+        }
+        if (prefill.vehicleId) document.getElementById('visit-vehicleId').value = prefill.vehicleId;
+        if (prefill.type) document.getElementById('visit-type').value = prefill.type;
+        if (prefill.date) document.getElementById('visit-date').value = prefill.date;
+        if (prefill.extraWork) document.getElementById('visit-extraWork').value = prefill.extraWork;
+      }
     }
     openModal('visit-modal');
   }
@@ -4370,6 +4382,18 @@
     renderAll();
   }
 
+  function convertBookingToVisit(id) {
+    const b = state.bookings.find(x => x.id === id);
+    if (!b) return;
+    openVisitModal(null, {
+      customerId: b.customerId,
+      vehicleId: b.vehicleId,
+      type: b.type,
+      date: b.date,
+      extraWork: b.notes || '',
+    });
+  }
+
   function showBookingNotes(id) {
     const b = state.bookings.find(x => x.id === id);
     if (!b || !b.notes) return;
@@ -4438,6 +4462,7 @@
       <td data-label="${t('bookings.th.type')}"><span class="cell-value"><span class="badge ${badgeCls}">${escapeHtml(visitTypeLabel(b.type))}</span>${notesBtn}</span></td>
       <td data-label="${t('bookings.th.lastVisit')}">${lastVisitCell}</td>
       <td data-label="${t('bookings.th.actions')}" class="col-actions"><div class="actions">
+        <button class="btn btn-secondary btn-sm" title="${t('action.convertToVisit')}" aria-label="${t('action.convertToVisit')}" data-action="convert-booking-to-visit" data-id="${escapeHtml(b.id)}">🛠️<span class="mobile-only-label"> ${t('action.convertToVisit')}</span></button>
         <button class="btn btn-secondary btn-sm" data-action="edit-booking" data-id="${escapeHtml(b.id)}">✏️<span class="mobile-only-label"> ${t('action.edit')}</span></button>
         <button class="btn btn-danger btn-sm" data-action="delete-booking" data-id="${escapeHtml(b.id)}">🗑️</button>
       </div></td>
@@ -4861,6 +4886,7 @@
     'edit-booking': el => openBookingModal(el.dataset.id),
     'delete-booking': el => deleteBooking(el.dataset.id),
     'show-booking-notes': el => showBookingNotes(el.dataset.id),
+    'convert-booking-to-visit': el => convertBookingToVisit(el.dataset.id),
     'show-visit-notes': el => showVisitNotes(el.dataset.id),
     'close-modal': el => closeModal(el.dataset.modal),
     'page': el => setPage(el.dataset.key, Number(el.dataset.page)),

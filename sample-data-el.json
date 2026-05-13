@@ -26992,6 +26992,51 @@
         "date": "2026-06-22",
         "notes": "Επανέλεγχος φρένων μετά την προηγούμενη εργασία.",
         "createdAt": "2026-05-13T07:30:00.000Z"
+      },
+      {
+        "id": "moqrbook11p1q2",
+        "customerId": "moqrihl8sfufli",
+        "vehicleId": "moqrlygxxtqdv2",
+        "type": "Μικρό Service",
+        "date": "2026-04-28",
+        "notes": "Ολοκληρώθηκε — αλλαγή λαδιών.",
+        "createdAt": "2026-04-15T09:00:00.000Z"
+      },
+      {
+        "id": "moqrbook12r3s4",
+        "customerId": "moqr9w9lns2oj1",
+        "vehicleId": "moqrlyrdfs2iws",
+        "type": "Βλάβη",
+        "date": "2026-04-15",
+        "notes": "Έλεγχος μπαταρίας — αντικαταστάθηκε.",
+        "createdAt": "2026-04-02T11:20:00.000Z"
+      },
+      {
+        "id": "moqrbook13u5v6",
+        "customerId": "moqrch3ks3hxba",
+        "vehicleId": "moqr6bo210szl9",
+        "type": "Γενικό Service",
+        "date": "2026-03-30",
+        "notes": "Ο πελάτης έφερε δικά του ανταλλακτικά.",
+        "createdAt": "2026-03-18T13:45:00.000Z"
+      },
+      {
+        "id": "moqrbook14w7x8",
+        "customerId": "moqr6zvs5cudvr",
+        "vehicleId": "moqrl1lqnh6vrh",
+        "type": "Μικρό Service",
+        "date": "2026-03-12",
+        "notes": "Απογευματινό 17:30 — έκπτωση 10%.",
+        "createdAt": "2026-03-01T08:10:00.000Z"
+      },
+      {
+        "id": "moqrbook15y9z0",
+        "customerId": "moqrogsc9ldexk",
+        "vehicleId": "moqrkzd0jd80yh",
+        "type": "Βλάβη",
+        "date": "2026-02-20",
+        "notes": "Διαγνωστικό—ενδεικτική λυχνία κινητήρα.",
+        "createdAt": "2026-02-08T15:00:00.000Z"
       }
     ],
     "archivedAppointments": []
