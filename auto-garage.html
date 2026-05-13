@@ -577,6 +577,17 @@
   .badge-link:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(99,102,241,0.25); border-color: var(--accent); }
 
   .mobile-only-label { display: none; }
+  .cell-value { display: inline-flex; align-items: center; gap: 8px; }
+  .reminder-customer-cell { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .reminder-customer-name { order: 1; }
+  .reminder-customer-icons { order: 2; display: inline-flex; align-items: center; gap: 6px; }
+  @media (min-width: 721px) {
+    .reminder-customer-name { order: 2; }
+    .reminder-customer-icons { order: 1; }
+    .reminder-customer-icons .phone-icon:nth-child(1) { order: 3; }
+    .reminder-customer-icons .phone-icon:nth-child(2) { order: 1; }
+    .reminder-customer-icons .phone-icon:nth-child(3) { order: 2; }
+  }
   @media (max-width: 720px) { .mobile-only-label { display: inline; } }
 
   .phone-cell { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -1028,6 +1039,15 @@
       flex-shrink: 0;
       text-align: left;
     }
+    .cell-value {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      min-width: 0;
+    }
+    .cell-value .muted { font-size: 0.8rem; }
     .col-actions { justify-content: flex-end; }
     .actions { justify-content: flex-end; }
     .btn-sm { padding: 8px 12px; font-size: 0.85rem; }
@@ -1203,10 +1223,12 @@
   body.demo-mode [data-action="new-customer"],
   body.demo-mode [data-action="new-vehicle"],
   body.demo-mode [data-action="new-visit"],
+  body.demo-mode [data-action="new-booking"],
   body.demo-mode #import-btn,
   body.demo-mode [data-action="delete-customer"],
   body.demo-mode [data-action="delete-vehicle"],
-  body.demo-mode [data-action="delete-visit"] {
+  body.demo-mode [data-action="delete-visit"],
+  body.demo-mode [data-action="delete-booking"] {
     opacity: 0.5;
     cursor: not-allowed !important;
   }
@@ -1292,6 +1314,7 @@
     <button class="nav-btn active" data-view="customers"><span class="nav-icon">👤</span><span class="nav-label"> Πελάτες</span></button>
     <button class="nav-btn" data-view="vehicles"><span class="nav-icon">&#128663;</span><span class="nav-label"> Οχήματα</span></button>
     <button class="nav-btn" data-view="visits"><span class="nav-icon">🛠️</span><span class="nav-label"> Επισκέψεις</span></button>
+    <button class="nav-btn" data-view="bookings"><span class="nav-icon">📅</span><span class="nav-label"> Ραντεβού</span></button>
     <button class="nav-btn" data-view="appointments"><span class="nav-icon">🔔</span><span class="nav-label"> Υπενθυμίσεις</span></button>
     <button class="nav-btn" data-view="reports"><span class="nav-icon">📊</span><span class="nav-label"> Στατιστικά</span></button>
     <input type="file" id="import-file" accept="application/json,.json" style="display:none">
@@ -1529,6 +1552,70 @@
     <div class="pagination" id="pagination-vehicles"></div>
   </section>
 
+  <!-- BOOKINGS (Appointments / Ραντεβού) -->
+  <section id="view-bookings" class="view">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Ραντεβού</h1>
+        <p class="page-subtitle">Προγραμματισμένα ραντεβού πελατών</p>
+      </div>
+      <button class="btn btn-primary" data-action="new-booking">＋ Νέο Ραντεβού</button>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="search-bookings" class="search-input" placeholder="🔍 Αναζήτηση πελάτη, πινακίδα, μάρκα, μοντέλο..." />
+    </div>
+
+    <div class="card scroll-x">
+      <table>
+        <thead>
+          <tr>
+            <th class="sortable" data-sort="bookings:date">Ημ/νία</th>
+            <th class="sortable" data-sort="bookings:customer">Πελάτης</th>
+            <th class="sortable" data-sort="bookings:vehicle">Όχημα</th>
+            <th class="sortable" data-sort="bookings:type">Τύπος</th>
+            <th class="sortable" data-sort="bookings:lastVisit">Τελευταία Επίσκεψη</th>
+            <th>Ενέργειες</th>
+          </tr>
+        </thead>
+        <tbody id="bookings-tbody"></tbody>
+      </table>
+    </div>
+    <div class="pagination" id="pagination-bookings"></div>
+
+    <div id="bookings-past-section" class="collapsible collapsed" style="margin-top:32px">
+      <button type="button" class="collapsible-header" id="bookings-past-toggle" aria-expanded="false" aria-controls="bookings-past-body">
+        <span class="collapsible-chevron">▶</span>
+        <span class="collapsible-title">
+          <span class="page-title bookings-past-title">🗂️ Παρελθόντα Ραντεβού</span>
+          <span class="page-subtitle"><span class="bookings-past-sub-text">Ραντεβού πριν από σήμερα</span> <span id="bookings-past-count" class="badge archive-count"></span></span>
+        </span>
+      </button>
+      <div class="collapsible-body" id="bookings-past-body">
+        <div class="toolbar">
+          <input type="text" id="search-bookings-past" class="search-input" placeholder="🔍 Αναζήτηση πελάτη, πινακίδα, μάρκα, μοντέλο..." />
+        </div>
+
+        <div class="card scroll-x">
+          <table>
+            <thead>
+              <tr>
+                <th>Ημ/νία</th>
+                <th>Πελάτης</th>
+                <th>Όχημα</th>
+                <th>Τύπος</th>
+                <th>Τελευταία Επίσκεψη</th>
+                <th>Ενέργειες</th>
+              </tr>
+            </thead>
+            <tbody id="bookings-past-tbody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="pagination-bookings-past"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- VISITS -->
   <section id="view-visits" class="view">
     <div class="page-header">
@@ -1589,10 +1676,8 @@
         <thead>
           <tr>
             <th class="sortable" data-sort="appointments:dueDate">Επόμενο Ραντεβού</th>
-            <th class="sortable" data-sort="appointments:plate">Πινακίδα</th>
-            <th class="sortable" data-sort="appointments:brandModel">Μάρκα / Μοντέλο</th>
             <th class="sortable" data-sort="appointments:customer">Πελάτης</th>
-            <th class="sortable" data-sort="appointments:phone">Κινητό</th>
+            <th class="sortable" data-sort="appointments:vehicle">Όχημα</th>
             <th class="sortable" data-sort="appointments:lastVisit">Τελευταία Επίσκεψη</th>
             <th>Ενέργειες</th>
           </tr>
@@ -1620,10 +1705,8 @@
             <thead>
               <tr>
                 <th>Επόμενο Ραντεβού</th>
-                <th>Πινακίδα</th>
-                <th>Μάρκα / Μοντέλο</th>
                 <th>Πελάτης</th>
-                <th>Κινητό</th>
+                <th>Όχημα</th>
                 <th>Τελευταία Επίσκεψη</th>
                 <th>Ενέργειες</th>
               </tr>
@@ -1844,7 +1927,7 @@
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label for="visit-type">Τύπος Επίσκεψης *</label>
+            <label for="visit-type">Τύπος Εργασίας *</label>
             <select id="visit-type" required>
               <option value="Μικρό Service">Μικρό Service</option>
               <option value="Γενικό Service">Γενικό Service</option>
@@ -1877,6 +1960,63 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-action="close-modal" data-modal="visit-modal">Άκυρο</button>
+        <button type="submit" class="btn btn-primary">Αποθήκευση</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Booking Modal -->
+<div class="modal-overlay" id="booking-modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="booking-modal-title">
+    <div class="modal-header">
+      <h2 class="modal-title" id="booking-modal-title">Νέο Ραντεβού</h2>
+      <button class="modal-close" data-action="close-modal" data-modal="booking-modal" aria-label="Κλείσιμο">×</button>
+    </div>
+    <form id="booking-form">
+      <div class="modal-body">
+        <input type="hidden" id="booking-id" />
+        <div class="form-group">
+          <label for="booking-customer-search">Πελάτης *</label>
+          <div class="combo" id="booking-customer-combo">
+            <input type="text" id="booking-customer-search" class="combo-input" placeholder="Πληκτρολογήστε για αναζήτηση..." autocomplete="off" role="combobox" aria-expanded="false" aria-controls="booking-customer-list" aria-autocomplete="list" />
+            <input type="hidden" id="booking-customerId" />
+            <div class="combo-list" id="booking-customer-list" role="listbox"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="booking-vehicleId">Όχημα *</label>
+          <select id="booking-vehicleId" required></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="booking-type">Τύπος Εργασίας *</label>
+            <select id="booking-type" required>
+              <option value="Μικρό Service">Μικρό Service</option>
+              <option value="Γενικό Service">Γενικό Service</option>
+              <option value="Βλάβη">Βλάβη</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="booking-date">Ημερομηνία Ραντεβού *</label>
+            <input type="date" id="booking-date" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="booking-notes">Σημειώσεις</label>
+          <div class="textarea-wrap">
+            <textarea id="booking-notes" placeholder="Προαιρετικές σημειώσεις για το ραντεβού..."></textarea>
+            <button type="button" id="booking-notes-mic" class="mic-btn" hidden
+                    aria-label="Υπαγόρευση" aria-pressed="false" title="Υπαγόρευση (ομιλία σε κείμενο)">🎤</button>
+          </div>
+        </div>
+        <div class="form-group" id="booking-createdAt-row">
+          <div class="field-label">Ημερομηνία Δημιουργίας</div>
+          <div id="booking-createdAt" class="created-display"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-action="close-modal" data-modal="booking-modal">Άκυρο</button>
         <button type="submit" class="btn btn-primary">Αποθήκευση</button>
       </div>
     </form>
@@ -1938,7 +2078,7 @@
   const I18N = {
     en: {
       'app.title':'Auto Garage — Garage Management System','app.subtitle':'Garage Management System',
-      'nav.customers':'Customers','nav.vehicles':'Vehicles','nav.visits':'Visits','nav.appointments':'Reminders','nav.reports':'Statistics','nav.more':'More',
+      'nav.customers':'Customers','nav.vehicles':'Vehicles','nav.bookings':'Appointments','nav.visits':'Visits','nav.appointments':'Reminders','nav.reports':'Statistics','nav.more':'More',
       'menu.themeDark':'Dark theme','menu.themeLight':'Light theme','menu.blurHide':'Hide amounts','menu.blurShow':'Show amounts',
       'menu.export':'Export data','menu.import':'Import data','menu.sampleData':'Load sample data','menu.clearData':'Delete all data',
       'menu.install':'Install app','menu.license':'Manage license','menu.language':'🇬🇧 → 🇬🇷','menu.privacy':'Data & Privacy',
@@ -1965,15 +2105,30 @@
       'visits.th.type':'Type','visits.th.amount':'Amount','visits.th.actions':'Actions',
       'visitModal.new':'New Visit','visitModal.edit':'Edit Visit','visitModal.customer':'Customer *',
       'visitModal.customerSearch':'Type to search...','visitModal.vehicle':'Vehicle *',
-      'visitModal.selectVehicle':'-- Select vehicle --','visitModal.type':'Visit Type *','visitModal.date':'Date *',
+      'visitModal.selectVehicle':'-- Select vehicle --','visitModal.type':'Work Type *','visitModal.date':'Date *',
       'visitModal.extraWork':'Additional Work','visitModal.extraWorkPlaceholder':'e.g. Brake pads, alignment...',
       'visitModal.mileage':'Mileage *','visitModal.amount':'Amount (€) *','visitModal.cancel':'Cancel','visitModal.save':'Save',
       'visitType.small':'Minor Service','visitType.general':'General Service','visitType.damage':'Repair',
+      'bookings.title':'Appointments','bookings.subtitle':'Scheduled customer appointments','bookings.new':'＋ New Appointment',
+      'bookings.search':'🔍 Search customer, plate, brand, model...','bookings.empty':'No appointments found',
+      'bookings.th.date':'Date','bookings.th.customer':'Customer',
+      'bookings.th.vehicle':'Vehicle','bookings.th.type':'Type',
+      'bookings.th.lastVisit':'Last Visit','bookings.th.actions':'Actions',
+      'bookings.pastTitle':'🗂️ Past Appointments','bookings.pastSub':'Appointments before today',
+      'bookings.pastEmpty':'No past appointments','bookings.pastSearch':'🔍 Search customer, plate, brand, model...',
+      'bookingModal.new':'New Appointment','bookingModal.edit':'Edit Appointment','bookingModal.customer':'Customer *',
+      'bookingModal.customerSearch':'Type to search...','bookingModal.vehicle':'Vehicle *',
+      'bookingModal.selectVehicle':'-- Select vehicle --','bookingModal.type':'Service Type *','bookingModal.date':'Appointment Date *',
+      'bookingModal.notes':'Notes','bookingModal.notesPlaceholder':'Optional notes about the appointment...',
+      'bookingModal.createdAt':'Date Created','bookingModal.cancel':'Cancel','bookingModal.save':'Save',
+      'toast.bookingAdded':'✅ Appointment added.','toast.bookingUpdated':'✅ Appointment updated.','toast.bookingDeleted':'🗑️ Appointment deleted.',
+      'confirm.deleteBooking':'Delete appointment?',
+      'action.viewCustomer':'Open customer','action.viewVehicle':'Open vehicle','action.viewLastVisit':'Open last visit','action.showNotes':'Show notes','action.noLastVisit':'No previous visit',
       'appointments.title':'Reminders','appointments.subtitle':'Vehicles needing service',
       'appointments.durationLabel':'Remind after:',
       'appointments.duration3':'+3 months','appointments.duration6':'+6 months','appointments.duration12':'+12 months','appointments.duration24':'+24 months','appointments.duration48':'+48 months',
       'appointments.search':'🔍 Search plate, vehicle, customer, phone...','appointments.empty':'No pending reminders',
-      'appointments.th.dueDate':'Next Appointment','appointments.th.plate':'Plate','appointments.th.brandModel':'Brand / Model',
+      'appointments.th.dueDate':'Next Appointment','appointments.th.vehicle':'Vehicle',
       'appointments.th.customer':'Customer','appointments.th.phone':'Mobile','appointments.th.lastVisit':'Last Visit','appointments.th.actions':'Actions',
       'appointments.archiveTitle':'🗄️ Archived Reminders','appointments.archiveSub':'Old reminders that have been archived',
       'appointments.archiveEmpty':'No archived appointments',
@@ -2059,7 +2214,7 @@
     },
     el: {
       'app.title':'Auto Garage — Σύστημα Διαχείρισης Συνεργείου','app.subtitle':'Σύστημα Διαχείρισης Συνεργείου',
-      'nav.customers':'Πελάτες','nav.vehicles':'Οχήματα','nav.visits':'Επισκέψεις','nav.appointments':'Υπενθυμίσεις','nav.reports':'Στατιστικά','nav.more':'Περισσότερα',
+      'nav.customers':'Πελάτες','nav.vehicles':'Οχήματα','nav.bookings':'Ραντεβού','nav.visits':'Επισκέψεις','nav.appointments':'Υπενθυμίσεις','nav.reports':'Στατιστικά','nav.more':'Περισσότερα',
       'menu.themeDark':'Σκούρο θέμα','menu.themeLight':'Φωτεινό θέμα','menu.blurHide':'Απόκρυψη ποσών','menu.blurShow':'Εμφάνιση ποσών',
       'menu.export':'Εξαγωγή δεδομένων','menu.import':'Εισαγωγή δεδομένων','menu.sampleData':'Φόρτωση δεδομένων δείγματος',
       'menu.clearData':'Διαγραφή όλων των δεδομένων','menu.install':'Εγκατάσταση εφαρμογής','menu.license':'Διαχείριση άδειας','menu.language':'🇬🇷 → 🇬🇧','menu.privacy':'Δεδομένα & Απόρρητο',
@@ -2086,15 +2241,30 @@
       'visits.th.type':'Τύπος','visits.th.amount':'Ποσό','visits.th.actions':'Ενέργειες',
       'visitModal.new':'Νέα Επίσκεψη','visitModal.edit':'Επεξεργασία Επίσκεψης','visitModal.customer':'Πελάτης *',
       'visitModal.customerSearch':'Πληκτρολογήστε για αναζήτηση...','visitModal.vehicle':'Όχημα *',
-      'visitModal.selectVehicle':'-- Επιλέξτε όχημα --','visitModal.type':'Τύπος Επίσκεψης *','visitModal.date':'Ημερομηνία *',
+      'visitModal.selectVehicle':'-- Επιλέξτε όχημα --','visitModal.type':'Τύπος Εργασίας *','visitModal.date':'Ημερομηνία *',
       'visitModal.extraWork':'Πρόσθετες Εργασίες','visitModal.extraWorkPlaceholder':'π.χ. Αλλαγή τακάκια, ευθυγράμμιση...',
       'visitModal.mileage':'Χιλιόμετρα *','visitModal.amount':'Ποσό (€) *','visitModal.cancel':'Άκυρο','visitModal.save':'Αποθήκευση',
       'visitType.small':'Μικρό Service','visitType.general':'Γενικό Service','visitType.damage':'Βλάβη',
+      'bookings.title':'Ραντεβού','bookings.subtitle':'Προγραμματισμένα ραντεβού πελατών','bookings.new':'＋ Νέο Ραντεβού',
+      'bookings.search':'🔍 Αναζήτηση πελάτη, πινακίδα, μάρκα, μοντέλο...','bookings.empty':'Δεν βρέθηκαν ραντεβού',
+      'bookings.th.date':'Ημ/νία','bookings.th.customer':'Πελάτης',
+      'bookings.th.vehicle':'Όχημα','bookings.th.type':'Τύπος',
+      'bookings.th.lastVisit':'Τελευταία Επίσκεψη','bookings.th.actions':'Ενέργειες',
+      'bookings.pastTitle':'🗂️ Παρελθόντα Ραντεβού','bookings.pastSub':'Ραντεβού πριν από σήμερα',
+      'bookings.pastEmpty':'Δεν υπάρχουν παρελθόντα ραντεβού','bookings.pastSearch':'🔍 Αναζήτηση πελάτη, πινακίδα, μάρκα, μοντέλο...',
+      'bookingModal.new':'Νέο Ραντεβού','bookingModal.edit':'Επεξεργασία Ραντεβού','bookingModal.customer':'Πελάτης *',
+      'bookingModal.customerSearch':'Πληκτρολογήστε για αναζήτηση...','bookingModal.vehicle':'Όχημα *',
+      'bookingModal.selectVehicle':'-- Επιλέξτε όχημα --','bookingModal.type':'Τύπος Εργασίας *','bookingModal.date':'Ημερομηνία Ραντεβού *',
+      'bookingModal.notes':'Σημειώσεις','bookingModal.notesPlaceholder':'Προαιρετικές σημειώσεις για το ραντεβού...',
+      'bookingModal.createdAt':'Ημερομηνία Δημιουργίας','bookingModal.cancel':'Άκυρο','bookingModal.save':'Αποθήκευση',
+      'toast.bookingAdded':'✅ Το ραντεβού καταχωρήθηκε.','toast.bookingUpdated':'✅ Το ραντεβού ενημερώθηκε.','toast.bookingDeleted':'🗑️ Το ραντεβού διαγράφηκε.',
+      'confirm.deleteBooking':'Διαγραφή ραντεβού;',
+      'action.viewCustomer':'Άνοιγμα πελάτη','action.viewVehicle':'Άνοιγμα οχήματος','action.viewLastVisit':'Άνοιγμα τελευταίας επίσκεψης','action.showNotes':'Εμφάνιση σημειώσεων','action.noLastVisit':'Καμία προηγούμενη επίσκεψη',
       'appointments.title':'Υπενθυμίσεις','appointments.subtitle':'Οχήματα που χρειάζονται service',
       'appointments.durationLabel':'Υπενθύμιση μετά από:',
       'appointments.duration3':'+3 μήνες','appointments.duration6':'+6 μήνες','appointments.duration12':'+12 μήνες','appointments.duration24':'+24 μήνες','appointments.duration48':'+48 μήνες',
       'appointments.search':'🔍 Αναζήτηση πινακίδα, όχημα, πελάτης, τηλέφωνο...','appointments.empty':'Δεν υπάρχουν εκκρεμείς υπενθυμίσεις',
-      'appointments.th.dueDate':'Επόμενο Ραντεβού','appointments.th.plate':'Πινακίδα','appointments.th.brandModel':'Μάρκα / Μοντέλο',
+      'appointments.th.dueDate':'Επόμενο Ραντεβού','appointments.th.vehicle':'Όχημα',
       'appointments.th.customer':'Πελάτης','appointments.th.phone':'Κινητό','appointments.th.lastVisit':'Τελευταία Επίσκεψη','appointments.th.actions':'Ενέργειες',
       'appointments.archiveTitle':'🗄️ Αρχειοθετημένες Υπενθυμίσεις','appointments.archiveSub':'Παλιές υπενθυμίσεις που έχουν αρχειοθετηθεί',
       'appointments.archiveEmpty':'Δεν υπάρχουν αρχειοθετημένα ραντεβού',
@@ -2216,7 +2386,7 @@
     const ib = document.body.classList.contains('amounts-blurred');
     const bb = document.getElementById('blur-toggle');
     if(bb){const l=bb.querySelector('.overflow-label'); if(l) l.textContent = ib ? t('menu.blurShow') : t('menu.blurHide'); bb.title=l?l.textContent:''; bb.setAttribute('aria-label',bb.title);}
-    [['view-customers','customers'],['view-vehicles','vehicles'],['view-visits','visits'],['view-appointments','appointments'],['view-reports','reports']].forEach(([vid,pfx])=>{
+    [['view-customers','customers'],['view-vehicles','vehicles'],['view-bookings','bookings'],['view-visits','visits'],['view-appointments','appointments'],['view-reports','reports']].forEach(([vid,pfx])=>{
       const v=document.getElementById(vid); if(!v) return;
       const ti=v.querySelector(':scope > .page-header .page-title'), su=v.querySelector(':scope > .page-header .page-subtitle');
       if(ti) ti.textContent=t(pfx+'.title'); if(su) su.textContent=t(pfx+'.subtitle');
@@ -2225,14 +2395,18 @@
     const rdl = document.getElementById('reminder-duration-label'); if(rdl) rdl.textContent = t('appointments.durationLabel');
     const rds = document.getElementById('reminder-duration');
     if(rds) { Array.from(rds.options).forEach(o => { o.textContent = t('appointments.duration' + o.value); }); }
-    [['new-customer','customers.new'],['new-vehicle','vehicles.new'],['new-visit','visits.new']].forEach(([a,k])=>{ const el=_q('[data-action="'+a+'"]'); if(el) el.textContent=t(k); });
-    [['search-customers','customers.search'],['search-vehicles','vehicles.search'],['search-visits','visits.search'],['search-appointments','appointments.search'],['search-archive','appointments.search'],['search-reports','reports.search']].forEach(([id,k])=>{ const el=document.getElementById(id); if(el) el.placeholder=t(k); });
+    [['new-customer','customers.new'],['new-vehicle','vehicles.new'],['new-booking','bookings.new'],['new-visit','visits.new']].forEach(([a,k])=>{ const el=_q('[data-action="'+a+'"]'); if(el) el.textContent=t(k); });
+    [['search-customers','customers.search'],['search-vehicles','vehicles.search'],['search-bookings','bookings.search'],['search-bookings-past','bookings.pastSearch'],['search-visits','visits.search'],['search-appointments','appointments.search'],['search-archive','appointments.search'],['search-reports','reports.search']].forEach(([id,k])=>{ const el=document.getElementById(id); if(el) el.placeholder=t(k); });
     const sH = (sel,keys) => { _qa(sel).forEach((th,i) => { if(keys[i]) th.textContent = t(keys[i]); }); };
     sH('#view-customers thead th',['customers.th.lastName','customers.th.firstName','customers.th.phone','customers.th.email','customers.th.vehicles','customers.th.actions']);
     sH('#view-vehicles thead th',['vehicles.th.plate','vehicles.th.brandModel','vehicles.th.customer','vehicles.th.visits','vehicles.th.actions']);
+    sH('#view-bookings thead th',['bookings.th.date','bookings.th.customer','bookings.th.vehicle','bookings.th.type','bookings.th.lastVisit','bookings.th.actions']);
+    sH('#bookings-past-body thead th',['bookings.th.date','bookings.th.customer','bookings.th.vehicle','bookings.th.type','bookings.th.lastVisit','bookings.th.actions']);
+    const bpt = _q('#bookings-past-section .bookings-past-title'); if(bpt) bpt.textContent = t('bookings.pastTitle');
+    const bps = _q('#bookings-past-section .bookings-past-sub-text'); if(bps) bps.textContent = t('bookings.pastSub');
     sH('#view-visits thead th',['visits.th.date','visits.th.customer','visits.th.vehicle','visits.th.type','visits.th.amount','visits.th.actions']);
-    sH('#view-appointments > .toolbar + .card thead th',['appointments.th.dueDate','appointments.th.plate','appointments.th.brandModel','appointments.th.customer','appointments.th.phone','appointments.th.lastVisit','appointments.th.actions']);
-    sH('#archive-body thead th',['appointments.th.dueDate','appointments.th.plate','appointments.th.brandModel','appointments.th.customer','appointments.th.phone','appointments.th.lastVisit','appointments.th.actions']);
+    sH('#view-appointments > .toolbar + .card thead th',['appointments.th.dueDate','appointments.th.customer','appointments.th.vehicle','appointments.th.lastVisit','appointments.th.actions']);
+    sH('#archive-body thead th',['appointments.th.dueDate','appointments.th.customer','appointments.th.vehicle','appointments.th.lastVisit','appointments.th.actions']);
     const at = _q('#archive-section .archive-title'); if(at) at.textContent = t('appointments.archiveTitle');
     const asp = _q('#archive-section .collapsible-title .page-subtitle');
     if(asp){ const ce=document.getElementById('archive-count'); const ch=ce?ce.outerHTML:'<span id="archive-count" class="badge archive-count"></span>'; asp.innerHTML=t('appointments.archiveSub')+' '+ch; }
@@ -2301,6 +2475,19 @@
     const vicsv = _q('#visit-modal .modal-footer .btn-primary'); if(vicsv) vicsv.textContent = t('visitModal.save');
     const ts = document.getElementById('visit-type');
     if(ts) ts.querySelectorAll('option').forEach(o=>{ o.textContent = visitTypeLabel(o.value); });
+    // Booking modal labels
+    const bmt = document.getElementById('booking-modal-title');
+    if (bmt && !bmt.dataset.editing) bmt.textContent = t('bookingModal.new');
+    _lbl('booking-customer-search','bookingModal.customer');
+    const bcs = document.getElementById('booking-customer-search'); if(bcs) bcs.placeholder = t('bookingModal.customerSearch');
+    _lbl('booking-vehicleId','bookingModal.vehicle'); _lbl('booking-type','bookingModal.type'); _lbl('booking-date','bookingModal.date');
+    _lbl('booking-notes','bookingModal.notes');
+    const bn = document.getElementById('booking-notes'); if(bn) bn.placeholder = t('bookingModal.notesPlaceholder');
+    const bcr = _q('#booking-createdAt-row .field-label'); if(bcr) bcr.textContent = t('bookingModal.createdAt');
+    const bcn = _q('#booking-modal .modal-footer .btn-secondary'); if(bcn) bcn.textContent = t('bookingModal.cancel');
+    const bsv = _q('#booking-modal .modal-footer .btn-primary'); if(bsv) bsv.textContent = t('bookingModal.save');
+    const bts = document.getElementById('booking-type');
+    if(bts) bts.querySelectorAll('option').forEach(o=>{ o.textContent = visitTypeLabel(o.value); });
     const lis = document.getElementById('license-submit'); if(lis) lis.textContent = t('license.activate');
     const lic = document.getElementById('license-close-btn'); if(lic) lic.textContent = t('license.close');
     const lid = document.getElementById('license-demo-btn'); if(lid) lid.textContent = t('license.demo');
@@ -2789,7 +2976,31 @@
         });
       }
     });
-    return { customers, vehicles, visits, archivedAppointments: [] };
+    // Synthetic bookings (Ραντεβού): give ~half the vehicles an upcoming
+    // appointment within the next 60 days. Mix in a couple of past dates
+    // so the list shows both upcoming and historical entries.
+    const bookings = [];
+    const bookingNotes = greek
+      ? ['Έλεγχος φρένων','Αλλαγή λαδιών','Διαγνωστικός έλεγχος','Ευθυγράμμιση','']
+      : ['Brake check','Oil change','Diagnostic check','Wheel alignment',''];
+    vehicles.forEach((v, idx) => {
+      if (idx % 2 !== 0) return; // ~50% of vehicles
+      const forward = Math.random() < 0.8;
+      const offset = forward
+        ? Math.floor(Math.random() * 60) + 1   // 1..60 days ahead
+        : -(Math.floor(Math.random() * 30) + 1); // 1..30 days ago
+      const d = new Date(now.getTime() + offset * MS_PER_DAY);
+      bookings.push({
+        id: uid(),
+        customerId: v.customerId,
+        vehicleId: v.id,
+        type: pick(visitTypes),
+        date: isoDate(d.getFullYear(), d.getMonth() + 1, d.getDate()),
+        notes: pick(bookingNotes),
+        createdAt: new Date(now.getTime() - Math.floor(Math.random() * 30) * MS_PER_DAY).toISOString(),
+      });
+    });
+    return { customers, vehicles, visits, bookings, archivedAppointments: [] };
   }
   async function enterDemoMode() {
     const ok = await loadSampleData();
@@ -2802,7 +3013,7 @@
     // Wipe app-owned localStorage entries; keep theme/blur preferences.
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(DEMO_FLAG);
-    state = { customers: [], vehicles: [], visits: [], archivedAppointments: [] };
+    state = { customers: [], vehicles: [], visits: [], bookings: [], archivedAppointments: [] };
     // Reset transient view state so the user starts on a clean page 1
     // with no leftover filters/searches from the demo session.
     Object.keys(pageState).forEach(k => { pageState[k] = 1; });
@@ -2820,8 +3031,8 @@
     showToast(t('toast.demoBlocked'), 'warn', 5000);
   }
   const DEMO_BLOCKED_ACTIONS = new Set([
-    'new-customer','new-vehicle','new-visit',
-    'delete-customer','delete-vehicle','delete-visit',
+    'new-customer','new-vehicle','new-visit','new-booking',
+    'delete-customer','delete-vehicle','delete-visit','delete-booking',
   ]);
   function bootLicenseGate() {
     if (!LICENSE_CONFIG.enabled) {
@@ -2950,7 +3161,7 @@
         return normalizeState(parsed);
       }
     } catch (e) { console.warn(e); }
-    return { customers: [], vehicles: [], visits: [], archivedAppointments: [] };
+    return { customers: [], vehicles: [], visits: [], bookings: [], archivedAppointments: [] };
   }
   function saveState() {
     try {
@@ -3072,7 +3283,21 @@
       };
     }).filter(Boolean) : [];
 
-    return { customers, vehicles, visits, archivedAppointments };
+    const bookings = Array.isArray(source?.bookings) ? source.bookings.map(b => {
+      const vehicle = vehicleMap.get(cleanText(b.vehicleId));
+      if (!vehicle) return null;
+      return {
+        id: cleanText(b.id) || uid(),
+        customerId: vehicle.customerId,
+        vehicleId: vehicle.id,
+        type: canonicalVisitType(b.type, 'Γενικό Service'),
+        date: cleanDate(b.date),
+        notes: cleanText(b.notes),
+        createdAt: cleanText(b.createdAt) || new Date().toISOString(),
+      };
+    }).filter(Boolean) : [];
+
+    return { customers, vehicles, visits, bookings, archivedAppointments };
   }
 
   let state = loadState();
@@ -3082,6 +3307,7 @@
     customers: { key: 'lastName', dir: 'asc' },
     vehicles: { key: 'plate', dir: 'asc' },
     visits: { key: 'date', dir: 'desc' },
+    bookings: { key: 'date', dir: 'asc' },
     appointments: { key: 'dueDate', dir: 'asc' },
   };
 
@@ -3089,6 +3315,7 @@
     customers: '',
     vehicles: '',
     visits: '',
+    bookings: '',
   };
 
   // ========== PAGINATION ==========
@@ -3097,6 +3324,8 @@
     customers: 1,
     vehicles: 1,
     visits: 1,
+    bookings: 1,
+    'bookings-past': 1,
     appointments: 1,
     archive: 1,
   };
@@ -3104,6 +3333,8 @@
     customers: () => renderCustomers(),
     vehicles: () => renderVehicles(),
     visits: () => renderVisits(),
+    bookings: () => renderBookings(),
+    'bookings-past': () => renderBookingsPast(),
     appointments: () => renderAppointments(),
     archive: () => renderAppointmentsArchive(),
   };
@@ -3171,6 +3402,7 @@
     if (view === 'customers') renderCustomers();
     else if (view === 'vehicles') renderVehicles();
     else if (view === 'visits') renderVisits();
+    else if (view === 'bookings') renderBookings();
     else if (view === 'appointments') renderAppointments();
   }
 
@@ -3733,7 +3965,7 @@
     const list = state.customers.filter(c => {
       if (listYearFilters.customers && getYear(c.createdAt) !== listYearFilters.customers) return false;
       if (!q) return true;
-      return (c.firstName + ' ' + c.lastName + ' ' + c.phone).toLowerCase().includes(q);
+      return (c.firstName + ' ' + c.lastName + ' ' + c.lastName + ' ' + c.firstName + ' ' + (c.phone || '') + ' ' + (c.email || '')).toLowerCase().includes(q);
     }).sort((a, b) => {
       const get = (c) => {
         if (s.key === 'vehicleCount') return vehiclesOfCustomer(c.id).length;
@@ -3895,10 +4127,13 @@
     tbody.innerHTML = pg.slice.map(v => {
       const c = getCustomer(v.customerId);
       const visitCount = visitsOfVehicle(v.id).length;
+      const customerCell = c
+        ? `<button type="button" class="badge badge-link" title="${t('action.viewCustomer')}" data-action="customer-link" data-id="${escapeHtml(c.id)}">${escapeHtml(customerName(c))}</button>`
+        : '—';
       return `<tr>
         <td data-label="${t('vehicles.th.plate')}"><strong>${escapeHtml(v.plate)}</strong></td>
         <td data-label="${t('vehicles.th.brandModel')}">${escapeHtml(v.brand)} ${escapeHtml(v.model)}</td>
-        <td data-label="${t('vehicles.th.customer')}">${escapeHtml(customerName(c))}</td>
+        <td data-label="${t('vehicles.th.customer')}">${customerCell}</td>
         <td data-label="${t('vehicles.th.visits')}"><span class="badge badge-link" title="${t('action.viewVisits')}" data-action="visits-for-vehicle" data-id="${escapeHtml(v.id)}">${visitCount} ${visitCount===1 ? t('visit.one') : t('visit.other')}</span></td>
         <td data-label="${t('vehicles.th.actions')}" class="col-actions"><div class="actions">
           <button class="btn btn-secondary btn-sm" data-action="edit-vehicle" data-id="${escapeHtml(v.id)}">✏️ ${t('action.edit')}</button>
@@ -4021,11 +4256,20 @@
       const c = getCustomer(vi.customerId);
       const v = getVehicle(vi.vehicleId);
       const badgeCls = badgeClassForVisitType(vi.type);
+      const customerCell = c
+        ? `<button type="button" class="badge badge-link" title="${t('action.viewCustomer')}" data-action="customer-link" data-id="${escapeHtml(c.id)}">${escapeHtml(customerName(c))}</button>`
+        : '—';
+      const plateCell = v
+        ? `<button type="button" class="badge badge-link" title="${t('action.viewVehicle')}" data-action="vehicle-link" data-id="${escapeHtml(v.id)}"><strong>${escapeHtml(v.plate)}</strong></button>`
+        : '—';
+      const notesBtn = vi.extraWork
+        ? `<button type="button" class="btn btn-secondary btn-sm" title="${t('action.showNotes')}" aria-label="${t('action.showNotes')}" data-action="show-visit-notes" data-id="${escapeHtml(vi.id)}">📝</button>`
+        : '';
       return `<tr>
         <td data-label="${t('visits.th.date')}">${fmtDate(vi.date)}</td>
-        <td data-label="${t('visits.th.customer')}">${escapeHtml(customerName(c))}</td>
-        <td data-label="${t('visits.th.vehicle')}">${escapeHtml(vehicleLabel(v))}</td>
-        <td data-label="${t('visits.th.type')}"><span class="badge ${badgeCls}">${escapeHtml(visitTypeLabel(vi.type))}</span></td>
+        <td data-label="${t('visits.th.customer')}">${customerCell}</td>
+        <td data-label="${t('visits.th.vehicle')}"><span class="cell-value">${plateCell}${v ? `<span class="muted">${escapeHtml(v.brand)} ${escapeHtml(v.model)}</span>` : ''}</span></td>
+        <td data-label="${t('visits.th.type')}"><span class="cell-value"><span class="badge ${badgeCls}">${escapeHtml(visitTypeLabel(vi.type))}</span>${notesBtn}</span></td>
         <td data-label="${t('visits.th.amount')}" class="col-amount"><strong>${fmtMoney(vi.amount)}</strong></td>
         <td data-label="${t('visits.th.actions')}" class="col-actions"><div class="actions">
           <button class="btn btn-secondary btn-sm" data-action="edit-visit" data-id="${escapeHtml(vi.id)}">✏️<span class="mobile-only-label"> ${t('action.edit')}</span></button>
@@ -4036,6 +4280,267 @@
     renderPagination('visits', pg.total, pg.totalPages, pg.page, pg.start);
   }
   document.getElementById('search-visits').addEventListener('input', debounce(() => { pageState.visits = 1; renderVisits(); }, 120));
+
+  // ========== BOOKINGS (Appointments) ==========
+  function lastServiceVisitForVehicle(vehicleId) {
+    let best = null;
+    let bestTime = -Infinity;
+    visitsOfVehicle(vehicleId).forEach(vi => {
+      const d = parseLocalDate(vi.date);
+      const t = d ? d.getTime() : Number.NaN;
+      if (Number.isFinite(t) && t > bestTime) { bestTime = t; best = vi; }
+    });
+    return best;
+  }
+
+  async function openBookingModal(id) {
+    if (!state.vehicles.length) {
+      await showAlert(t('alert.addVehicleFirst'));
+      return;
+    }
+    const f = document.getElementById('booking-form');
+    f.reset();
+    document.getElementById('booking-id').value = '';
+
+    const vehSel = document.getElementById('booking-vehicleId');
+    vehSel.innerHTML = '<option value="">' + t('bookingModal.selectVehicle') + '</option>';
+
+    function updateVehicleOptions(cid) {
+      const vehs = vehiclesOfCustomer(cid);
+      vehSel.innerHTML = '<option value="">' + t('bookingModal.selectVehicle') + '</option>' +
+        vehs.map(v => `<option value="${escapeHtml(v.id)}">${escapeHtml(vehicleLabel(v))}</option>`).join('');
+    }
+
+    const bookCustCombo = setupCustomerCombo('booking-customer-combo', 'booking-customer-search', 'booking-customerId', 'booking-customer-list', updateVehicleOptions);
+
+    // Translate type options
+    const ts = document.getElementById('booking-type');
+    if (ts) ts.querySelectorAll('option').forEach(o => { o.textContent = visitTypeLabel(o.value); });
+
+    if (id) {
+      const b = state.bookings.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('booking-modal-title').textContent = t('bookingModal.edit');
+      document.getElementById('booking-id').value = b.id;
+      bookCustCombo.setValue(b.customerId);
+      updateVehicleOptions(b.customerId);
+      document.getElementById('booking-vehicleId').value = b.vehicleId;
+      document.getElementById('booking-type').value = b.type;
+      document.getElementById('booking-date').value = b.date;
+      document.getElementById('booking-notes').value = b.notes || '';
+      document.getElementById('booking-createdAt').textContent = b.createdAt ? fmtDate(b.createdAt) : fmtDate(new Date().toISOString());
+    } else {
+      document.getElementById('booking-modal-title').textContent = t('bookingModal.new');
+      document.getElementById('booking-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('booking-createdAt').textContent = fmtDate(new Date().toISOString());
+    }
+    openModal('booking-modal');
+  }
+
+  document.getElementById('booking-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = document.getElementById('booking-id').value;
+    const data = {
+      customerId: document.getElementById('booking-customerId').value,
+      vehicleId: document.getElementById('booking-vehicleId').value,
+      type: document.getElementById('booking-type').value,
+      date: document.getElementById('booking-date').value,
+      notes: document.getElementById('booking-notes').value.trim(),
+    };
+    if (!data.customerId) { await showAlert(t('alert.selectCustomer')); return; }
+    if (!data.vehicleId) { await showAlert(t('alert.selectVehicle')); return; }
+    if (id) {
+      const b = state.bookings.find(x => x.id === id);
+      if (!b) return;
+      Object.assign(b, data);
+    } else {
+      state.bookings.push({ id: uid(), ...data, createdAt: new Date().toISOString() });
+    }
+    saveState();
+    closeModal('booking-modal');
+    showToast(id ? t('toast.bookingUpdated') : t('toast.bookingAdded'), 'success');
+    renderAll();
+  });
+
+  async function deleteBooking(id) {
+    if (!await showConfirm(t('confirm.deleteBooking'))) return;
+    state.bookings = state.bookings.filter(b => b.id !== id);
+    saveState();
+    showToast(t('toast.bookingDeleted'), 'info');
+    renderAll();
+  }
+
+  function showBookingNotes(id) {
+    const b = state.bookings.find(x => x.id === id);
+    if (!b || !b.notes) return;
+    const overlay = document.getElementById('dialog-modal');
+    const msg = document.getElementById('dialog-modal-msg');
+    const cancel = document.getElementById('dialog-modal-cancel');
+    const ok = document.getElementById('dialog-modal-ok');
+    const v = getVehicle(b.vehicleId);
+    const c = getCustomer(b.customerId);
+    const header = `<strong>📝 ${escapeHtml(customerName(c))} — ${escapeHtml(v ? v.plate : '')}</strong>`;
+    msg.innerHTML = `${header}<br><br>${escapeHtml(b.notes).replace(/\n/g, '<br>')}`;
+    cancel.hidden = true;
+    ok.textContent = t('dialog.ok');
+    overlay.classList.add('active');
+    setTimeout(() => ok.focus(), 0);
+    function done() {
+      overlay.classList.remove('active');
+      ok.removeEventListener('click', done);
+    }
+    ok.addEventListener('click', done);
+  }
+
+  function showVisitNotes(id) {
+    const vi = state.visits.find(x => x.id === id);
+    if (!vi || !vi.extraWork) return;
+    const overlay = document.getElementById('dialog-modal');
+    const msg = document.getElementById('dialog-modal-msg');
+    const cancel = document.getElementById('dialog-modal-cancel');
+    const ok = document.getElementById('dialog-modal-ok');
+    const v = getVehicle(vi.vehicleId);
+    const c = getCustomer(vi.customerId);
+    const header = `<strong>📝 ${escapeHtml(customerName(c))} — ${escapeHtml(v ? v.plate : '')}</strong>`;
+    msg.innerHTML = `${header}<br><br>${escapeHtml(vi.extraWork).replace(/\n/g, '<br>')}`;
+    cancel.hidden = true;
+    ok.textContent = t('dialog.ok');
+    overlay.classList.add('active');
+    setTimeout(() => ok.focus(), 0);
+    function done() {
+      overlay.classList.remove('active');
+      ok.removeEventListener('click', done);
+    }
+    ok.addEventListener('click', done);
+  }
+
+  function bookingRowHtml(b) {
+    const c = getCustomer(b.customerId);
+    const v = getVehicle(b.vehicleId);
+    const badgeCls = badgeClassForVisitType(b.type);
+    const lastVisit = lastServiceVisitForVehicle(b.vehicleId);
+    const lastVisitCell = lastVisit
+      ? `<button type="button" class="badge badge-link" title="${t('action.viewLastVisit')}" data-action="edit-visit" data-id="${escapeHtml(lastVisit.id)}">${escapeHtml(fmtDate(lastVisit.date))}</button>`
+      : `<span class="badge" style="opacity:0.6">${t('action.noLastVisit')}</span>`;
+    const notesBtn = b.notes
+      ? `<button type="button" class="btn btn-secondary btn-sm" title="${t('action.showNotes')}" aria-label="${t('action.showNotes')}" data-action="show-booking-notes" data-id="${escapeHtml(b.id)}">📝</button>`
+      : '';
+    const customerCell = c
+      ? `<button type="button" class="badge badge-link" title="${t('action.viewCustomer')}" data-action="customer-link" data-id="${escapeHtml(c.id)}">${escapeHtml(customerName(c))}</button>`
+      : '—';
+    const plateCell = v
+      ? `<button type="button" class="badge badge-link" title="${t('action.viewVehicle')}" data-action="vehicle-link" data-id="${escapeHtml(v.id)}"><strong>${escapeHtml(v.plate)}</strong></button>`
+      : '—';
+    return `<tr>
+      <td data-label="${t('bookings.th.date')}"><strong>${fmtDate(b.date)}</strong></td>
+      <td data-label="${t('bookings.th.customer')}">${customerCell}</td>
+      <td data-label="${t('bookings.th.vehicle')}"><span class="cell-value">${plateCell}${v ? `<span class="muted">${escapeHtml(v.brand)} ${escapeHtml(v.model)}</span>` : ''}</span></td>
+      <td data-label="${t('bookings.th.type')}"><span class="cell-value"><span class="badge ${badgeCls}">${escapeHtml(visitTypeLabel(b.type))}</span>${notesBtn}</span></td>
+      <td data-label="${t('bookings.th.lastVisit')}">${lastVisitCell}</td>
+      <td data-label="${t('bookings.th.actions')}" class="col-actions"><div class="actions">
+        <button class="btn btn-secondary btn-sm" data-action="edit-booking" data-id="${escapeHtml(b.id)}">✏️<span class="mobile-only-label"> ${t('action.edit')}</span></button>
+        <button class="btn btn-danger btn-sm" data-action="delete-booking" data-id="${escapeHtml(b.id)}">🗑️</button>
+      </div></td>
+    </tr>`;
+  }
+
+  function todayDateString() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function filterAndSortBookings(items, q, sortKeyState) {
+    const filtered = items.filter(b => {
+      if (listYearFilters.bookings && getYear(b.date || b.createdAt) !== listYearFilters.bookings) return false;
+      if (!q) return true;
+      const c = getCustomer(b.customerId);
+      const v = getVehicle(b.vehicleId);
+      const blob = `${customerName(c)} ${v ? v.plate : ''} ${v ? v.brand : ''} ${v ? v.model : ''} ${b.type} ${b.notes || ''}`.toLowerCase();
+      return blob.includes(q);
+    });
+    const s = sortKeyState;
+    filtered.sort((a, b) => {
+      const get = (bk) => {
+        const v = getVehicle(bk.vehicleId);
+        switch (s.key) {
+          case 'customer': return customerName(getCustomer(bk.customerId));
+          case 'vehicle': return v ? `${v.plate} ${v.brand} ${v.model}` : '';
+          case 'type': return bk.type;
+          case 'lastVisit': {
+            const lv = lastServiceVisitForVehicle(bk.vehicleId);
+            return lv ? lv.date : '';
+          }
+          case 'date':
+          default: return bk.date || '';
+        }
+      };
+      return compareValues(get(a), get(b), s.dir);
+    });
+    return filtered;
+  }
+
+  function renderBookings() {
+    applySortIndicators('bookings');
+    const q = document.getElementById('search-bookings').value.toLowerCase().trim();
+    const tbody = document.getElementById('bookings-tbody');
+    const today = todayDateString();
+    const upcoming = state.bookings.filter(b => (b.date || '') >= today);
+    const list = filterAndSortBookings(upcoming, q, sortState.bookings);
+
+    if (!list.length) {
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="6"><div class="empty"><div class="empty-icon">📅</div>${t('bookings.empty')}</div></td></tr>`;
+      renderPagination('bookings', 0, 1, 1, 0);
+      renderBookingsPast();
+      return;
+    }
+    const pg = getPageSlice(list, 'bookings');
+    tbody.innerHTML = pg.slice.map(bookingRowHtml).join('');
+    renderPagination('bookings', pg.total, pg.totalPages, pg.page, pg.start);
+    renderBookingsPast();
+  }
+
+  function renderBookingsPast() {
+    const tbody = document.getElementById('bookings-past-tbody');
+    if (!tbody) return;
+    const today = todayDateString();
+    const past = state.bookings.filter(b => (b.date || '') && b.date < today);
+
+    const countEl = document.getElementById('bookings-past-count');
+    if (countEl) {
+      const n = past.length;
+      countEl.textContent = n ? `${n}` : '';
+      countEl.style.display = n ? '' : 'none';
+    }
+
+    const searchEl = document.getElementById('search-bookings-past');
+    const q = searchEl ? searchEl.value.toLowerCase().trim() : '';
+    // Past list sorts by date descending (most recent first) — the
+    // upcoming list's sortState doesn't apply here.
+    const list = past.filter(b => {
+      if (!q) return true;
+      const c = getCustomer(b.customerId);
+      const v = getVehicle(b.vehicleId);
+      const blob = `${customerName(c)} ${v ? v.plate : ''} ${v ? v.brand : ''} ${v ? v.model : ''} ${b.type} ${b.notes || ''}`.toLowerCase();
+      return blob.includes(q);
+    }).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+    if (!list.length) {
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="6"><div class="empty"><div class="empty-icon">🗂️</div>${t('bookings.pastEmpty')}</div></td></tr>`;
+      renderPagination('bookings-past', 0, 1, 1, 0);
+      return;
+    }
+    const pg = getPageSlice(list, 'bookings-past');
+    tbody.innerHTML = pg.slice.map(bookingRowHtml).join('');
+    renderPagination('bookings-past', pg.total, pg.totalPages, pg.page, pg.start);
+  }
+  document.getElementById('search-bookings').addEventListener('input', debounce(() => { pageState.bookings = 1; renderBookings(); }, 120));
+  document.getElementById('search-bookings-past').addEventListener('input', debounce(() => { pageState['bookings-past'] = 1; renderBookingsPast(); }, 120));
+  document.getElementById('bookings-past-toggle').addEventListener('click', () => {
+    const sec = document.getElementById('bookings-past-section');
+    const btn = document.getElementById('bookings-past-toggle');
+    const collapsed = sec.classList.toggle('collapsed');
+    btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  });
 
   // ========== APPOINTMENTS ==========
   function getReminderMonths() {
@@ -4077,6 +4582,7 @@
         vehicle: v,
         customer: c,
         lastVisitDate: last.date,
+        lastVisitId: last.id,
         type: last.type,
         dueDate: `${dueDate.getFullYear()}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,
       });
@@ -4090,6 +4596,7 @@
       const get = (it) => {
         switch (s.key) {
           case 'plate': return it.vehicle.plate;
+          case 'vehicle': return `${it.vehicle.plate} ${it.vehicle.brand} ${it.vehicle.model}`;
           case 'brandModel': return `${it.vehicle.brand} ${it.vehicle.model}`;
           case 'customer': return customerName(it.customer);
           case 'phone': return it.customer ? (it.customer.phone || '') : '';
@@ -4103,7 +4610,7 @@
     });
 
     if (!filtered.length) {
-      tbody.innerHTML = `<tr class="empty-row"><td colspan="7"><div class="empty"><div class="empty-icon">🔔</div>${t('appointments.empty')}</div></td></tr>`;
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="5"><div class="empty"><div class="empty-icon">🔔</div>${t('appointments.empty')}</div></td></tr>`;
       renderPagination('appointments', 0, 1, 1, 0);
       renderAppointmentsArchive();
       return;
@@ -4118,25 +4625,19 @@
       const dueBadge = overdueDays > 0
         ? `<span class="badge badge-damage">${fmtDate(it.dueDate)} • ${overdueDays} ${t('days')}</span>`
         : `<span class="badge badge-small">${fmtDate(it.dueDate)} • ${t('today')}</span>`;
-      const phoneCell = (() => {
-        if (!c || !c.phone) return '—';
+      const phoneIcons = (() => {
+        if (!c || !c.phone) return '';
         const phoneRaw = normalizePhoneForLinks(c.phone);
         const msg = t('sms.reminder').replace('{brand}', v.brand).replace('{model}', v.model).replace('{plate}', v.plate).replace('{date}', fmtDate(it.lastVisitDate)).replace('{type}', visitTypeLabel(it.type));
         const viberHref = viberChatHref(c.phone);
         const smsLink = smsHref(c.phone, msg);
-        return `<div class="phone-cell">
-          <a href="tel:${escapeHtml(phoneRaw)}" title="${t('action.call')}" aria-label="${t('action.call')}" class="phone-call">${escapeHtml(c.phone)}<span class="phone-emoji">📞</span></a>
-          <a href="${escapeHtml(viberHref)}" title="${t('action.viber')}" aria-label="${t('action.viber')}" class="phone-icon">💬</a>
-          <a href="${escapeHtml(smsLink)}" title="${t('action.sms')}" aria-label="${t('action.sms')}" class="phone-icon">✉️</a>
-        </div>`;
+        return `<span class="reminder-customer-icons"><a href="tel:${escapeHtml(phoneRaw)}" title="${t('action.call')}" aria-label="${t('action.call')}" class="phone-icon">📞</a><a href="${escapeHtml(viberHref)}" title="${t('action.viber')}" aria-label="${t('action.viber')}" class="phone-icon">💬</a><a href="${escapeHtml(smsLink)}" title="${t('action.sms')}" aria-label="${t('action.sms')}" class="phone-icon">✉️</a></span>`;
       })();
       return `<tr>
         <td data-label="${t('appointments.th.dueDate')}">${dueBadge}</td>
-        <td data-label="${t('appointments.th.plate')}"><strong>${escapeHtml(v.plate)}</strong></td>
-        <td data-label="${t('appointments.th.brandModel')}">${escapeHtml(v.brand)} ${escapeHtml(v.model)}</td>
-        <td data-label="${t('appointments.th.customer')}">${escapeHtml(customerName(c))}</td>
-        <td data-label="${t('appointments.th.phone')}">${phoneCell}</td>
-        <td data-label="${t('appointments.th.lastVisit')}">${fmtDate(it.lastVisitDate)}</td>
+        <td data-label="${t('appointments.th.customer')}"><span class="reminder-customer-cell">${c ? `<span class="reminder-customer-name"><button type="button" class="badge badge-link" title="${t('action.viewCustomer')}" data-action="customer-link" data-id="${escapeHtml(c.id)}">${escapeHtml(customerName(c))}</button></span>` : '—'}${phoneIcons}</span></td>
+        <td data-label="${t('appointments.th.vehicle')}"><span class="cell-value"><button type="button" class="badge badge-link" title="${t('action.viewVehicle')}" data-action="vehicle-link" data-id="${escapeHtml(v.id)}"><strong>${escapeHtml(v.plate)}</strong></button><span class="muted">${escapeHtml(v.brand)} ${escapeHtml(v.model)}</span></span></td>
+        <td data-label="${t('appointments.th.lastVisit')}"><button type="button" class="badge badge-link" title="${t('action.viewLastVisit')}" data-action="edit-visit" data-id="${escapeHtml(it.lastVisitId)}">${fmtDate(it.lastVisitDate)}</button></td>
         <td data-label="${t('appointments.th.actions')}"><div class="actions"><button class="btn btn-secondary btn-sm" title="${t('action.archive')}" data-action="archive-appointment" data-vehicle-id="${escapeHtml(v.id)}" data-last-visit-date="${escapeHtml(it.lastVisitDate)}" data-type="${escapeHtml(it.type)}">🗄️</button></div></td>
       </tr>`;
     }).join('');
@@ -4209,7 +4710,7 @@
       return blob.includes(q);
     });
     if (!list.length) {
-      tbody.innerHTML = `<tr class="empty-row"><td colspan="7"><div class="empty"><div class="empty-icon">🗄️</div>${t('appointments.archiveEmpty')}</div></td></tr>`;
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="5"><div class="empty"><div class="empty-icon">🗄️</div>${t('appointments.archiveEmpty')}</div></td></tr>`;
       renderPagination('archive', 0, 1, 1, 0);
       return;
     }
@@ -4224,25 +4725,19 @@
         d.setMonth(d.getMonth() + (a.months || 12));
         return d.toLocaleDateString(fmtLocale());
       })();
-      const phoneCell = (() => {
-        if (!c || !c.phone || !v) return '—';
+      const phoneIcons = (() => {
+        if (!c || !c.phone || !v) return '';
         const phoneRaw = normalizePhoneForLinks(c.phone);
         const msg = t('sms.reminder').replace('{brand}', v.brand).replace('{model}', v.model).replace('{plate}', v.plate).replace('{date}', fmtDate(a.lastVisitDate)).replace('{type}', visitTypeLabel(a.type));
         const viberHref = viberChatHref(c.phone);
         const smsLink = smsHref(c.phone, msg);
-        return `<div class="phone-cell">
-          <a href="tel:${escapeHtml(phoneRaw)}" title="${t('action.call')}" aria-label="${t('action.call')}" class="phone-call">${escapeHtml(c.phone)}<span class="phone-emoji">📞</span></a>
-          <a href="${escapeHtml(viberHref)}" title="${t('action.viber')}" aria-label="${t('action.viber')}" class="phone-icon">💬</a>
-          <a href="${escapeHtml(smsLink)}" title="${t('action.sms')}" aria-label="${t('action.sms')}" class="phone-icon">✉️</a>
-        </div>`;
+        return `<span class="reminder-customer-icons"><a href="tel:${escapeHtml(phoneRaw)}" title="${t('action.call')}" aria-label="${t('action.call')}" class="phone-icon">📞</a><a href="${escapeHtml(viberHref)}" title="${t('action.viber')}" aria-label="${t('action.viber')}" class="phone-icon">💬</a><a href="${escapeHtml(smsLink)}" title="${t('action.sms')}" aria-label="${t('action.sms')}" class="phone-icon">✉️</a></span>`;
       })();
       return `<tr>
         <td data-label="${t('appointments.th.dueDate')}">${dueDate}</td>
-        <td data-label="${t('appointments.th.plate')}"><strong>${escapeHtml(v ? v.plate : '—')}</strong></td>
-        <td data-label="${t('appointments.th.brandModel')}">${escapeHtml(v ? `${v.brand} ${v.model}` : '—')}</td>
-        <td data-label="${t('appointments.th.customer')}">${escapeHtml(customerName(c))}</td>
-        <td data-label="${t('appointments.th.phone')}">${phoneCell}</td>
-        <td data-label="${t('appointments.th.lastVisit')}">${fmtDate(a.lastVisitDate)}</td>
+        <td data-label="${t('appointments.th.customer')}"><span class="reminder-customer-cell">${c ? `<span class="reminder-customer-name"><button type="button" class="badge badge-link" title="${t('action.viewCustomer')}" data-action="customer-link" data-id="${escapeHtml(c.id)}">${escapeHtml(customerName(c))}</button></span>` : '—'}${phoneIcons}</span></td>
+        <td data-label="${t('appointments.th.vehicle')}">${v ? `<span class="cell-value"><button type="button" class="badge badge-link" title="${t('action.viewVehicle')}" data-action="vehicle-link" data-id="${escapeHtml(v.id)}"><strong>${escapeHtml(v.plate)}</strong></button><span class="muted">${escapeHtml(v.brand)} ${escapeHtml(v.model)}</span></span>` : '—'}</td>
+        <td data-label="${t('appointments.th.lastVisit')}">${(() => { const lv = v ? visitsOfVehicle(v.id).find(x => x.date === a.lastVisitDate) : null; return lv ? `<button type="button" class="badge badge-link" title="${t('action.viewLastVisit')}" data-action="edit-visit" data-id="${escapeHtml(lv.id)}">${fmtDate(a.lastVisitDate)}</button>` : fmtDate(a.lastVisitDate); })()}</td>
         <td data-label="${t('appointments.th.actions')}"><div class="actions">
           <button class="btn btn-secondary btn-sm" title="${t('action.unarchive')}" data-action="unarchive-appointment" data-id="${escapeHtml(a.id)}">↩️</button>
         </div></td>
@@ -4362,9 +4857,16 @@
     'new-customer': () => openCustomerModal(),
     'new-vehicle': () => openVehicleModal(),
     'new-visit': () => openVisitModal(),
+    'new-booking': () => openBookingModal(),
+    'edit-booking': el => openBookingModal(el.dataset.id),
+    'delete-booking': el => deleteBooking(el.dataset.id),
+    'show-booking-notes': el => showBookingNotes(el.dataset.id),
+    'show-visit-notes': el => showVisitNotes(el.dataset.id),
     'close-modal': el => closeModal(el.dataset.modal),
     'page': el => setPage(el.dataset.key, Number(el.dataset.page)),
     'vehicles-for-customer': el => goToVehiclesForCustomer(el.dataset.id),
+    'customer-link': el => goToCustomer(el.dataset.id),
+    'vehicle-link': el => goToVehicle(el.dataset.id),
     'edit-customer': el => openCustomerModal(el.dataset.id),
     'delete-customer': el => deleteCustomer(el.dataset.id),
     'visits-for-vehicle': el => goToVisitsForVehicle(el.dataset.id),
@@ -4554,6 +5056,7 @@
     if (view === 'customers') renderCustomers();
     else if (view === 'vehicles') renderVehicles();
     else if (view === 'visits') renderVisits();
+    else if (view === 'bookings') renderBookings();
     else if (view === 'appointments') renderAppointments();
     else if (view === 'reports') renderReports();
   }
@@ -4591,8 +5094,30 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function goToVehiclesForCustomer(customerId) {
-    const c = getCustomer(customerId);
+  function goToVehicle(vehicleId) {
+    const v = getVehicle(vehicleId);
+    if (!v) return;
+    clearListYearFilter('vehicles');
+    switchView('vehicles');
+    const input = document.getElementById('search-vehicles');
+    input.value = v.plate;
+    pageState.vehicles = 1;
+    renderVehicles();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goToCustomer(customerId) {    const c = getCustomer(customerId);
+    if (!c) return;
+    clearListYearFilter('customers');
+    switchView('customers');
+    const input = document.getElementById('search-customers');
+    input.value = customerName(c);
+    pageState.customers = 1;
+    renderCustomers();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goToVehiclesForCustomer(customerId) {    const c = getCustomer(customerId);
     if (!c) return;
     clearListYearFilter('vehicles');
     switchView('vehicles');
@@ -4985,6 +5510,7 @@
 
     attachDictation('visit-extraWork', 'visit-extraWork-mic', { modalId: 'visit-modal' });
     attachDictation('customer-notes',  'customer-notes-mic',  { modalId: 'customer-modal' });
+    attachDictation('booking-notes',   'booking-notes-mic',   { modalId: 'booking-modal' });
   })();
 
   // ========== CAMERA SCANNER (capture + manual entry) ==========
