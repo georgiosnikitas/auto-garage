@@ -3325,6 +3325,12 @@
     bookings: '',
   };
 
+  // Transient single-record focus filters. When set, `renderVisits`
+  // shows only that one visit (used after converting a booking → visit
+  // so the user lands directly on the newly-created row). Cleared as
+  // soon as the user types in the search box or switches view.
+  let focusVisitId = '';
+
   // ========== PAGINATION ==========
   const PAGE_SIZE = 100;
   const pageState = {
@@ -4161,6 +4167,9 @@
     const f = document.getElementById('visit-form');
     f.reset();
     document.getElementById('visit-id').value = '';
+    // Reset the "navigate to visits after save" flag — it's set below
+    // only when the modal was opened from convertBookingToVisit.
+    delete f.dataset.navigateAfterSave;
 
     const vehSel = document.getElementById('visit-vehicleId');
     vehSel.innerHTML = '<option value="">' + t('visitModal.selectVehicle') + '</option>';
@@ -4200,6 +4209,7 @@
         if (prefill.type) document.getElementById('visit-type').value = prefill.type;
         if (prefill.date) document.getElementById('visit-date').value = prefill.date;
         if (prefill.extraWork) document.getElementById('visit-extraWork').value = prefill.extraWork;
+        if (prefill._navigateAfterSave) f.dataset.navigateAfterSave = '1';
       }
     }
     openModal('visit-modal');
@@ -4219,17 +4229,23 @@
     };
     if (!data.vehicleId) { await showAlert(t('alert.selectVehicle')); return; }
     if (!data.customerId) { await showAlert(t('alert.selectCustomer')); return; }
+    let newVisitId = null;
     if (id) {
       const vi = getVisit(id);
       if (!vi) return;
       Object.assign(vi, data);
     } else {
-      state.visits.push({ id: uid(), ...data, createdAt: new Date().toISOString() });
+      newVisitId = uid();
+      state.visits.push({ id: newVisitId, ...data, createdAt: new Date().toISOString() });
     }
+    const form = e.currentTarget;
+    const navigateAfterSave = !id && newVisitId && form.dataset.navigateAfterSave === '1';
+    delete form.dataset.navigateAfterSave;
     saveState();
     closeModal('visit-modal');
     showToast(id ? t('toast.visitUpdated') : t('toast.visitAdded'), 'success');
     renderAll();
+    if (navigateAfterSave) goToVisit(newVisitId);
   });
 
   async function deleteVisit(id) {
@@ -4246,6 +4262,7 @@
     const tbody = document.getElementById('visits-tbody');
     const s = sortState.visits;
     const list = state.visits.filter(vi => {
+      if (focusVisitId) return vi.id === focusVisitId;
       if (listYearFilters.visits && getYear(vi.date || vi.createdAt) !== listYearFilters.visits) return false;
       if (!q) return true;
       const c = getCustomer(vi.customerId);
@@ -4298,7 +4315,7 @@
     }).join('');
     renderPagination('visits', pg.total, pg.totalPages, pg.page, pg.start);
   }
-  document.getElementById('search-visits').addEventListener('input', debounce(() => { pageState.visits = 1; renderVisits(); }, 120));
+  document.getElementById('search-visits').addEventListener('input', debounce(() => { focusVisitId = ''; pageState.visits = 1; renderVisits(); }, 120));
 
   // ========== BOOKINGS (Appointments) ==========
   function lastServiceVisitForVehicle(vehicleId) {
@@ -4395,11 +4412,14 @@
     // Note: do NOT prefill `date` from the booking — the visit's date is
     // the date the service was actually performed (today by default), not
     // the appointment's scheduled date.
+    // `_navigateAfterSave` asks the visit-form submit handler to switch
+    // to the Visits view and highlight the freshly-created row.
     openVisitModal(null, {
       customerId: b.customerId,
       vehicleId: b.vehicleId,
       type: b.type,
       extraWork: b.notes || '',
+      _navigateAfterSave: true,
     });
   }
 
@@ -5098,6 +5118,7 @@
 
   // ========== CROSS-VIEW NAVIGATION ==========
   function switchView(viewName) {
+    if (viewName !== 'visits') focusVisitId = '';
     document.querySelectorAll('.nav-btn[data-view]').forEach(b => {
       b.classList.toggle('active', b.dataset.view === viewName);
     });
@@ -5182,6 +5203,24 @@
     switchView('visits');
     const input = document.getElementById('search-visits');
     input.value = v.plate;
+    renderVisits();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Switch to the Visits view and filter the list down to just the
+  // given visit (single-row view). The filter is cleared automatically
+  // when the user types in the search box or navigates to another view.
+  function goToVisit(visitId) {
+    if (!visitId) return;
+    clearListYearFilter('visits');
+    focusVisitId = visitId;
+    const search = document.getElementById('search-visits');
+    if (search) search.value = '';
+    pageState.visits = 1;
+    switchView('visits');
+    // switchView clears focusVisitId only when leaving 'visits'; we're
+    // entering it, so the value set above is still in effect.
+    focusVisitId = visitId;
     renderVisits();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
