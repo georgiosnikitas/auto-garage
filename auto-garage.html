@@ -1958,6 +1958,10 @@
             <input type="number" id="visit-amount" min="0" step="0.01" required />
           </div>
         </div>
+        <div class="form-group" id="visit-createdAt-row">
+          <div class="field-label">Ημερομηνία Δημιουργίας</div>
+          <div id="visit-createdAt" class="created-display"></div>
+        </div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-action="close-modal" data-modal="visit-modal">Άκυρο</button>
@@ -2108,7 +2112,7 @@
       'visitModal.customerSearch':'Type to search...','visitModal.vehicle':'Vehicle *',
       'visitModal.selectVehicle':'-- Select vehicle --','visitModal.type':'Work Type *','visitModal.date':'Date *',
       'visitModal.extraWork':'Additional Work','visitModal.extraWorkPlaceholder':'e.g. Brake pads, alignment...',
-      'visitModal.mileage':'Mileage *','visitModal.amount':'Amount (€) *','visitModal.cancel':'Cancel','visitModal.save':'Save',
+      'visitModal.mileage':'Mileage *','visitModal.amount':'Amount (€) *','visitModal.createdAt':'Date Created','visitModal.cancel':'Cancel','visitModal.save':'Save',
       'visitType.small':'Minor Service','visitType.general':'General Service','visitType.damage':'Repair',
       'bookings.title':'Appointments','bookings.subtitle':'Scheduled customer appointments','bookings.new':'＋ New Appointment',
       'bookings.search':'🔍 Search customer, plate, brand, model...','bookings.empty':'No appointments found',
@@ -2244,7 +2248,7 @@
       'visitModal.customerSearch':'Πληκτρολογήστε για αναζήτηση...','visitModal.vehicle':'Όχημα *',
       'visitModal.selectVehicle':'-- Επιλέξτε όχημα --','visitModal.type':'Τύπος Εργασίας *','visitModal.date':'Ημερομηνία *',
       'visitModal.extraWork':'Πρόσθετες Εργασίες','visitModal.extraWorkPlaceholder':'π.χ. Αλλαγή τακάκια, ευθυγράμμιση...',
-      'visitModal.mileage':'Χιλιόμετρα *','visitModal.amount':'Ποσό (€) *','visitModal.cancel':'Άκυρο','visitModal.save':'Αποθήκευση',
+      'visitModal.mileage':'Χιλιόμετρα *','visitModal.amount':'Ποσό (€) *','visitModal.createdAt':'Ημερομηνία Δημιουργίας','visitModal.cancel':'Άκυρο','visitModal.save':'Αποθήκευση',
       'visitType.small':'Μικρό Service','visitType.general':'Γενικό Service','visitType.damage':'Βλάβη',
       'bookings.title':'Ραντεβού','bookings.subtitle':'Προγραμματισμένα ραντεβού πελατών','bookings.new':'＋ Νέο Ραντεβού',
       'bookings.search':'🔍 Αναζήτηση πελάτη, πινακίδα, μάρκα, μοντέλο...','bookings.empty':'Δεν βρέθηκαν ραντεβού',
@@ -2474,6 +2478,7 @@
     _lbl('visit-mileage','visitModal.mileage'); _lbl('visit-amount','visitModal.amount');
     const vicn = _q('#visit-modal .modal-footer .btn-secondary'); if(vicn) vicn.textContent = t('visitModal.cancel');
     const vicsv = _q('#visit-modal .modal-footer .btn-primary'); if(vicsv) vicsv.textContent = t('visitModal.save');
+    const vcr = _q('#visit-createdAt-row .field-label'); if(vcr) vcr.textContent = t('visitModal.createdAt');
     const ts = document.getElementById('visit-type');
     if(ts) ts.querySelectorAll('option').forEach(o=>{ o.textContent = visitTypeLabel(o.value); });
     // Booking modal labels
@@ -4181,9 +4186,11 @@
       document.getElementById('visit-extraWork').value = vi.extraWork || '';
       document.getElementById('visit-amount').value = vi.amount;
       document.getElementById('visit-mileage').value = vi.mileage ?? '';
+      document.getElementById('visit-createdAt').textContent = vi.createdAt ? fmtDate(vi.createdAt) : fmtDate(new Date().toISOString());
     } else {
       document.getElementById('visit-modal-title').textContent = t('visitModal.new');
       document.getElementById('visit-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('visit-createdAt').textContent = fmtDate(new Date().toISOString());
       if (prefill) {
         if (prefill.customerId) {
           visitCustCombo.setValue(prefill.customerId);
