@@ -9,7 +9,7 @@ A self-contained web application for managing an auto repair garage. Track custo
 - **Customers** — manage customer records (name, phone, history) with optional notes and `🎤` dictation.
 - **Vehicles** — track vehicles linked to customers.
 - **Visits** — log service visits and repair work with optional `🎤` speech-to-text dictation (browser-native, no external server).
-- **Reminders** — auto-generated reminders (last service + 1 year) with archive / restore.
+- **Reminders** — auto-generated reminders with configurable duration (+3, +6, +12, +24, or +48 months since last service), with archive / restore. 
 - **Statistics** — aggregated insights with year filter: totals, vehicles by make/model, and per-vehicle revenue.
 - **Local storage** — data persists in browser `localStorage`; no server needed (see [Storage limits](#storage-limits)).
 - **Responsive design** — adapts to desktop, tablet, and mobile screens.
@@ -20,8 +20,9 @@ A self-contained web application for managing an auto repair garage. Track custo
 - **Theme toggle** — switch between dark / light theme with modern gradient UI.
 - **Hide amounts** — `👁️` toggle to blur monetary values for over-the-shoulder privacy.
 - **Install as app** — installable PWA, works offline after first load (requires HTTPS).
+- **Data & Privacy** — built-in privacy dialog explaining local-only storage, backup recommendations, and device sharing — no data leaves the browser.
 - **Buy Me a Coffee** — optional support link in the overflow menu (set `LICENSE_CONFIG.purchaseUrlAlt` in [auto-garage.html](auto-garage.html)).
-- **License management** — optional Lemon Squeezy license-key gate with hard-block UI and demo mode (see [Selling licenses](#selling-licenses-optional)).
+- **License management** — optional Lemon Squeezy license-key gate with hard-block UI, demo mode, device deactivation, and key management (see [Selling licenses](#selling-licenses-optional)).
   
 ## Project Structure
 

@@ -1292,7 +1292,7 @@
     <button class="nav-btn active" data-view="customers"><span class="nav-icon">👤</span><span class="nav-label"> Πελάτες</span></button>
     <button class="nav-btn" data-view="vehicles"><span class="nav-icon">&#128663;</span><span class="nav-label"> Οχήματα</span></button>
     <button class="nav-btn" data-view="visits"><span class="nav-icon">🛠️</span><span class="nav-label"> Επισκέψεις</span></button>
-    <button class="nav-btn" data-view="appointments"><span class="nav-icon">📅</span><span class="nav-label"> Υπενθυμίσεις</span></button>
+    <button class="nav-btn" data-view="appointments"><span class="nav-icon">🔔</span><span class="nav-label"> Υπενθυμίσεις</span></button>
     <button class="nav-btn" data-view="reports"><span class="nav-icon">📊</span><span class="nav-label"> Στατιστικά</span></button>
     <input type="file" id="import-file" accept="application/json,.json" style="display:none">
 
@@ -1566,12 +1566,22 @@
     <div class="page-header">
       <div>
         <h1 class="page-title">Υπενθυμίσεις</h1>
-        <p class="page-subtitle">Οχήματα που χρειάζονται service (τελευταίο service + 1 έτος)</p>
+        <p class="page-subtitle">Οχήματα που χρειάζονται service</p>
       </div>
     </div>
 
     <div class="toolbar">
       <input type="text" id="search-appointments" class="search-input" placeholder="🔍 Αναζήτηση πινακίδα, όχημα, πελάτης, τηλέφωνο..." />
+      <label for="reminder-duration" style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:0.95em;white-space:nowrap;">
+        <span id="reminder-duration-label">Υπενθύμιση μετά από:</span>
+        <select id="reminder-duration" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:0.95em;">
+          <option value="3">+3 μήνες</option>
+          <option value="6">+6 μήνες</option>
+          <option value="12" selected>+12 μήνες</option>
+          <option value="24">+24 μήνες</option>
+          <option value="48">+48 μήνες</option>
+        </select>
+      </label>
     </div>
 
     <div class="card no-scroll-x">
@@ -1955,7 +1965,9 @@
       'visitModal.extraWork':'Additional Work','visitModal.extraWorkPlaceholder':'e.g. Brake pads, alignment...',
       'visitModal.mileage':'Mileage *','visitModal.amount':'Amount (€) *','visitModal.cancel':'Cancel','visitModal.save':'Save',
       'visitType.small':'Minor Service','visitType.general':'General Service','visitType.damage':'Repair',
-      'appointments.title':'Reminders','appointments.subtitle':'Vehicles needing service (last service + 1 year)',
+      'appointments.title':'Reminders','appointments.subtitle':'Vehicles needing service',
+      'appointments.durationLabel':'Remind after:',
+      'appointments.duration3':'+3 months','appointments.duration6':'+6 months','appointments.duration12':'+12 months','appointments.duration24':'+24 months','appointments.duration48':'+48 months',
       'appointments.search':'🔍 Search plate, vehicle, customer, phone...','appointments.empty':'No pending reminders',
       'appointments.th.dueDate':'Next Appointment','appointments.th.plate':'Plate','appointments.th.brandModel':'Brand / Model',
       'appointments.th.customer':'Customer','appointments.th.phone':'Mobile','appointments.th.lastVisit':'Last Visit','appointments.th.actions':'Actions',
@@ -2073,7 +2085,9 @@
       'visitModal.extraWork':'Πρόσθετες Εργασίες','visitModal.extraWorkPlaceholder':'π.χ. Αλλαγή τακάκια, ευθυγράμμιση...',
       'visitModal.mileage':'Χιλιόμετρα *','visitModal.amount':'Ποσό (€) *','visitModal.cancel':'Άκυρο','visitModal.save':'Αποθήκευση',
       'visitType.small':'Μικρό Service','visitType.general':'Γενικό Service','visitType.damage':'Βλάβη',
-      'appointments.title':'Υπενθυμίσεις','appointments.subtitle':'Οχήματα που χρειάζονται service (τελευταίο service + 1 έτος)',
+      'appointments.title':'Υπενθυμίσεις','appointments.subtitle':'Οχήματα που χρειάζονται service',
+      'appointments.durationLabel':'Υπενθύμιση μετά από:',
+      'appointments.duration3':'+3 μήνες','appointments.duration6':'+6 μήνες','appointments.duration12':'+12 μήνες','appointments.duration24':'+24 μήνες','appointments.duration48':'+48 μήνες',
       'appointments.search':'🔍 Αναζήτηση πινακίδα, όχημα, πελάτης, τηλέφωνο...','appointments.empty':'Δεν υπάρχουν εκκρεμείς υπενθυμίσεις',
       'appointments.th.dueDate':'Επόμενο Ραντεβού','appointments.th.plate':'Πινακίδα','appointments.th.brandModel':'Μάρκα / Μοντέλο',
       'appointments.th.customer':'Πελάτης','appointments.th.phone':'Κινητό','appointments.th.lastVisit':'Τελευταία Επίσκεψη','appointments.th.actions':'Ενέργειες',
@@ -2201,6 +2215,10 @@
       const ti=v.querySelector(':scope > .page-header .page-title'), su=v.querySelector(':scope > .page-header .page-subtitle');
       if(ti) ti.textContent=t(pfx+'.title'); if(su) su.textContent=t(pfx+'.subtitle');
     });
+    // Translate reminder duration dropdown
+    const rdl = document.getElementById('reminder-duration-label'); if(rdl) rdl.textContent = t('appointments.durationLabel');
+    const rds = document.getElementById('reminder-duration');
+    if(rds) { Array.from(rds.options).forEach(o => { o.textContent = t('appointments.duration' + o.value); }); }
     [['new-customer','customers.new'],['new-vehicle','vehicles.new'],['new-visit','visits.new']].forEach(([a,k])=>{ const el=_q('[data-action="'+a+'"]'); if(el) el.textContent=t(k); });
     [['search-customers','customers.search'],['search-vehicles','vehicles.search'],['search-visits','visits.search'],['search-appointments','appointments.search'],['search-archive','appointments.search'],['search-reports','reports.search']].forEach(([id,k])=>{ const el=document.getElementById(id); if(el) el.placeholder=t(k); });
     const sH = (sel,keys) => { _qa(sel).forEach((th,i) => { if(keys[i]) th.textContent = t(keys[i]); }); };
@@ -3989,6 +4007,11 @@
   document.getElementById('search-visits').addEventListener('input', debounce(() => { pageState.visits = 1; renderVisits(); }, 120));
 
   // ========== APPOINTMENTS ==========
+  function getReminderMonths() {
+    const el = document.getElementById('reminder-duration');
+    return el ? parseInt(el.value, 10) || 12 : 12;
+  }
+
   function renderAppointments() {
     applySortIndicators('appointments');
     const q = document.getElementById('search-appointments').value.toLowerCase().trim();
@@ -3996,9 +4019,10 @@
     const s = sortState.appointments;
     const today = new Date();
     today.setHours(0, 0, 0, 0);
+    const months = getReminderMonths();
 
     // Build list: for each vehicle, find latest service visit (Μικρό/Γενικό Service).
-    // Include only those whose lastService + 1 year is due (<= today).
+    // Include only those whose lastService + duration is due (<= today).
     const items = [];
     state.vehicles.forEach(v => {
       const services = visitsOfVehicle(v.id).filter(vi =>
@@ -4012,7 +4036,7 @@
       const lastDate = parseLocalDate(last.date);
       if (!lastDate) return;
       const dueDate = new Date(lastDate);
-      dueDate.setFullYear(dueDate.getFullYear() + 1);
+      dueDate.setMonth(dueDate.getMonth() + months);
       if (dueDate > today) return; // not yet due
       if (isArchived(v.id, last.date)) return; // already archived
       const c = getCustomer(v.customerId);
@@ -4048,7 +4072,7 @@
     });
 
     if (!filtered.length) {
-      tbody.innerHTML = `<tr class="empty-row"><td colspan="7"><div class="empty"><div class="empty-icon">📅</div>${t('appointments.empty')}</div></td></tr>`;
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="7"><div class="empty"><div class="empty-icon">🔔</div>${t('appointments.empty')}</div></td></tr>`;
       renderPagination('appointments', 0, 1, 1, 0);
       renderAppointmentsArchive();
       return;
@@ -4101,6 +4125,7 @@
       vehicleId,
       lastVisitDate,
       type,
+      months: getReminderMonths(),
       archivedAt: new Date().toISOString(),
     });
     saveState();
@@ -4165,7 +4190,7 @@
         if (!a.lastVisitDate) return '—';
         const d = parseLocalDate(a.lastVisitDate);
         if (!d) return '—';
-        d.setFullYear(d.getFullYear() + 1);
+        d.setMonth(d.getMonth() + (a.months || 12));
         return d.toLocaleDateString(fmtLocale());
       })();
       const phoneCell = (() => {
@@ -4195,6 +4220,18 @@
     renderPagination('archive', pg.total, pg.totalPages, pg.page, pg.start);
   }
   document.getElementById('search-appointments').addEventListener('input', debounce(() => { pageState.appointments = 1; renderAppointments(); }, 120));
+  // Duration selector: persist choice and re-render
+  (function initReminderDuration() {
+    const sel = document.getElementById('reminder-duration');
+    const saved = localStorage.getItem('reminder-duration');
+    if (saved && ['3','6','12','24','48'].includes(saved)) sel.value = saved;
+    sel.addEventListener('change', () => {
+      localStorage.setItem('reminder-duration', sel.value);
+      pageState.appointments = 1;
+      renderAppointments();
+      renderAppointmentsArchive();
+    });
+  })();
   document.getElementById('search-archive').addEventListener('input', debounce(() => { pageState.archive = 1; renderAppointmentsArchive(); }, 120));
   document.getElementById('archive-toggle').addEventListener('click', () => {
     const sec = document.getElementById('archive-section');
