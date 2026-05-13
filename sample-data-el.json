@@ -26902,6 +26902,98 @@
         "createdAt": "2003-11-02T02:38:48.704Z"
       }
     ],
+    "bookings": [
+      {
+        "id": "moqrbook01a1b2",
+        "customerId": "moqr7e17lvpgkb",
+        "vehicleId": "moqran399zgr2r",
+        "type": "Γενικό Service",
+        "date": "2026-05-18",
+        "notes": "VIP — Δευτέρα πρωί, 09:00. Αλλαγή λαδιών και φίλτρων στόλου.",
+        "createdAt": "2026-05-04T07:12:00.000Z"
+      },
+      {
+        "id": "moqrbook02c3d4",
+        "customerId": "moqrihl8sfufli",
+        "vehicleId": "moqrlygxxtqdv2",
+        "type": "Μικρό Service",
+        "date": "2026-05-20",
+        "notes": "Ειδοποίηση μόνο με SMS. Έλεγχος υγρών και φρένων.",
+        "createdAt": "2026-05-05T10:30:00.000Z"
+      },
+      {
+        "id": "moqrbook03e5f6",
+        "customerId": "moqrch3ks3hxba",
+        "vehicleId": "moqr6bo210szl9",
+        "type": "Βλάβη",
+        "date": "2026-05-22",
+        "notes": "Θόρυβος από εμπρός αριστερό. Ο πελάτης θα φέρει δικά του ανταλλακτικά.",
+        "createdAt": "2026-05-06T16:05:00.000Z"
+      },
+      {
+        "id": "moqrbook04g7h8",
+        "customerId": "moqrogsc9ldexk",
+        "vehicleId": "moqrkzd0jd80yh",
+        "type": "Γενικό Service",
+        "date": "2026-05-25",
+        "notes": "ΚΤΕΟ τον επόμενο μήνα — προετοιμασία οχήματος.",
+        "createdAt": "2026-05-07T09:00:00.000Z"
+      },
+      {
+        "id": "moqrbook05i9j0",
+        "customerId": "moqr6zvs5cudvr",
+        "vehicleId": "moqrl1lqnh6vrh",
+        "type": "Μικρό Service",
+        "date": "2026-05-27",
+        "notes": "Συμφωνημένη έκπτωση 10%. Απογευματινό ραντεβού 17:00.",
+        "createdAt": "2026-05-08T18:20:00.000Z"
+      },
+      {
+        "id": "moqrbook06k1l2",
+        "customerId": "moqra3dil8woa4",
+        "vehicleId": "moqrh117b12xpm",
+        "type": "Γενικό Service",
+        "date": "2026-06-01",
+        "notes": "Αλλαγή λαδιών και φίλτρου αέρα.",
+        "createdAt": "2026-05-09T11:45:00.000Z"
+      },
+      {
+        "id": "moqrbook07m3n4",
+        "customerId": "moqrd7d3t5f8ye",
+        "vehicleId": "moqrmwqcwnl8i3",
+        "type": "Βλάβη",
+        "date": "2026-06-05",
+        "notes": "Πρόβλημα με ψυγείο νερού — διαρροή.",
+        "createdAt": "2026-05-10T08:15:00.000Z"
+      },
+      {
+        "id": "moqrbook08o5p6",
+        "customerId": "moqr9w9lns2oj1",
+        "vehicleId": "moqrlyrdfs2iws",
+        "type": "Μικρό Service",
+        "date": "2026-06-10",
+        "notes": "Ζητήθηκε προκαταβολή 100€ κατά την κράτηση.",
+        "createdAt": "2026-05-11T14:00:00.000Z"
+      },
+      {
+        "id": "moqrbook09q7r8",
+        "customerId": "moqrgwxew3hs5l",
+        "vehicleId": "moqrmkrso3ywbh",
+        "type": "Γενικό Service",
+        "date": "2026-06-15",
+        "notes": "Service 60.000 χλμ.",
+        "createdAt": "2026-05-12T10:00:00.000Z"
+      },
+      {
+        "id": "moqrbook10s9t0",
+        "customerId": "moqr7e17lvpgkb",
+        "vehicleId": "moqran399zgr2r",
+        "type": "Μικρό Service",
+        "date": "2026-06-22",
+        "notes": "Επανέλεγχος φρένων μετά την προηγούμενη εργασία.",
+        "createdAt": "2026-05-13T07:30:00.000Z"
+      }
+    ],
     "archivedAppointments": []
   }
 }
