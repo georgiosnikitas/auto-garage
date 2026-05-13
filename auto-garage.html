@@ -2478,7 +2478,7 @@
     _lbl('visit-mileage','visitModal.mileage'); _lbl('visit-amount','visitModal.amount');
     const vicn = _q('#visit-modal .modal-footer .btn-secondary'); if(vicn) vicn.textContent = t('visitModal.cancel');
     const vicsv = _q('#visit-modal .modal-footer .btn-primary'); if(vicsv) vicsv.textContent = t('visitModal.save');
-    const vcr = _q('#visit-createdAt-row .field-label'); if(vcr) vcr.textContent = t('visitModal.createdAt');
+    const vicr = _q('#visit-createdAt-row .field-label'); if(vicr) vicr.textContent = t('visitModal.createdAt');
     const ts = document.getElementById('visit-type');
     if(ts) ts.querySelectorAll('option').forEach(o=>{ o.textContent = visitTypeLabel(o.value); });
     // Booking modal labels
