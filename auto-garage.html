@@ -1650,6 +1650,10 @@
       <select id="stats-year">
         <option value="">Όλα τα έτη</option>
       </select>
+      <label for="stats-month">Μήνας</label>
+      <select id="stats-month">
+        <option value="">Όλοι</option>
+      </select>
     </div>
 
     <div class="stats-grid">
@@ -1974,7 +1978,8 @@
       'appointments.archiveTitle':'🗄️ Archived Reminders','appointments.archiveSub':'Old reminders that have been archived',
       'appointments.archiveEmpty':'No archived appointments',
       'reports.title':'Vehicle Statistics','reports.subtitle':'Total amounts, vehicles by brand and detailed data per year',
-      'reports.search':'🔍 Search vehicle or customer...','reports.yearLabel':'Statistics year','reports.allYears':'All years',
+      'reports.search':'🔍 Search vehicle or customer...','reports.yearLabel':'Statistics year','reports.monthLabel':'Month','reports.allYears':'All years','reports.allMonths':'All',
+      'reports.months':'January,February,March,April,May,June,July,August,September,October,November,December',
       'reports.totalCustomers':'Total Customers','reports.totalVehicles':'Total Vehicles','reports.visits':'Visits','reports.totalRevenue':'Total Revenue',
       'reports.byBrand':'Vehicles by Brand','reports.byModel':'Vehicles by Model','reports.clearBrand':'× Clear brand',
       'reports.noModels':'No models','reports.noVehicles':'No vehicle statistics','reports.total':'Total',
@@ -2094,7 +2099,8 @@
       'appointments.archiveTitle':'🗄️ Αρχειοθετημένες Υπενθυμίσεις','appointments.archiveSub':'Παλιές υπενθυμίσεις που έχουν αρχειοθετηθεί',
       'appointments.archiveEmpty':'Δεν υπάρχουν αρχειοθετημένα ραντεβού',
       'reports.title':'Στατιστικά Οχημάτων','reports.subtitle':'Συνολικά ποσά, οχήματα ανά μάρκα και αναλυτικά στοιχεία ανά έτος',
-      'reports.search':'🔍 Αναζήτηση όχημα ή πελάτης...','reports.yearLabel':'Έτος στατιστικών','reports.allYears':'Όλα τα έτη',
+      'reports.search':'🔍 Αναζήτηση όχημα ή πελάτης...','reports.yearLabel':'Έτος στατιστικών','reports.monthLabel':'Μήνας','reports.allYears':'Όλα τα έτη','reports.allMonths':'Όλοι',
+      'reports.months':'Ιανουάριος,Φεβρουάριος,Μάρτιος,Απρίλιος,Μάιος,Ιούνιος,Ιούλιος,Αύγουστος,Σεπτέμβριος,Οκτώβριος,Νοέμβριος,Δεκέμβριος',
       'reports.totalCustomers':'Σύνολο Πελατών','reports.totalVehicles':'Σύνολο Οχημάτων','reports.visits':'Επισκέψεις','reports.totalRevenue':'Συνολικά Έσοδα',
       'reports.byBrand':'Οχήματα ανά Μάρκα','reports.byModel':'Οχήματα ανά Μοντέλο','reports.clearBrand':'× Καθαρισμός μάρκας',
       'reports.noModels':'Δεν υπάρχουν μοντέλα','reports.noVehicles':'Δεν υπάρχουν στατιστικά οχημάτων','reports.total':'Σύνολο',
@@ -2233,6 +2239,10 @@
     const sls = _qa('#view-reports .stat-label');
     ['reports.totalCustomers','reports.totalVehicles','reports.visits','reports.totalRevenue'].forEach((k,i)=>{ if(sls[i]) sls[i].textContent=t(k); });
     const yl = _q('label[for="stats-year"]'); if(yl) yl.textContent = t('reports.yearLabel');
+    const ml = _q('label[for="stats-month"]'); if(ml) ml.textContent = t('reports.monthLabel');
+    // Re-render month options with translated names
+    const msel = document.getElementById('stats-month');
+    if(msel){ const sv=msel.value; const months=t('reports.months').split(','); msel.innerHTML='<option value="">'+t('reports.allMonths')+'</option>'+months.map((m,i)=>`<option value="${i+1}">${m}</option>`).join(''); msel.value=sv||''; }
     const bst = _q('#brand-stats-card > .brand-stats-title'); if(bst) bst.textContent = t('reports.byBrand');
     const pmt = document.getElementById('privacy-modal-title'); if(pmt) pmt.textContent = t('privacy.title');
     const pst = document.getElementById('privacy-storage-title'); if(pst) pst.textContent = t('privacy.storageTitle');
@@ -2318,6 +2328,10 @@
       if (subtitle) subtitle.textContent = manageMode ? t('license.manageSub') : t('license.activateSub');
       if (typeof setLicenseBuyLink === 'function' && !manageMode) setLicenseBuyLink(t('license.noBuy'));
       if (manageMode && typeof fillLicenseInfo === 'function') fillLicenseInfo(getLicenseRecord());
+      const errEl = document.getElementById('license-error');
+      if (errEl && !errEl.hidden && errEl.dataset.i18nKey) {
+        errEl.textContent = t(errEl.dataset.i18nKey) + (errEl.dataset.i18nSuffix || '');
+      }
     }
     if (typeof appBooted !== 'undefined' && appBooted) { try { renderAll(); } catch(e) {} }
   }
@@ -2418,8 +2432,11 @@
     if (!res.ok && res.status !== 400) {
       const rawErr = String((json && json.error) || (json && json.message) || '');
       const isNotFound = /not.?found/i.test(rawErr);
-      const msg = isNotFound ? t('license.notFound') : (t('license.activationError') + ' (' + res.status + ').');
-      throw new Error(msg);
+      const i18nKey = isNotFound ? 'license.notFound' : 'license.activationError';
+      const i18nSuffix = isNotFound ? '' : ' (' + res.status + ').';
+      const msg = t(i18nKey) + i18nSuffix;
+      const err = new Error(msg); err.i18nKey = i18nKey; err.i18nSuffix = i18nSuffix;
+      throw err;
     }
     return json || {};
   }
@@ -2428,6 +2445,8 @@
     if (!errEl) return;
     errEl.hidden = !opts.error;
     errEl.textContent = opts.error || '';
+    errEl.dataset.i18nKey = opts.errorKey || '';
+    errEl.dataset.i18nSuffix = opts.errorSuffix || '';
   }
   // Returns the active buy URL: prefer Lemon Squeezy, fall back to BMC.
   // The two channels are mutually exclusive in the UI.
@@ -2513,11 +2532,13 @@
       const apiErr = String((json && json.error) || (json && json.message) || '');
       const isNotFound = /not.?found/i.test(apiErr);
       const isLimitReached = /activation.?limit/i.test(apiErr);
-      const msg = isNotFound ? t('license.notFound') : isLimitReached ? t('license.limitReached') : t('license.invalidKey');
-      throw new Error(msg);
+      const i18nKey = isNotFound ? 'license.notFound' : isLimitReached ? 'license.limitReached' : 'license.invalidKey';
+      const err = new Error(t(i18nKey)); err.i18nKey = i18nKey; err.i18nSuffix = '';
+      throw err;
     }
     if (LICENSE_CONFIG.productId && json.meta && String(json.meta.product_id) !== String(LICENSE_CONFIG.productId)) {
-      throw new Error(t('license.wrongProduct'));
+      const err = new Error(t('license.wrongProduct')); err.i18nKey = 'license.wrongProduct'; err.i18nSuffix = '';
+      throw err;
     }
     return {
       key,
@@ -2536,7 +2557,7 @@
         setLicenseRecord(rec);
       } else if (json && (json.error || json.valid === false)) {
         setLicenseRecord(null);
-        showLicenseOverlay({ error: t('license.noLongerValid') });
+        showLicenseOverlay({ error: t('license.noLongerValid'), errorKey: 'license.noLongerValid' });
       }
     } catch { /* offline — fall back to grace period */ }
   }
@@ -2576,7 +2597,11 @@
       showToast(t('toast.licenseActivated'), 'success', 5000);
       setTimeout(() => openModal('privacy-modal'), 400);
     } catch (err) {
-      errEl.textContent = (err && err.message) || t('license.activationError');
+      const i18nKey = (err && err.i18nKey) || 'license.activationError';
+      const i18nSuffix = (err && err.i18nSuffix) || '';
+      errEl.textContent = t(i18nKey) + i18nSuffix;
+      errEl.dataset.i18nKey = i18nKey;
+      errEl.dataset.i18nSuffix = i18nSuffix;
       errEl.hidden = false;
     } finally {
       submit.disabled = false;
@@ -3185,6 +3210,12 @@
     if (d) return String(d.getFullYear());
     const match = String(value).match(/^(\d{4})/);
     return match ? match[1] : '';
+  }
+  function getMonth(value) {
+    if (!value) return '';
+    const d = parseLocalDate(value);
+    if (d) return String(d.getMonth() + 1);
+    return '';
   }
   function escapeHtml(s) {
     return String(s ?? '').replaceAll(/[&<>"']/g, c => ({
@@ -4245,6 +4276,7 @@
     const q = document.getElementById('search-reports').value.toLowerCase().trim();
     const container = document.getElementById('reports-container');
     const selectedYear = selectedStatsYear();
+    const selMonth = selectedStatsMonth();
     const list = state.vehicles.filter(v => {
       if (selectedStatsBrand) {
         const brand = (v.brand || '').trim() || '—';
@@ -4282,7 +4314,9 @@
 
     container.innerHTML = list.map(v => {
       const c = getCustomer(v.customerId);
-      const visits = visitsOfVehicle(v.id);
+      const allVisits = visitsOfVehicle(v.id);
+      const visits = selMonth ? allVisits.filter(vi => getMonth(vi.date || vi.createdAt) === selMonth) : allVisits;
+      if (!visits.length) return '';
       const total = visits.reduce((s, vi) => s + (Number(vi.amount) || 0), 0);
       const byYear = {};
       let lastVisit = null;
@@ -4318,6 +4352,9 @@
         <div class="report-card-footer"><span class="badge badge-link" title="${t('action.viewVisits')}" data-action="visits-for-vehicle" data-id="${escapeHtml(v.id)}">${visits.length} ${t('visit.other')}</span></div>
       </div>`;
     }).join('');
+    if (!container.innerHTML.trim()) {
+      container.innerHTML = `<div class="empty"><div class="empty-icon">📊</div>${t('reports.noVehicles')}</div>`;
+    }
   }
   document.getElementById('search-reports').addEventListener('input', debounce(renderReports, 120));
 
@@ -4475,15 +4512,15 @@
   function renderStats() {
     renderStatsYearOptions();
     const selectedYear = document.getElementById('stats-year').value;
-    const customers = selectedYear
-      ? state.customers.filter(c => getYear(c.createdAt) === selectedYear)
-      : state.customers;
-    const vehicles = selectedYear
-      ? state.vehicles.filter(v => getYear(v.createdAt) === selectedYear)
-      : state.vehicles;
-    const visits = selectedYear
-      ? state.visits.filter(v => getYear(v.date || v.createdAt) === selectedYear)
-      : state.visits;
+    const selMonth = document.getElementById('stats-month').value;
+    const matchesYM = (dateVal) => {
+      if (selectedYear && getYear(dateVal) !== selectedYear) return false;
+      if (selMonth && getMonth(dateVal) !== selMonth) return false;
+      return true;
+    };
+    const customers = state.customers.filter(c => matchesYM(c.createdAt));
+    const vehicles = state.vehicles.filter(v => matchesYM(v.createdAt));
+    const visits = state.visits.filter(v => matchesYM(v.date || v.createdAt));
     document.getElementById('stat-customers').textContent = customers.length;
     document.getElementById('stat-vehicles').textContent = vehicles.length;
     document.getElementById('stat-visits').textContent = visits.length;
@@ -4493,6 +4530,12 @@
     renderModelStats(vehicles);
   }
   document.getElementById('stats-year').addEventListener('change', () => {
+    selectedStatsBrand = '';
+    selectedStatsModel = '';
+    renderStats();
+    renderReports();
+  });
+  document.getElementById('stats-month').addEventListener('change', () => {
     selectedStatsBrand = '';
     selectedStatsModel = '';
     renderStats();
@@ -4527,6 +4570,10 @@
 
   function selectedStatsYear() {
     return document.getElementById('stats-year').value;
+  }
+
+  function selectedStatsMonth() {
+    return document.getElementById('stats-month').value;
   }
 
   function clearListYearFilter(viewName) {

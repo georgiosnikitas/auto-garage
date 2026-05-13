@@ -9,8 +9,8 @@ A self-contained web application for managing an auto repair garage. Track custo
 - **Customers** — manage customer records (name, phone, history) with optional notes and `🎤` dictation.
 - **Vehicles** — track vehicles linked to customers.
 - **Visits** — log service visits and repair work with optional `🎤` speech-to-text dictation (browser-native, no external server).
-- **Reminders** — auto-generated reminders with configurable duration (+3, +6, +12, +24, or +48 months since last service), with archive / restore. 
-- **Statistics** — aggregated insights with year filter: totals, vehicles by make/model, and per-vehicle revenue.
+- **Reminders** — auto-generated reminders with configurable duration (+3, +6, +12, +24, or +48 months since last service), with archive / restore.
+- **Statistics** — aggregated insights with year and month filters: totals, vehicles by make/model, and per-vehicle revenue. 
 - **Local storage** — data persists in browser `localStorage`; no server needed (see [Storage limits](#storage-limits)).
 - **Responsive design** — adapts to desktop, tablet, and mobile screens.
 - **Data export** — JSON export of all data.
