@@ -684,7 +684,7 @@
   body.amounts-blurred #stat-revenue,
   body.amounts-blurred .report-total-amount,
   body.amounts-blurred .year-amount,
-  body.amounts-blurred .col-amount {
+  body.amounts-blurred .col-amount > * {
     filter: blur(7px);
     transition: filter 0.2s ease;
     user-select: none;
@@ -692,7 +692,7 @@
   body.amounts-blurred #stat-revenue:hover,
   body.amounts-blurred .report-total-amount:hover,
   body.amounts-blurred .year-amount:hover,
-  body.amounts-blurred .col-amount:hover {
+  body.amounts-blurred .col-amount > *:hover {
     filter: blur(0);
   }
 
@@ -1048,7 +1048,6 @@
       min-width: 0;
     }
     .cell-value .muted { font-size: 0.8rem; }
-    .col-actions { justify-content: flex-end; }
     .actions { justify-content: flex-end; }
     .btn-sm { padding: 8px 12px; font-size: 0.85rem; }
 
@@ -3325,12 +3324,6 @@
     bookings: '',
   };
 
-  // Transient single-record focus filters. When set, `renderVisits`
-  // shows only that one visit (used after converting a booking → visit
-  // so the user lands directly on the newly-created row). Cleared as
-  // soon as the user types in the search box or switches view.
-  let focusVisitId = '';
-
   // ========== PAGINATION ==========
   const PAGE_SIZE = 100;
   const pageState = {
@@ -4229,23 +4222,21 @@
     };
     if (!data.vehicleId) { await showAlert(t('alert.selectVehicle')); return; }
     if (!data.customerId) { await showAlert(t('alert.selectCustomer')); return; }
-    let newVisitId = null;
     if (id) {
       const vi = getVisit(id);
       if (!vi) return;
       Object.assign(vi, data);
     } else {
-      newVisitId = uid();
-      state.visits.push({ id: newVisitId, ...data, createdAt: new Date().toISOString() });
+      state.visits.push({ id: uid(), ...data, createdAt: new Date().toISOString() });
     }
     const form = e.currentTarget;
-    const navigateAfterSave = !id && newVisitId && form.dataset.navigateAfterSave === '1';
+    const navigateAfterSave = !id && form.dataset.navigateAfterSave === '1';
     delete form.dataset.navigateAfterSave;
     saveState();
     closeModal('visit-modal');
     showToast(id ? t('toast.visitUpdated') : t('toast.visitAdded'), 'success');
     renderAll();
-    if (navigateAfterSave) goToVisit(newVisitId);
+    if (navigateAfterSave) goToVisitsForVehicle(data.vehicleId);
   });
 
   async function deleteVisit(id) {
@@ -4262,7 +4253,6 @@
     const tbody = document.getElementById('visits-tbody');
     const s = sortState.visits;
     const list = state.visits.filter(vi => {
-      if (focusVisitId) return vi.id === focusVisitId;
       if (listYearFilters.visits && getYear(vi.date || vi.createdAt) !== listYearFilters.visits) return false;
       if (!q) return true;
       const c = getCustomer(vi.customerId);
@@ -4315,7 +4305,7 @@
     }).join('');
     renderPagination('visits', pg.total, pg.totalPages, pg.page, pg.start);
   }
-  document.getElementById('search-visits').addEventListener('input', debounce(() => { focusVisitId = ''; pageState.visits = 1; renderVisits(); }, 120));
+  document.getElementById('search-visits').addEventListener('input', debounce(() => { pageState.visits = 1; renderVisits(); }, 120));
 
   // ========== BOOKINGS (Appointments) ==========
   function lastServiceVisitForVehicle(vehicleId) {
@@ -4413,7 +4403,7 @@
     // the date the service was actually performed (today by default), not
     // the appointment's scheduled date.
     // `_navigateAfterSave` asks the visit-form submit handler to switch
-    // to the Visits view and highlight the freshly-created row.
+    // to the Visits view and filter the list by the vehicle's plate.
     openVisitModal(null, {
       customerId: b.customerId,
       vehicleId: b.vehicleId,
@@ -4491,7 +4481,7 @@
       <td data-label="${t('bookings.th.type')}"><span class="cell-value"><span class="badge ${badgeCls}">${escapeHtml(visitTypeLabel(b.type))}</span>${notesBtn}</span></td>
       <td data-label="${t('bookings.th.lastVisit')}">${lastVisitCell}</td>
       <td data-label="${t('bookings.th.actions')}" class="col-actions"><div class="actions">
-        <button class="btn btn-secondary btn-sm" title="${t('action.convertToVisit')}" aria-label="${t('action.convertToVisit')}" data-action="convert-booking-to-visit" data-id="${escapeHtml(b.id)}">🛠️<span class="mobile-only-label"> ${t('action.convertToVisit')}</span></button>
+        <button class="btn btn-secondary btn-sm" title="${t('action.convertToVisit')}" aria-label="${t('action.convertToVisit')}" data-action="convert-booking-to-visit" data-id="${escapeHtml(b.id)}">🛠️</button>
         <button class="btn btn-secondary btn-sm" data-action="edit-booking" data-id="${escapeHtml(b.id)}">✏️<span class="mobile-only-label"> ${t('action.edit')}</span></button>
         <button class="btn btn-danger btn-sm" data-action="delete-booking" data-id="${escapeHtml(b.id)}">🗑️</button>
       </div></td>
@@ -5118,7 +5108,6 @@
 
   // ========== CROSS-VIEW NAVIGATION ==========
   function switchView(viewName) {
-    if (viewName !== 'visits') focusVisitId = '';
     document.querySelectorAll('.nav-btn[data-view]').forEach(b => {
       b.classList.toggle('active', b.dataset.view === viewName);
     });
@@ -5203,24 +5192,6 @@
     switchView('visits');
     const input = document.getElementById('search-visits');
     input.value = v.plate;
-    renderVisits();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  // Switch to the Visits view and filter the list down to just the
-  // given visit (single-row view). The filter is cleared automatically
-  // when the user types in the search box or navigates to another view.
-  function goToVisit(visitId) {
-    if (!visitId) return;
-    clearListYearFilter('visits');
-    focusVisitId = visitId;
-    const search = document.getElementById('search-visits');
-    if (search) search.value = '';
-    pageState.visits = 1;
-    switchView('visits');
-    // switchView clears focusVisitId only when leaving 'visits'; we're
-    // entering it, so the value set above is still in effect.
-    focusVisitId = visitId;
     renderVisits();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
