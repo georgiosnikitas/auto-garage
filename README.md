@@ -52,7 +52,28 @@ The app is deployed as static assets on a Cloudflare Worker — no build step re
    - **Root directory:** `/`
 5. Save & deploy. The site will be live at `https://auto-garage.georgiosnikitas.workers.dev` within ~30 seconds. Every push to `main` redeploys automatically.
 
-The served files and routing are configured in [wrangler.toml](wrangler.toml) via the `[assets]` block (`directory = "."`).
+The served files and routing are configured in [wrangler.toml](wrangler.toml). The `[build]` command copies only the needed app files into `dist/`, and the `[assets]` block serves that directory (`directory = "./dist"`). This keeps `.git`, `README.md`, and other repo-only files out of the deployed site.
+
+### Local development / when to run Wrangler
+
+Day-to-day editing does **not** require Wrangler — just open [auto-garage.html](auto-garage.html) in a browser or serve the folder with any static server (e.g. `python3 -m http.server`). Deploys happen automatically on push to `main` via Workers Builds.
+
+Run Wrangler directly only when you need Cloudflare-specific behavior:
+
+| Command | When to use |
+| --- | --- |
+| `npx wrangler dev` | Test `_headers`, `_redirects`, SPA fallback, and asset handling exactly as in production. |
+| `npx wrangler deploy` | Manual deploy from your machine (bypasses the Git-driven flow). |
+| `npx wrangler tail` | Stream live logs from the deployed Worker. |
+
+#### Generated folders (`dist/`, `.wrangler/`)
+
+Both are listed in [.gitignore](.gitignore) and are recreated by Wrangler automatically:
+
+- **`dist/`** — build output produced by the `[build]` command in [wrangler.toml](wrangler.toml). Regenerated on every `wrangler dev` / `wrangler deploy`.
+- **`.wrangler/`** — Wrangler's local cache, state, and temp files for the dev server.
+
+Safe to delete at any time (`rm -rf dist .wrangler`).
 
 ### Custom domain
 
