@@ -2001,18 +2001,29 @@
           <label for="booking-vehicleId">Όχημα *</label>
           <select id="booking-vehicleId" required></select>
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="booking-type">Τύπος Εργασίας *</label>
-            <select id="booking-type" required>
-              <option value="Μικρό Service">Μικρό Service</option>
-              <option value="Γενικό Service">Γενικό Service</option>
-              <option value="Βλάβη">Βλάβη</option>
-            </select>
-          </div>
+        <div class="form-group">
+          <label for="booking-type">Τύπος Εργασίας *</label>
+          <select id="booking-type" required>
+            <option value="Μικρό Service">Μικρό Service</option>
+            <option value="Γενικό Service">Γενικό Service</option>
+            <option value="Βλάβη">Βλάβη</option>
+          </select>
+        </div>
+        <div class="form-row" style="grid-template-columns: 1fr 1fr;">
           <div class="form-group">
             <label for="booking-date">Ημερομηνία Ραντεβού *</label>
             <input type="date" id="booking-date" required />
+          </div>
+          <div class="form-group">
+            <label for="booking-hour">Ώρα Ραντεβού</label>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <select id="booking-hour" aria-label="Ώρα" style="flex:1;min-width:0;"><option value="">—</option></select>
+              <span aria-hidden="true">:</span>
+              <select id="booking-minute" aria-label="Λεπτά" style="flex:1;min-width:0;">
+                <option value="00">00</option>
+                <option value="30">30</option>
+              </select>
+            </div>
           </div>
         </div>
         <div class="form-group">
@@ -2133,6 +2144,7 @@
       'bookingModal.new':'New Appointment','bookingModal.edit':'Edit Appointment','bookingModal.customer':'Customer *',
       'bookingModal.customerSearch':'Type to search...','bookingModal.vehicle':'Vehicle *',
       'bookingModal.selectVehicle':'-- Select vehicle --','bookingModal.type':'Service Type *','bookingModal.date':'Appointment Date *',
+      'bookingModal.time':'Appointment Time',
       'bookingModal.notes':'Notes','bookingModal.notesPlaceholder':'Optional notes about the appointment...',
       'bookingModal.createdAt':'Date Created','bookingModal.cancel':'Cancel','bookingModal.save':'Save',
       'toast.bookingAdded':'✅ Appointment added.','toast.bookingUpdated':'✅ Appointment updated.','toast.bookingDeleted':'🗑️ Appointment deleted.',
@@ -2270,6 +2282,7 @@
       'bookingModal.new':'Νέο Ραντεβού','bookingModal.edit':'Επεξεργασία Ραντεβού','bookingModal.customer':'Πελάτης *',
       'bookingModal.customerSearch':'Πληκτρολογήστε για αναζήτηση...','bookingModal.vehicle':'Όχημα *',
       'bookingModal.selectVehicle':'-- Επιλέξτε όχημα --','bookingModal.type':'Τύπος Εργασίας *','bookingModal.date':'Ημερομηνία Ραντεβού *',
+      'bookingModal.time':'Ώρα Ραντεβού',
       'bookingModal.notes':'Σημειώσεις','bookingModal.notesPlaceholder':'Προαιρετικές σημειώσεις για το ραντεβού...',
       'bookingModal.createdAt':'Ημερομηνία Δημιουργίας','bookingModal.cancel':'Άκυρο','bookingModal.save':'Αποθήκευση',
       'toast.bookingAdded':'✅ Το ραντεβού καταχωρήθηκε.','toast.bookingUpdated':'✅ Το ραντεβού ενημερώθηκε.','toast.bookingDeleted':'🗑️ Το ραντεβού διαγράφηκε.',
@@ -2504,6 +2517,7 @@
     _lbl('booking-customer-search','bookingModal.customer');
     const bcs = document.getElementById('booking-customer-search'); if(bcs) bcs.placeholder = t('bookingModal.customerSearch');
     _lbl('booking-vehicleId','bookingModal.vehicle'); _lbl('booking-type','bookingModal.type'); _lbl('booking-date','bookingModal.date');
+    _lbl('booking-hour','bookingModal.time');
     _lbl('booking-notes','bookingModal.notes');
     const bn = document.getElementById('booking-notes'); if(bn) bn.placeholder = t('bookingModal.notesPlaceholder');
     const bcr = _q('#booking-createdAt-row .field-label'); if(bcr) bcr.textContent = t('bookingModal.createdAt');
@@ -3252,6 +3266,16 @@
     const text = cleanText(value);
     return /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : '';
   }
+  function cleanTime(value) {
+    const text = cleanText(value);
+    const m = /^(\d{1,2}):(\d{2})$/.exec(text);
+    if (!m) return '';
+    const h = Number(m[1]);
+    const mm = m[2];
+    if (h < 0 || h > 23) return '';
+    if (mm !== '00' && mm !== '30') return '';
+    return `${String(h).padStart(2, '0')}:${mm}`;
+  }
   function normalizeState(input) {
     const source = input && input.data ? input.data : input;
     const customers = Array.isArray(source?.customers) ? source.customers.map(c => ({
@@ -3316,6 +3340,7 @@
         vehicleId: vehicle.id,
         type: canonicalVisitType(b.type, 'Γενικό Service'),
         date: cleanDate(b.date),
+        time: cleanTime(b.time),
         notes: cleanText(b.notes),
         createdAt: cleanText(b.createdAt) || new Date().toISOString(),
       };
@@ -4361,6 +4386,18 @@
     const ts = document.getElementById('booking-type');
     if (ts) ts.querySelectorAll('option').forEach(o => { o.textContent = visitTypeLabel(o.value); });
 
+    // Populate hour select once (00..23 with empty default)
+    const hourSel = document.getElementById('booking-hour');
+    if (hourSel && hourSel.options.length <= 1) {
+      for (let h = 0; h < 24; h++) {
+        const opt = document.createElement('option');
+        opt.value = String(h).padStart(2, '0');
+        opt.textContent = opt.value;
+        hourSel.appendChild(opt);
+      }
+    }
+    const minSel = document.getElementById('booking-minute');
+
     if (id) {
       const b = state.bookings.find(x => x.id === id);
       if (!b) return;
@@ -4371,11 +4408,16 @@
       document.getElementById('booking-vehicleId').value = b.vehicleId;
       document.getElementById('booking-type').value = b.type;
       document.getElementById('booking-date').value = b.date;
+      const tm = /^(\d{2}):(\d{2})$/.exec(b.time || '');
+      hourSel.value = tm ? tm[1] : '';
+      minSel.value = tm ? tm[2] : '00';
       document.getElementById('booking-notes').value = b.notes || '';
       document.getElementById('booking-createdAt').textContent = b.createdAt ? fmtDate(b.createdAt) : fmtDate(new Date().toISOString());
     } else {
       document.getElementById('booking-modal-title').textContent = t('bookingModal.new');
       document.getElementById('booking-date').value = new Date().toISOString().slice(0, 10);
+      hourSel.value = '';
+      minSel.value = '00';
       document.getElementById('booking-createdAt').textContent = fmtDate(new Date().toISOString());
     }
     openModal('booking-modal');
@@ -4384,11 +4426,15 @@
   document.getElementById('booking-form').addEventListener('submit', async e => {
     e.preventDefault();
     const id = document.getElementById('booking-id').value;
+    const hh = document.getElementById('booking-hour').value;
+    const mm = document.getElementById('booking-minute').value;
+    const time = hh ? `${hh}:${mm || '00'}` : '';
     const data = {
       customerId: document.getElementById('booking-customerId').value,
       vehicleId: document.getElementById('booking-vehicleId').value,
       type: document.getElementById('booking-type').value,
       date: document.getElementById('booking-date').value,
+      time,
       notes: document.getElementById('booking-notes').value.trim(),
     };
     if (!data.customerId) { await showAlert(t('alert.selectCustomer')); return; }
@@ -4493,7 +4539,7 @@
       ? `<button type="button" class="badge badge-link" title="${t('action.viewVehicle')}" data-action="vehicle-link" data-id="${escapeHtml(v.id)}"><strong>${escapeHtml(v.plate)}</strong></button>`
       : '—';
     return `<tr>
-      <td data-label="${t('bookings.th.date')}"><strong>${fmtDate(b.date)}</strong></td>
+      <td data-label="${t('bookings.th.date')}"><span class="cell-value"><strong>${fmtDate(b.date)}</strong>${b.time ? `<span class="muted">🕒 ${escapeHtml(b.time)}</span>` : ''}</span></td>
       <td data-label="${t('bookings.th.customer')}">${customerCell}</td>
       <td data-label="${t('bookings.th.vehicle')}"><span class="cell-value">${plateCell}${v ? `<span class="muted">${escapeHtml(v.brand)} ${escapeHtml(v.model)}</span>` : ''}</span></td>
       <td data-label="${t('bookings.th.type')}"><span class="cell-value"><span class="badge ${badgeCls}">${escapeHtml(visitTypeLabel(b.type))}</span>${notesBtn}</span></td>
@@ -4533,7 +4579,7 @@
             return lv ? lv.date : '';
           }
           case 'date':
-          default: return bk.date || '';
+          default: return `${bk.date || ''} ${bk.time || '99:99'}`;
         }
       };
       return compareValues(get(a), get(b), s.dir);
