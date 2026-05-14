@@ -1609,11 +1609,11 @@
           <table>
             <thead>
               <tr>
-                <th>Ημ/νία</th>
-                <th>Πελάτης</th>
-                <th>Όχημα</th>
-                <th>Τύπος</th>
-                <th>Τελευταία Επίσκεψη</th>
+                <th class="sortable" data-sort="bookings-past:date">Ημ/νία</th>
+                <th class="sortable" data-sort="bookings-past:customer">Πελάτης</th>
+                <th class="sortable" data-sort="bookings-past:vehicle">Όχημα</th>
+                <th class="sortable" data-sort="bookings-past:type">Τύπος</th>
+                <th class="sortable" data-sort="bookings-past:lastVisit">Τελευταία Επίσκεψη</th>
                 <th>Ενέργειες</th>
               </tr>
             </thead>
@@ -1713,10 +1713,10 @@
           <table>
             <thead>
               <tr>
-                <th>Επόμενο Ραντεβού</th>
-                <th>Πελάτης</th>
-                <th>Όχημα</th>
-                <th>Τελευταία Επίσκεψη</th>
+                <th class="sortable" data-sort="archive:dueDate">Επόμενο Ραντεβού</th>
+                <th class="sortable" data-sort="archive:customer">Πελάτης</th>
+                <th class="sortable" data-sort="archive:vehicle">Όχημα</th>
+                <th class="sortable" data-sort="archive:lastVisit">Τελευταία Επίσκεψη</th>
                 <th>Ενέργειες</th>
               </tr>
             </thead>
@@ -3357,7 +3357,9 @@
     vehicles: { key: 'plate', dir: 'asc' },
     visits: { key: 'date', dir: 'desc' },
     bookings: { key: 'date', dir: 'asc' },
+    'bookings-past': { key: 'date', dir: 'desc' },
     appointments: { key: 'dueDate', dir: 'asc' },
+    archive: { key: 'dueDate', dir: 'desc' },
   };
 
   const listYearFilters = {
@@ -3452,7 +3454,9 @@
     else if (view === 'vehicles') renderVehicles();
     else if (view === 'visits') renderVisits();
     else if (view === 'bookings') renderBookings();
+    else if (view === 'bookings-past') renderBookingsPast();
     else if (view === 'appointments') renderAppointments();
+    else if (view === 'archive') renderAppointmentsArchive();
   }
 
   function applySortIndicators(view) {
@@ -4623,6 +4627,7 @@
   function renderBookingsPast() {
     const tbody = document.getElementById('bookings-past-tbody');
     if (!tbody) return;
+    applySortIndicators('bookings-past');
     const today = todayDateString();
     const past = state.bookings.filter(b => (b.date || '') && b.date < today);
 
@@ -4635,15 +4640,7 @@
 
     const searchEl = document.getElementById('search-bookings-past');
     const q = searchEl ? searchEl.value.toLowerCase().trim() : '';
-    // Past list sorts by date descending (most recent first) — the
-    // upcoming list's sortState doesn't apply here.
-    const list = past.filter(b => {
-      if (!q) return true;
-      const c = getCustomer(b.customerId);
-      const v = getVehicle(b.vehicleId);
-      const blob = `${customerName(c)} ${v ? v.plate : ''} ${v ? v.brand : ''} ${v ? v.model : ''} ${b.type} ${b.notes || ''}`.toLowerCase();
-      return blob.includes(q);
-    }).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    const list = filterAndSortBookings(past, q, sortState['bookings-past']);
 
     if (!list.length) {
       tbody.innerHTML = `<tr class="empty-row"><td colspan="6"><div class="empty"><div class="empty-icon">🗂️</div>${t('bookings.pastEmpty')}</div></td></tr>`;
@@ -4813,6 +4810,7 @@
 
   function renderAppointmentsArchive() {
     purgeStaleArchivedAppointments();
+    applySortIndicators('archive');
     const tbody = document.getElementById('appointments-archive-tbody');
     const countEl = document.getElementById('archive-count');
     if (countEl) {
@@ -4822,14 +4820,34 @@
     }
     const searchEl = document.getElementById('search-archive');
     const q = searchEl ? searchEl.value.toLowerCase().trim() : '';
-    const list = [...state.archivedAppointments].sort((a, b) =>
-      String(b.archivedAt).localeCompare(String(a.archivedAt))
-    ).filter(a => {
+    const s = sortState.archive;
+    const dueDateOf = (a) => {
+      if (!a.lastVisitDate) return '';
+      const d = parseLocalDate(a.lastVisitDate);
+      if (!d) return '';
+      d.setMonth(d.getMonth() + (a.months || 12));
+      const m = d.getMonth() + 1, day = d.getDate();
+      return `${d.getFullYear()}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    };
+    const list = state.archivedAppointments.filter(a => {
       if (!q) return true;
       const v = getVehicle(a.vehicleId);
       const c = v ? getCustomer(v.customerId) : null;
       const blob = `${v ? v.plate : ''} ${v ? v.brand + ' ' + v.model : ''} ${customerName(c)} ${c ? c.phone || '' : ''} ${a.type}`.toLowerCase();
       return blob.includes(q);
+    }).sort((a, b) => {
+      const get = (ar) => {
+        const v = getVehicle(ar.vehicleId);
+        const c = v ? getCustomer(v.customerId) : null;
+        switch (s.key) {
+          case 'customer': return customerName(c);
+          case 'vehicle': return v ? `${v.plate} ${v.brand} ${v.model}` : '';
+          case 'lastVisit': return ar.lastVisitDate || '';
+          case 'dueDate':
+          default: return dueDateOf(ar);
+        }
+      };
+      return compareValues(get(a), get(b), s.dir);
     });
     if (!list.length) {
       tbody.innerHTML = `<tr class="empty-row"><td colspan="5"><div class="empty"><div class="empty-icon">🗄️</div>${t('appointments.archiveEmpty')}</div></td></tr>`;
