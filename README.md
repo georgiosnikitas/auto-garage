@@ -6,11 +6,11 @@ A self-contained web application for managing an auto repair garage. Track custo
 
 ## Features
 
-- **Customers** — manage customer records (name, phone, history) with optional notes and `🎤` dictation.
+- **Customers** — manage customer records with optional notes and `🎤` dictation.
 - **Vehicles** — track vehicles linked to customers.
 - **Visits** — log service visits and repair work with optional `🎤` speech-to-text dictation (browser-native, no external server).
-- **Appointments (Ραντεβού)** — schedule upcoming customer appointments (date, customer, vehicle, service type, notes) with separate views for upcoming and past appointments, search, sort, and pagination. A 🛠️ action in the appointments list opens the New Visit modal pre-filled from the appointment (customer, vehicle, service type, date, and notes copied into the visit's extra work) so a booking can be converted to a logged visit in one click.
-- **Reminders** — auto-generated reminders with configurable duration (+3, +6, +12, +24, or +48 months since last service), with archive / restore.
+- **Appointments** — schedule upcoming customer appointments. .
+- **Reminders** — auto-generated reminders with configurable duration, with archive / restore.
 - **Statistics** — aggregated insights with year and month filters: totals, vehicles by make/model, and per-vehicle revenue. 
 - **Local storage** — data persists in browser `localStorage`; no server needed (see [Storage limits](#storage-limits)).
 - **Responsive design** — adapts to desktop, tablet, and mobile screens.
