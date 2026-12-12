@@ -22,7 +22,7 @@ A self-contained web application for managing an auto repair garage. Track custo
 - **Hide amounts** — `👁️` toggle to blur monetary values for over-the-shoulder privacy.
 - **Install as app** — installable PWA, works offline after first load (requires HTTPS).
 - **Data & Privacy** — built-in privacy dialog explaining local-only storage, backup recommendations, and device sharing — no data leaves the browser.
-- **Buy Me a Coffee** — the app is free; a ☕ support link in the overflow menu points to [Buy Me a Coffee](https://buymeacoffee.com/georgiosnikitas/e/536045).
+- **Buy Me a Coffee** — the app is free; a ☕ support link in the overflow menu points to [Buy Me a Coffee](https://buymeacoffee.com/georgiosnikitas).
 
 ## Project Structure
 
@@ -128,5 +128,5 @@ The UI supports **Greek (el)** and **English (en)**.
 
 ## Support
 
-Auto Garage is free to use — there is no license key or activation. If you find it useful, you can support development via [Buy Me a Coffee](https://buymeacoffee.com/georgiosnikitas/e/536045) (also linked from **More → Buy Me a Coffee** in the app).
+Auto Garage is free to use — there is no license key or activation. If you find it useful, you can support development via [Buy Me a Coffee](https://buymeacoffee.com/georgiosnikitas) (also linked from **More → Buy Me a Coffee** in the app).
 
