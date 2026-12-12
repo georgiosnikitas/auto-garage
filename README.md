@@ -37,6 +37,7 @@ A self-contained web application for managing an auto repair garage. Track custo
 | [_headers](_headers) | HTTP headers (cache + security). |
 | [_redirects](_redirects) | URL redirects (e.g. `/` → the app). |
 | [wrangler.toml](wrangler.toml) | Cloudflare Workers / Static Assets config. |
+| [LICENSE](LICENSE) | MIT License. |
 
 ## Deploying to Cloudflare Workers Builds
 
