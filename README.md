@@ -22,9 +22,8 @@ A self-contained web application for managing an auto repair garage. Track custo
 - **Hide amounts** — `👁️` toggle to blur monetary values for over-the-shoulder privacy.
 - **Install as app** — installable PWA, works offline after first load (requires HTTPS).
 - **Data & Privacy** — built-in privacy dialog explaining local-only storage, backup recommendations, and device sharing — no data leaves the browser.
-- **Buy Me a Coffee** — optional support link in the overflow menu (set `LICENSE_CONFIG.purchaseUrlAlt` in [auto-garage.html](auto-garage.html)).
-- **License management** — optional Lemon Squeezy license-key gate with hard-block UI, demo mode, device deactivation, and key management (see [Selling licenses](#selling-licenses-optional)).
-  
+- **Buy Me a Coffee** — the app is free; a ☕ support link in the overflow menu points to [Buy Me a Coffee](https://buymeacoffee.com/georgiosnikitas/e/536045).
+
 ## Project Structure
 
 | File | Purpose |
@@ -127,61 +126,7 @@ especially before clearing browser data.
 
 The UI supports **Greek (el)** and **English (en)**.
 
-## Selling licenses (optional)
+## Support
 
-The app ships with a built-in **license-key gate** that integrates with [Lemon Squeezy](https://www.lemonsqueezy.com/)'s public license API — no backend required. Lemon Squeezy is the merchant of record, so it handles EU/Greek VAT for you.
+Auto Garage is free to use — there is no license key or activation. If you find it useful, you can support development via [Buy Me a Coffee](https://buymeacoffee.com/georgiosnikitas/e/536045) (also linked from **More → Buy Me a Coffee** in the app).
 
-The gate is controlled by the `LICENSE_CONFIG` block in [auto-garage.html](auto-garage.html). Set `enabled: false` to disable it entirely (the app then runs without any activation prompt).
-
-### One-time setup
-
-1. **Create the product** on Lemon Squeezy:
-   - Pricing: One-time payment (or subscription).
-   - Toggle **License keys** ON in the product settings.
-   - Set activation limit (e.g. `1` for "one device per license") and expiration policy.
-   - Publish and copy the product's **numeric ID** + the public **buy URL**.
-
-2. **Configure the gate** in [auto-garage.html](auto-garage.html). Find `LICENSE_CONFIG` near the top of the `<script>` and set:
-   ```js
-   const LICENSE_CONFIG = {
-     enabled: true,
-     apiBase: 'https://api.lemonsqueezy.com/v1/licenses',
-     productId: '1027620',                                                       // your numeric product id
-     purchaseUrl: 'https://georgiosnikitas.lemonsqueezy.com/buy/1611889',         // public buy URL
-     offlineGraceDays: 14,
-     allowDemo: true,                                                          // show "Try with samples (Demo)" button
-   };
-   ```
-
-3. Commit & push — Cloudflare Workers Builds will redeploy automatically.
-
-### How it works
-
-- On first launch, a non-dismissible overlay asks for a license key. The app UI behind the overlay is fully removed from the DOM (`display: none`) — there is no way to interact with the app without activating or entering Demo mode.
-- The key is **activated** against Lemon Squeezy (`POST /v1/licenses/activate`), binding it to this device.
-- The key + instance ID are saved in `localStorage` and re-validated in the background on every launch.
-- Works offline for `offlineGraceDays` between successful validations.
-- Users can move to another device via **Deactivate from this device** in the gate (🔑 button in the header).
-
-### Demo mode (optional)
-
-When `allowDemo: true`, the activation overlay shows a **"Try with samples (Demo)"** button:
-
-- Data source depends on how the page is served:
-  - **`http(s)`** — fetches the bundled sample dataset for the selected language ([sample-data-el.json](sample-data-el.json) / [sample-data-en.json](sample-data-en.json)).
-  - **`file://`** — `fetch` is unavailable, so the app falls back to a small synthetic dataset for the selected language generated in-memory by `buildSyntheticDemoData()` in [auto-garage.html](auto-garage.html), so Demo still works when the file is opened directly.
-- A persistent banner at the top of the app indicates Demo mode and offers a buy link.
-- **Read-only-ish:** the user can browse, search, sort, edit existing records, archive / restore appointments, and export the dataset. Creating new customers / vehicles / visits, deleting records, and importing data are blocked with a notification prompting to purchase a license.
-- Demo state persists across reloads via the `autoGarageDemoMode` `localStorage` flag.
-- On a successful license activation from Demo mode, **all demo data is wiped** so the new licensee starts with a clean slate.
-
-Set `allowDemo: false` to remove the Demo button entirely.
-
-### Disabling the gate
-
-Set `LICENSE_CONFIG.enabled = false` to ship the app without any activation prompt. The app boots immediately, all features are unlocked, and any leftover demo state from a previous session (banner, dimmed buttons, `autoGarageDemoMode` flag) is automatically cleared on next load.
-
-### Caveats
-
-- This is a **deterrent**, not DRM. The app is shipped as static HTML — a determined user can extract and run it. Acceptable for honor-system / B2B sales.
-- For piracy-resistant licensing or recurring subscriptions, gate the HTML download itself by adding a Worker handler in [wrangler.toml](wrangler.toml) (`main = "src/index.js"`) that validates the license server-side before serving [auto-garage.html](auto-garage.html).

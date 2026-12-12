@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://api.lemonsqueezy.com; manifest-src 'self' data:; base-uri 'none'; form-action 'self';" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; manifest-src 'self' data:; base-uri 'none'; form-action 'self';" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Auto Garage — Garage Management System</title>
 <meta name="theme-color" content="#6366f1" />
@@ -1079,159 +1079,7 @@
     .stats-grid { grid-template-columns: 1fr 1fr; }
   }
 
-  /* ========== LICENSE GATE ========== */
-  .license-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 2000;
-    background: var(--overlay);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    animation: fadeIn 0.2s;
-  }
-  .license-overlay[hidden] { display: none; }
-  /* Hard-block the app while the license overlay is up: the UI is
-     fully removed from the layout so it cannot be interacted with,
-     not just blurred. */
-  body.license-locked > header,
-  body.license-locked > main,
-  body.license-locked > .modal-overlay:not(#dialog-modal) {
-    display: none !important;
-  }
-  .license-card {
-    background: var(--card-solid);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 32px 28px;
-    max-width: 440px;
-    width: 100%;
-    box-shadow: var(--modal-shadow);
-    text-align: center;
-  }
-  .license-icon {
-    width: 64px;
-    height: 64px;
-    margin: 0 auto 12px;
-    border-radius: 16px;
-    background: var(--accent-grad);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 2rem;
-    box-shadow: 0 4px 14px rgba(139, 92, 246, 0.4);
-  }
-  .license-card h2 { margin: 0 0 8px; font-size: 1.4rem; }
-  .license-sub { color: var(--muted); margin: 0 0 20px; font-size: 0.95rem; }
-  .license-lang-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px;
-    margin: 0 0 18px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--bg);
-  }
-  .license-lang-toggle button {
-    padding: 0 14px;
-    height: 32px;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--muted);
-    font: inherit;
-    font-size: 0.85rem;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .license-lang-toggle button.active {
-    background: var(--accent);
-    color: #fff;
-    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.25);
-  }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-  #license-form { display: flex; flex-direction: column; gap: 12px; }
-  #license-form[hidden] { display: none; }
-  #license-key-input {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    text-align: center;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-  .license-error {
-    color: var(--danger);
-    font-size: 0.9rem;
-    margin: 12px 0 0;
-    background: rgba(239, 68, 68, 0.1);
-    border: 1px solid rgba(239, 68, 68, 0.25);
-    border-radius: 8px;
-    padding: 8px 12px;
-  }
-  .license-meta { color: var(--muted); font-size: 0.85rem; margin: 16px 0 0; }
-  .license-meta a { color: var(--accent); font-weight: 600; }
-  .license-link-btn {
-    background: none;
-    border: none;
-    color: var(--muted);
-    text-decoration: underline;
-    cursor: pointer;
-    padding: 0;
-    font: inherit;
-  }
-  .license-link-btn:hover { color: var(--danger); }
-
-  /* ========== DEMO BANNER ========== */
-  .demo-banner {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 200;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    padding: 10px 16px;
-    background: linear-gradient(90deg, #f59e0b, #ec4899);
-    color: #fff;
-    font-size: 0.9rem;
-    font-weight: 600;
-    text-align: center;
-    box-shadow: 0 -2px 8px rgba(0,0,0,0.2);
-    flex-wrap: wrap;
-  }
-  body.demo-mode main { padding-bottom: 80px; }
-  .demo-banner[hidden] { display: none; }
-  .demo-banner a { color: #fff; text-decoration: underline; }
-  .demo-banner button {
-    background: rgba(255,255,255,0.2);
-    border: 1px solid rgba(255,255,255,0.4);
-    color: #fff;
-    padding: 4px 12px;
-    border-radius: 8px;
-    cursor: pointer;
-    font: inherit;
-    font-weight: 600;
-  }
-  .demo-banner button:hover { background: rgba(255,255,255,0.3); }
-  body.demo-mode [data-action="new-customer"],
-  body.demo-mode [data-action="new-vehicle"],
-  body.demo-mode [data-action="new-visit"],
-  body.demo-mode [data-action="new-booking"],
-  body.demo-mode [data-action="convert-booking-to-visit"],
-  body.demo-mode #import-btn,
-  body.demo-mode [data-action="delete-customer"],
-  body.demo-mode [data-action="delete-vehicle"],
-  body.demo-mode [data-action="delete-visit"],
-  body.demo-mode [data-action="delete-booking"] {
-    opacity: 0.5;
-    cursor: not-allowed !important;
-  }
 
   /* ========== TOAST ========== */
   .toast-stack {
@@ -1269,38 +1117,6 @@
 <body>
 
 <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
-
-<!-- License gate (hidden by default; shown when LICENSE_CONFIG.enabled and not activated) -->
-<div class="license-overlay" id="license-overlay" role="dialog" aria-modal="true" aria-labelledby="license-title" aria-describedby="license-subtitle" hidden>
-  <div class="license-card">
-    <div class="license-icon">🔐</div>
-    <h2 id="license-title">Ενεργοποίηση Άδειας</h2>
-    <p class="license-sub" id="license-subtitle">Εισάγετε τον κωδικό άδειας για να συνεχίσετε.</p>
-    <fieldset class="license-lang-toggle" id="license-lang-toggle" aria-label="Language">
-      <legend class="sr-only">Language</legend>
-      <button type="button" id="license-lang-en" data-lang="en" class="active" aria-pressed="true">🇬🇧 English</button>
-      <button type="button" id="license-lang-el" data-lang="el" aria-pressed="false">🇬🇷 Ελληνικά</button>
-    </fieldset>
-    <div id="license-info" hidden>
-      <p id="license-info-status" style="margin: 0 0 12px; display: inline-block; padding: 4px 14px; border-radius: 999px; font-size: 0.9rem; font-weight: 600; background: var(--badge-emerald-bg); color: var(--badge-emerald-fg);">✓ Active</p>
-      <p class="license-meta" style="margin: 0 0 6px;"><strong>Κάτοχος:</strong> <span id="license-info-customer">—</span></p>
-      <p class="license-meta" style="margin: 0 0 6px;"><strong>Κλειδί:</strong> <code id="license-info-key"></code></p>
-      <p class="license-meta" style="margin: 0 0 16px;"><strong>Τελευταία επαλήθευση:</strong> <span id="license-info-validated">—</span></p>
-    </div>
-    <form id="license-form">
-      <input type="text" id="license-key-input" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" required />
-      <button type="submit" class="btn btn-primary" id="license-submit">Ενεργοποίηση</button>
-    </form>
-    <button type="button" class="btn btn-primary" id="license-deactivate-btn" style="width: 100%; justify-content: center; background: var(--danger); border-color: var(--danger); color: #fff;" hidden>Απενεργοποίηση από αυτή τη συσκευή</button>
-    <button type="button" class="btn btn-secondary" id="license-close-btn" style="width: 100%; justify-content: center; margin-top: 8px;" hidden>Κλείσιμο</button>
-    <button type="button" class="btn btn-secondary" id="license-demo-btn" style="width: 100%; justify-content: center; margin-top: 8px;" hidden>Δοκιμή με δείγματα (Demo)</button>
-    <p class="license-error" id="license-error" hidden></p>
-    <p class="license-meta" id="license-orders-row" style="margin-top: 12px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--badge-indigo-bg); font-size: 0.9rem; color: var(--text); text-align: center;">🔗 <span id="license-orders-text">Restore or manage your licenses</span> <a href="https://app.lemonsqueezy.com/my-orders/login" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:600; text-decoration:underline;" id="license-orders-link">here</a></p>
-    <p class="license-meta" id="license-buy-row">
-      <span id="license-buy-prefix">Δεν έχετε άδεια; </span><a id="license-buy-link" href="#" target="_blank" rel="noopener noreferrer">Αγορά άδειας</a>
-    </p>
-  </div>
-</div>
 
 <header>
   <div class="logo">
@@ -1360,11 +1176,7 @@
           <span class="overflow-icon">🛡️</span>
           <span class="overflow-label">Data &amp; Privacy</span>
         </button>
-        <button class="overflow-item" id="license-manage-btn" role="menuitem" hidden>
-          <span class="overflow-icon">🔑</span>
-          <span class="overflow-label">Διαχείριση άδειας</span>
-        </button>
-        <a class="overflow-item" id="support-buy-link" role="menuitem" href="#" target="_blank" rel="noopener noreferrer" hidden>
+        <a class="overflow-item" id="support-buy-link" role="menuitem" href="https://buymeacoffee.com/georgiosnikitas/e/536045" target="_blank" rel="noopener noreferrer">
           <span class="overflow-icon">☕</span>
           <span class="overflow-label" id="support-buy-label">Buy Me a Coffee</span>
         </a>
@@ -1410,12 +1222,6 @@
         </p>
       </details>
 
-      <details open style="margin-bottom:12px;border:1px solid var(--border);border-radius:10px;padding:10px 14px;">
-        <summary style="cursor:pointer;font-weight:600;">🔑 <span id="privacy-license-title">License &amp; devices</span></summary>
-        <p style="margin:10px 0 4px;color:var(--muted);font-size:0.9rem;line-height:1.7;" id="privacy-license-text">
-          Your license can be activated on up to <strong>2 devices</strong>. Keep the email you received with your license — it contains a link to your order in the store where you can <strong>deactivate the license from devices you no longer use</strong>, freeing up a slot for a new device. You can also see your orders <a href="https://app.lemonsqueezy.com/my-orders/login" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">here</a>.
-        </p>
-      </details>
 
     </div>
     <div class="modal-footer">
@@ -2086,13 +1892,6 @@
   </div>
 </div>
 
-<!-- Demo banner (footer; shown only in demo mode) -->
-<div class="demo-banner" id="demo-banner" hidden>
-  <span>⚠️ Λειτουργία Demo — δεν μπορείτε να αποθηκεύσετε αλλαγές.</span>
-  <a id="demo-banner-buy" href="#" target="_blank" rel="noopener noreferrer">Αγορά άδειας</a>
-  <button type="button" id="demo-banner-activate">Έχω κωδικό άδειας</button>
-</div>
-
 <script>
   'use strict';
 
@@ -2105,8 +1904,8 @@
       'nav.customers':'Customers','nav.vehicles':'Vehicles','nav.bookings':'Appointments','nav.visits':'Visits','nav.appointments':'Reminders','nav.reports':'Statistics','nav.more':'More',
       'menu.themeDark':'Dark theme','menu.themeLight':'Light theme','menu.blurHide':'Hide amounts','menu.blurShow':'Show amounts',
       'menu.export':'Export data','menu.import':'Import data','menu.sampleData':'Load sample data','menu.clearData':'Delete all data',
-      'menu.install':'Install app','menu.license':'Manage license','menu.language':'🇬🇧 → 🇬🇷','menu.privacy':'Data & Privacy',
-      'privacy.title':'🛡️ Data & Privacy','privacy.storageTitle':'Local storage only','privacy.storageText':'All your data (customers, vehicles, visits) are stored <strong>only on this device</strong>, inside your browser\'s local storage. Nothing is sent to or saved on any external server.','privacy.backupTitle':'Backups','privacy.backupText':'It is good practice to regularly keep a backup of your data, so you can restore them if needed.','privacy.sharingTitle':'Sharing between devices','privacy.sharingText':'The exported file also lets you <strong>share data between devices</strong>.','privacy.clearTitle':'Browser data','privacy.clearText':'If you clear your browser\'s data, <strong>all app data will be permanently erased</strong>. To protect yourself, regularly ⬇️ <strong>export your data</strong> from the menu and keep the file safe. You can restore it at any time using ⬆️ <strong>import data</strong>.','privacy.licenseTitle':'License & devices','privacy.licenseText':'Your license can be activated on up to <strong>2 devices</strong>. You can <strong>restore your license key</strong> and <strong>deactivate devices</strong> you no longer use from your <a href="https://app.lemonsqueezy.com/my-orders/login" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">orders page</a>.','privacy.close':'Close',
+      'menu.install':'Install app','menu.language':'🇬🇧 → 🇬🇷','menu.privacy':'Data & Privacy',
+      'privacy.title':'🛡️ Data & Privacy','privacy.storageTitle':'Local storage only','privacy.storageText':'All your data (customers, vehicles, visits) are stored <strong>only on this device</strong>, inside your browser\'s local storage. Nothing is sent to or saved on any external server.','privacy.backupTitle':'Backups','privacy.backupText':'It is good practice to regularly keep a backup of your data, so you can restore them if needed.','privacy.sharingTitle':'Sharing between devices','privacy.sharingText':'The exported file also lets you <strong>share data between devices</strong>.','privacy.clearTitle':'Browser data','privacy.clearText':'If you clear your browser\'s data, <strong>all app data will be permanently erased</strong>. To protect yourself, regularly ⬇️ <strong>export your data</strong> from the menu and keep the file safe. You can restore it at any time using ⬆️ <strong>import data</strong>.','privacy.close':'Close',
       'customers.title':'Customers','customers.subtitle':'Manage garage customers','customers.new':'＋ New Customer',
       'customers.search':'🔍 Search by name, surname or phone...','customers.empty':'No customers found',
       'customers.th.lastName':'Last Name','customers.th.firstName':'First Name','customers.th.phone':'Mobile',
@@ -2183,32 +1982,16 @@
       'toast.dataCleared':'All data deleted.','toast.archived':'📦 Appointment archived.',
       'toast.unarchived':'📬 Appointment restored.','toast.installed':'📦 App installed successfully!',
       'toast.alreadyInstalled':'✅ The app is already installed on this device.','toast.useManualInstall':'👆 Use the manual instructions below to install.',
-      'toast.licenseActivated':'✅ License activated successfully.','toast.licenseDeactivated':'✅ License deactivated from this device.',
       'toast.saveFailed':'Failed to save to local storage: ',
-      'toast.demoBlocked':'This action is not available in Demo mode. Purchase a license to use all features.',
       'confirm.deleteCustomerSimple':'Delete customer?','confirm.deleteVehicleSimple':'Delete vehicle?',
       'confirm.deleteVisit':'Delete visit?','confirm.importReplace':'Import will replace all current data. Continue?',
       'confirm.sampleReplace':'Loading sample data will replace all current data. Continue?',
       'confirm.clearAll':'Delete all data? This action cannot be undone.',
-      'confirm.deactivateLicense':'Deactivate license from this device?',
       'alert.addCustomerFirst':'Please add a customer first.','alert.addVehicleFirst':'Please add a vehicle first.',
       'alert.selectCustomer':'Select a customer.','alert.selectVehicle':'Select a vehicle.',
       'alert.importInvalid':'Invalid file: missing customers/vehicles/visits fields.',
       'alert.importSuccess':'Import completed successfully.','alert.importError':'JSON read error: ',
-      'license.activateTitle':'License Activation','license.activateSub':'Enter your license key to continue.',
-      'license.owner':'Owner:','license.key':'Key:','license.lastValidated':'Last verification:',
-      'license.activate':'Activate','license.close':'Close','license.demo':'Try with samples (Demo)',
-      'license.language':'Language','license.english':'English','license.greek':'Greek',
-      'license.noBuy':"Don't have a license? ",'license.buy':'Buy license',
-      'license.deactivate':'Deactivate from this device','license.manageTitle':'Manage License',
-      'license.ordersText':'Restore or manage your licenses','license.ordersLink':'here',
-      'license.manageSub':'License is active on this device.','license.statusActive':'✓ Active','license.verifying':'Verifying…',
-      'license.invalidKey':'Invalid license key.','license.notFound':'License key not found. Please check and try again.','license.limitReached':'This license key has reached the activation limit. Deactivate a device from your orders to free up a slot.','license.wrongProduct':'Key does not match this product.',
-      'license.activationError':'Activation error.','license.noLongerValid':'License is no longer valid.',
-      'license.connectForVerify':'Please connect to the internet for license verification.',
-      'license.storedMismatch':'Stored license does not match this product. Please enter a valid key.',
-      'license.manageBtnActive':'Manage license','license.manageBtnInactive':'Activate / Buy license','license.loading':'Loading…',
-      'demo.banner':'⚠️ Demo Mode — you cannot save changes.','demo.buyLicense':'Buy license','demo.haveKey':'I have a license key',
+      'menu.loading':'Loading…',
       'install.title':'📲 Install app',
       'install.desc':'Install Auto Garage as an app for quick access from your desktop or mobile home screen — <strong>works offline too</strong>.',
       'install.promptTitle':'Instant installation available','install.promptDesc':'Click the button below to install the app.',
@@ -2243,8 +2026,8 @@
       'nav.customers':'Πελάτες','nav.vehicles':'Οχήματα','nav.bookings':'Ραντεβού','nav.visits':'Επισκέψεις','nav.appointments':'Υπενθυμίσεις','nav.reports':'Στατιστικά','nav.more':'Περισσότερα',
       'menu.themeDark':'Σκούρο θέμα','menu.themeLight':'Φωτεινό θέμα','menu.blurHide':'Απόκρυψη ποσών','menu.blurShow':'Εμφάνιση ποσών',
       'menu.export':'Εξαγωγή δεδομένων','menu.import':'Εισαγωγή δεδομένων','menu.sampleData':'Φόρτωση δεδομένων δείγματος',
-      'menu.clearData':'Διαγραφή όλων των δεδομένων','menu.install':'Εγκατάσταση εφαρμογής','menu.license':'Διαχείριση άδειας','menu.language':'🇬🇷 → 🇬🇧','menu.privacy':'Δεδομένα & Απόρρητο',
-      'privacy.title':'🛡️ Δεδομένα & Απόρρητο','privacy.storageTitle':'Τοπική αποθήκευση μόνο','privacy.storageText':'Όλα τα δεδομένα σας (πελάτες, οχήματα, επισκέψεις) αποθηκεύονται <strong>μόνο σε αυτή τη συσκευή</strong>, στην τοπική μνήμη του browser σας. Τίποτα δεν αποστέλλεται ούτε αποθηκεύεται σε κάποιον εξωτερικό server.','privacy.backupTitle':'Αντίγραφα ασφαλείας','privacy.backupText':'Είναι καλή πρακτική να κρατάτε τακτικά αντίγραφο ασφαλείας των δεδομένων σας, ώστε να μπορείτε να τα επαναφέρετε αν χρειαστεί.','privacy.sharingTitle':'Κοινή χρήση μεταξύ συσκευών','privacy.sharingText':'Το εξαγόμενο αρχείο σας επιτρέπει επίσης να <strong>μοιράζεστε δεδομένα μεταξύ συσκευών</strong>.','privacy.clearTitle':'Δεδομένα browser','privacy.clearText':'Αν διαγράψετε τα δεδομένα του browser σας, <strong>όλα τα δεδομένα της εφαρμογής θα διαγραφούν οριστικά</strong>. Για να προστατευτείτε, κάνετε τακτικά ⬇️ <strong>εξαγωγή δεδομένων</strong> από το μενού και κρατήστε το αρχείο σε ασφαλές μέρος. Μπορείτε να τα επαναφέρετε ανά πάσα στιγμή με ⬆️ <strong>εισαγωγή δεδομένων</strong>.','privacy.licenseTitle':'Άδεια & συσκευές','privacy.licenseText':'Η άδειά σας μπορεί να ενεργοποιηθεί σε έως <strong>2 συσκευές</strong>. Μπορείτε να <strong>ανακτήσετε τον κωδικό άδειας</strong> και να <strong>απενεργοποιήσετε συσκευές</strong> που δεν χρησιμοποιείτε πλέον από τη <a href="https://app.lemonsqueezy.com/my-orders/login" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">σελίδα παραγγελιών</a> σας.','privacy.close':'Κλείσιμο',
+      'menu.clearData':'Διαγραφή όλων των δεδομένων','menu.install':'Εγκατάσταση εφαρμογής','menu.language':'🇬🇷 → 🇬🇧','menu.privacy':'Δεδομένα & Απόρρητο',
+      'privacy.title':'🛡️ Δεδομένα & Απόρρητο','privacy.storageTitle':'Τοπική αποθήκευση μόνο','privacy.storageText':'Όλα τα δεδομένα σας (πελάτες, οχήματα, επισκέψεις) αποθηκεύονται <strong>μόνο σε αυτή τη συσκευή</strong>, στην τοπική μνήμη του browser σας. Τίποτα δεν αποστέλλεται ούτε αποθηκεύεται σε κάποιον εξωτερικό server.','privacy.backupTitle':'Αντίγραφα ασφαλείας','privacy.backupText':'Είναι καλή πρακτική να κρατάτε τακτικά αντίγραφο ασφαλείας των δεδομένων σας, ώστε να μπορείτε να τα επαναφέρετε αν χρειαστεί.','privacy.sharingTitle':'Κοινή χρήση μεταξύ συσκευών','privacy.sharingText':'Το εξαγόμενο αρχείο σας επιτρέπει επίσης να <strong>μοιράζεστε δεδομένα μεταξύ συσκευών</strong>.','privacy.clearTitle':'Δεδομένα browser','privacy.clearText':'Αν διαγράψετε τα δεδομένα του browser σας, <strong>όλα τα δεδομένα της εφαρμογής θα διαγραφούν οριστικά</strong>. Για να προστατευτείτε, κάνετε τακτικά ⬇️ <strong>εξαγωγή δεδομένων</strong> από το μενού και κρατήστε το αρχείο σε ασφαλές μέρος. Μπορείτε να τα επαναφέρετε ανά πάσα στιγμή με ⬆️ <strong>εισαγωγή δεδομένων</strong>.','privacy.close':'Κλείσιμο',
       'customers.title':'Πελάτες','customers.subtitle':'Διαχείριση των πελατών του συνεργείου','customers.new':'＋ Νέος Πελάτης',
       'customers.search':'🔍 Αναζήτηση με όνομα, επίθετο ή τηλέφωνο...','customers.empty':'Δεν βρέθηκαν πελάτες',
       'customers.th.lastName':'Επίθετο','customers.th.firstName':'Όνομα','customers.th.phone':'Κινητό',
@@ -2321,32 +2104,16 @@
       'toast.dataCleared':'Όλα τα δεδομένα διαγράφηκαν.','toast.archived':'📦 Το ραντεβού αρχειοθετήθηκε.',
       'toast.unarchived':'📬 Το ραντεβού επαναφέρθηκε.','toast.installed':'📦 Η εφαρμογή εγκαταστάθηκε επιτυχώς!',
       'toast.alreadyInstalled':'✅ Η εφαρμογή είναι ήδη εγκατεστημένη σε αυτή τη συσκευή.','toast.useManualInstall':'👆 Χρησιμοποιήστε τις χειροκίνητες οδηγίες παρακάτω για εγκατάσταση.',
-      'toast.licenseActivated':'✅ Η άδεια ενεργοποιήθηκε επιτυχώς.','toast.licenseDeactivated':'✅ Η άδεια απενεργοποιήθηκε από αυτή τη συσκευή.',
       'toast.saveFailed':'Αποτυχία αποθήκευσης στον τοπικό χώρο: ',
-      'toast.demoBlocked':'Αυτή η ενέργεια δεν είναι διαθέσιμη στη λειτουργία Demo. Αγοράστε άδεια για να χρησιμοποιήσετε όλες τις λειτουργίες.',
       'confirm.deleteCustomerSimple':'Διαγραφή πελάτη;','confirm.deleteVehicleSimple':'Διαγραφή οχήματος;',
       'confirm.deleteVisit':'Διαγραφή επίσκεψης;','confirm.importReplace':'Η εισαγωγή θα αντικαταστήσει όλα τα τρέχοντα δεδομένα. Συνέχεια;',
       'confirm.sampleReplace':'Η φόρτωση δεδομένων δείγματος θα αντικαταστήσει όλα τα τρέχοντα δεδομένα. Συνέχεια;',
       'confirm.clearAll':'Διαγραφή όλων των δεδομένων; Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.',
-      'confirm.deactivateLicense':'Απενεργοποίηση άδειας από αυτή τη συσκευή;',
       'alert.addCustomerFirst':'Παρακαλώ προσθέστε πρώτα έναν πελάτη.','alert.addVehicleFirst':'Παρακαλώ προσθέστε πρώτα ένα όχημα.',
       'alert.selectCustomer':'Επιλέξτε πελάτη.','alert.selectVehicle':'Επιλέξτε όχημα.',
       'alert.importInvalid':'Μη έγκυρο αρχείο: λείπουν τα πεδία customers/vehicles/visits.',
       'alert.importSuccess':'Η εισαγωγή ολοκληρώθηκε επιτυχώς.','alert.importError':'Σφάλμα ανάγνωσης JSON: ',
-      'license.activateTitle':'Ενεργοποίηση Άδειας','license.activateSub':'Εισάγετε τον κωδικό άδειας για να συνεχίσετε.',
-      'license.owner':'Κάτοχος:','license.key':'Κλειδί:','license.lastValidated':'Τελευταία επαλήθευση:',
-      'license.activate':'Ενεργοποίηση','license.close':'Κλείσιμο','license.demo':'Δοκιμή με δείγματα (Demo)',
-      'license.language':'Γλώσσα','license.english':'Αγγλικά','license.greek':'Ελληνικά',
-      'license.noBuy':'Δεν έχετε άδεια; ','license.buy':'Αγορά άδειας',
-      'license.deactivate':'Απενεργοποίηση από αυτή τη συσκευή','license.manageTitle':'Διαχείριση Άδειας',
-      'license.ordersText':'Επαναφορά ή διαχείριση των αδειών σας','license.ordersLink':'εδώ',
-      'license.manageSub':'Η άδεια είναι ενεργή σε αυτή τη συσκευή.','license.statusActive':'✓ Ενεργή','license.verifying':'Επαλήθευση…',
-      'license.invalidKey':'Άκυρος κωδικός άδειας.','license.notFound':'Ο κωδικός άδειας δεν βρέθηκε. Ελέγξτε και δοκιμάστε ξανά.','license.limitReached':'Αυτός ο κωδικός άδειας έχει φτάσει το όριο ενεργοποιήσεων. Απενεργοποιήστε μια συσκευή από τις παραγγελίες σας για να ελευθερώσετε θέση.','license.wrongProduct':'Ο κωδικός δεν αντιστοιχεί σε αυτό το προϊόν.',
-      'license.activationError':'Σφάλμα ενεργοποίησης.','license.noLongerValid':'Η άδεια δεν είναι πλέον έγκυρη.',
-      'license.connectForVerify':'Παρακαλώ συνδεθείτε στο διαδίκτυο για επαλήθευση της άδειας.',
-      'license.storedMismatch':'Η αποθηκευμένη άδεια δεν αντιστοιχεί σε αυτό το προϊόν. Παρακαλώ εισάγετε έγκυρο κωδικό.',
-      'license.manageBtnActive':'Διαχείριση άδειας','license.manageBtnInactive':'Ενεργοποίηση / Αγορά άδειας','license.loading':'Φόρτωση…',
-      'demo.banner':'⚠️ Λειτουργία Demo — δεν μπορείτε να αποθηκεύσετε αλλαγές.','demo.buyLicense':'Αγορά άδειας','demo.haveKey':'Έχω κωδικό άδειας',
+      'menu.loading':'Φόρτωση…',
       'install.title':'📲 Εγκατάσταση εφαρμογής',
       'install.desc':'Εγκαταστήστε το Auto Garage ως εφαρμογή για γρήγορη πρόσβαση από την επιφάνεια εργασίας ή την αρχική οθόνη του κινητού σας — <strong>λειτουργεί και χωρίς σύνδεση στο internet</strong>.',
       'install.promptTitle':'Άμεση εγκατάσταση διαθέσιμη','install.promptDesc':'Πατήστε το κουμπί παρακάτω για να εγκαταστήσετε την εφαρμογή.',
@@ -2405,7 +2172,7 @@
     _qa('.nav-btn[data-view]').forEach(b => { const l = b.querySelector('.nav-label'); if (l) l.textContent = ' ' + t('nav.' + b.dataset.view); });
     const mt = document.getElementById('overflow-toggle');
     if (mt) { const l = mt.querySelector('.nav-label'); if (l) l.textContent = ' ' + t('nav.more'); mt.title = t('nav.more'); mt.setAttribute('aria-label', t('nav.more')); }
-    [['export-btn','menu.export'],['import-btn','menu.import'],['sample-data-btn','menu.sampleData'],['clear-data-btn','menu.clearData'],['privacy-info-btn','menu.privacy'],['install-btn','menu.install'],['license-manage-btn','menu.license']].forEach(([id,k])=>{
+    [['export-btn','menu.export'],['import-btn','menu.import'],['sample-data-btn','menu.sampleData'],['clear-data-btn','menu.clearData'],['privacy-info-btn','menu.privacy'],['install-btn','menu.install']].forEach(([id,k])=>{
       const el=document.getElementById(id); if(el){const l=el.querySelector('.overflow-label'); if(l) l.textContent=t(k);}
     });
     const ll = document.getElementById('lang-toggle-label'); if (ll) ll.textContent = t('menu.language');
@@ -2462,8 +2229,6 @@
     const pshtx = document.getElementById('privacy-sharing-text'); if(pshtx) pshtx.innerHTML = t('privacy.sharingText');
     const pct = document.getElementById('privacy-clear-title'); if(pct) pct.textContent = t('privacy.clearTitle');
     const pctx = document.getElementById('privacy-clear-text'); if(pctx) pctx.innerHTML = t('privacy.clearText');
-    const plt = document.getElementById('privacy-license-title'); if(plt) plt.textContent = t('privacy.licenseTitle');
-    const pltx = document.getElementById('privacy-license-text'); if(pltx) pltx.innerHTML = t('privacy.licenseText');
     const pcb = document.getElementById('privacy-close-btn'); if(pcb) pcb.textContent = t('privacy.close');
     const imt = document.getElementById('install-modal-title'); if(imt) imt.textContent = t('install.title');
     const imd = _q('#install-modal .modal-body > p:first-of-type'); if(imd) imd.innerHTML = t('install.desc');
@@ -2476,8 +2241,6 @@
     });
     const inp = _q('#install-modal .modal-body > p:last-of-type'); if(inp && inp.querySelector('code')) inp.innerHTML = t('install.note');
     const icb = _q('#install-modal .modal-footer .btn'); if(icb) icb.textContent = t('install.close');
-    const dbs = _q('#demo-banner > span'); if(dbs) dbs.textContent = t('demo.banner');
-    const dba = document.getElementById('demo-banner-activate'); if(dba) dba.textContent = t('demo.haveKey');
     const sst = document.getElementById('scanner-status'); if(sst) sst.textContent = t('scanner.aim');
     const scb = document.getElementById('scanner-capture-btn'); if(scb) scb.textContent = t('scanner.capture');
     const scf = document.getElementById('scanner-confirm-btn'); if(scf) scf.textContent = t('scanner.confirm');
@@ -2525,38 +2288,6 @@
     const bsv = _q('#booking-modal .modal-footer .btn-primary'); if(bsv) bsv.textContent = t('bookingModal.save');
     const bts = document.getElementById('booking-type');
     if(bts) bts.querySelectorAll('option').forEach(o=>{ o.textContent = visitTypeLabel(o.value); });
-    const lis = document.getElementById('license-submit'); if(lis) lis.textContent = t('license.activate');
-    const lic = document.getElementById('license-close-btn'); if(lic) lic.textContent = t('license.close');
-    const lid = document.getElementById('license-demo-btn'); if(lid) lid.textContent = t('license.demo');
-    const ldb = document.getElementById('license-deactivate-btn'); if(ldb) ldb.textContent = t('license.deactivate');
-    const lot = document.getElementById('license-orders-text'); if(lot) lot.textContent = t('license.ordersText');
-    const lol = document.getElementById('license-orders-link'); if(lol) lol.textContent = t('license.ordersLink');
-    const llt = document.getElementById('license-lang-toggle'); if(llt) llt.setAttribute('aria-label', t('license.language'));
-    [['license-lang-en','en','license.english'],['license-lang-el','el','license.greek']].forEach(([id,code,key])=>{
-      const b=document.getElementById(id); if(!b) return;
-      const active = currentLang === code;
-      b.classList.toggle('active', active);
-      b.setAttribute('aria-pressed', active ? 'true' : 'false');
-      b.title = t(key);
-      b.setAttribute('aria-label', t(key));
-    });
-    [['#license-info p:nth-child(2) strong','license.owner'],['#license-info p:nth-child(3) strong','license.key'],['#license-info p:nth-child(4) strong','license.lastValidated']].forEach(([sel,key])=>{ const el=_q(sel); if(el) el.textContent=t(key); });
-    { const sEl=_q('#license-info-status'); if(sEl) sEl.textContent=t('license.statusActive'); }
-    const overlay = document.getElementById('license-overlay');
-    if (overlay && !overlay.hidden) {
-      const info = document.getElementById('license-info');
-      const manageMode = info && !info.hidden;
-      const title = document.getElementById('license-title');
-      const subtitle = document.getElementById('license-subtitle');
-      if (title) title.textContent = manageMode ? t('license.manageTitle') : t('license.activateTitle');
-      if (subtitle) subtitle.textContent = manageMode ? t('license.manageSub') : t('license.activateSub');
-      if (typeof setLicenseBuyLink === 'function' && !manageMode) setLicenseBuyLink(t('license.noBuy'));
-      if (manageMode && typeof fillLicenseInfo === 'function') fillLicenseInfo(getLicenseRecord());
-      const errEl = document.getElementById('license-error');
-      if (errEl && !errEl.hidden && errEl.dataset.i18nKey) {
-        errEl.textContent = t(errEl.dataset.i18nKey) + (errEl.dataset.i18nSuffix || '');
-      }
-    }
     if (typeof appBooted !== 'undefined' && appBooted) { try { renderAll(); } catch(e) {} }
   }
 
@@ -2582,296 +2313,12 @@
     showToast(next === 'light' ? t('toast.themeLight') : t('toast.themeDark'), 'info', 2500);
   });
 
-  // ========== LICENSE GATE ==========
-  // Client-side license check against Lemon Squeezy's public licensing API.
-  // No backend required. To enable:
-  //   1. Create a product on https://www.lemonsqueezy.com with "License keys" turned ON.
-  //   2. Set `enabled: true` and fill in `productId` + `purchaseUrl` below.
-  //   3. Optionally adjust `offlineGraceDays` (how long a validated key works offline).
-  // NOTE: This is a deterrent, not DRM. A determined user can bypass any client-side gate.
-  const LICENSE_CONFIG = {
-    enabled: true,
-    apiBase: 'https://api.lemonsqueezy.com/v1/licenses',
-    productId: '1027720',
-    purchaseUrl: 'https://georgiosnikitas.lemonsqueezy.com/checkout/buy/bdb7cd51-392a-401a-bf6d-716e237ac4ad',
-    // Optional fallback purchase URL (e.g. Buy Me a Coffee). Used ONLY
-    // when `purchaseUrl` above is empty. Lemon Squeezy and BMC are
-    // mutually exclusive in the UI — only one buy link is shown at a
-    // time. NOTE: BMC does not issue license keys, so purchases via
-    // this channel require manual key delivery by the seller.
-    purchaseUrlAlt: 'https://buymeacoffee.com/georgiosnikitas/e/536045',
-    purchaseUrlAltLabel: 'Buy Me a Coffee',
-    offlineGraceDays: 14,
-    // When true, the activation overlay shows a "Demo" button that
-    // loads sample data and lets the user explore the app read-only.
-    // Data-modifying actions are blocked and prompt the user to buy.
-    // On successful activation, demo data is wiped so the user starts
-    // fresh.
-    allowDemo: true,
-  };
-  const LICENSE_STORAGE = 'autoGarageLicense_v1';
-  const DEMO_FLAG = 'autoGarageDemoMode';
-  // Demo mode is only meaningful while the license gate is enabled.
-  // When the gate is disabled, we always treat the app as fully unlocked
-  // so no buttons or actions are restricted, even if a stale demo flag
-  // is still present in localStorage.
-  function isDemoMode() {
-    if (!LICENSE_CONFIG.enabled) return false;
-    return localStorage.getItem(DEMO_FLAG) === '1';
-  }
-
-  // Lock the app immediately if the gate is enabled — we'll unlock
-  // once a valid license is detected (or after successful activation).
-  // This guarantees nothing behind the overlay is ever visible/usable
-  // before the license check runs.
   let appBooted = false;
   function safeRenderAll() {
     try { renderAll(); } catch (e) { console.error('renderAll failed', e); }
   }
-  function lockApp() { document.body.classList.add('license-locked'); }
-  function unlockApp() {
-    document.body.classList.remove('license-locked');
-    if (!appBooted) {
-      appBooted = true;
-      safeRenderAll();
-    }
-  }
-  if (LICENSE_CONFIG.enabled) lockApp();
 
-  function getLicenseRecord() {
-    try { return JSON.parse(localStorage.getItem(LICENSE_STORAGE) || 'null'); } catch { return null; }
-  }
-  function setLicenseRecord(rec) {
-    if (rec) localStorage.setItem(LICENSE_STORAGE, JSON.stringify(rec));
-    else localStorage.removeItem(LICENSE_STORAGE);
-  }
-  async function lsLicenseCall(path, params) {
-    const res = await fetch(LICENSE_CONFIG.apiBase + path, {
-      method: 'POST',
-      headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams(params),
-    });
-    let json = null;
-    try { json = await res.json(); } catch { /* non-JSON or empty body */ }
-    if (!res.ok && res.status !== 400) {
-      const rawErr = String((json && json.error) || (json && json.message) || '');
-      const isNotFound = /not.?found/i.test(rawErr);
-      const i18nKey = isNotFound ? 'license.notFound' : 'license.activationError';
-      const i18nSuffix = isNotFound ? '' : ' (' + res.status + ').';
-      const msg = t(i18nKey) + i18nSuffix;
-      const err = new Error(msg); err.i18nKey = i18nKey; err.i18nSuffix = i18nSuffix;
-      throw err;
-    }
-    return json || {};
-  }
-  function setLicenseError(opts) {
-    const errEl = document.getElementById('license-error');
-    if (!errEl) return;
-    errEl.hidden = !opts.error;
-    errEl.textContent = opts.error || '';
-    errEl.dataset.i18nKey = opts.errorKey || '';
-    errEl.dataset.i18nSuffix = opts.errorSuffix || '';
-  }
-  // Returns the active buy URL: prefer Lemon Squeezy, fall back to BMC.
-  // The two channels are mutually exclusive in the UI.
-  function activeBuyUrl() {
-    return LICENSE_CONFIG.purchaseUrl || LICENSE_CONFIG.purchaseUrlAlt || '';
-  }
-  function activeBuyLabel() {
-    if (LICENSE_CONFIG.purchaseUrl) return t('license.buy');
-    if (LICENSE_CONFIG.purchaseUrlAlt) return LICENSE_CONFIG.purchaseUrlAltLabel || 'Buy Me a Coffee';
-    return t('license.buy');
-  }
-  function setLicenseBuyLink(prefixText) {
-    const buyAnchor = document.getElementById('license-buy-link');
-    const prefixEl = document.getElementById('license-buy-prefix');
-    const row = document.getElementById('license-buy-row');
-    if (!buyAnchor) return;
-    const url = activeBuyUrl();
-    if (!url) {
-      if (row) row.hidden = true;
-      return;
-    }
-    if (row) row.hidden = false;
-    buyAnchor.href = url;
-    buyAnchor.textContent = activeBuyLabel();
-    if (prefixEl) prefixEl.textContent = prefixText;
-  }
-  function fillLicenseInfo(rec) {
-    if (!rec) return;
-    document.getElementById('license-info-customer').textContent = rec.customerName || '—';
-    const k = String(rec.key || '');
-    document.getElementById('license-info-key').textContent = k.length > 8 ? k.slice(0, 4) + '…' + k.slice(-4) : k;
-    const v = rec.lastValidatedAt ? new Date(rec.lastValidatedAt).toLocaleString(fmtLocale()) : '—';
-    document.getElementById('license-info-validated').textContent = v;
-  }
-  function renderLicenseManageMode() {
-    document.getElementById('license-title').textContent = t('license.manageTitle');
-    document.getElementById('license-subtitle').textContent = t('license.manageSub');
-    document.getElementById('license-form').hidden = true;
-    document.getElementById('license-info').hidden = false;
-    document.getElementById('license-close-btn').hidden = false;
-    document.getElementById('license-deactivate-btn').hidden = false;
-    const demoBtn = document.getElementById('license-demo-btn');
-    if (demoBtn) demoBtn.hidden = true;
-    document.getElementById('license-buy-row').hidden = true;
-    fillLicenseInfo(getLicenseRecord());
-    const statusEl = document.getElementById('license-info-status');
-    if (statusEl) statusEl.textContent = t('license.statusActive');
-  }
-  function renderLicenseActivationMode() {
-    document.getElementById('license-title').textContent = t('license.activateTitle');
-    document.getElementById('license-subtitle').textContent = t('license.activateSub');
-    document.getElementById('license-form').hidden = false;
-    document.getElementById('license-info').hidden = true;
-    // The activation overlay is non-dismissible from a fresh start.
-    // The Demo button is the only way to proceed without a key.
-    // If the user is already in demo mode, allow closing so they
-    // can return to the demo session.
-    document.getElementById('license-close-btn').hidden = !isDemoMode();
-    document.getElementById('license-deactivate-btn').hidden = true;
-    const demoBtn = document.getElementById('license-demo-btn');
-    if (demoBtn) demoBtn.hidden = !LICENSE_CONFIG.allowDemo || isDemoMode();
-    document.getElementById('license-buy-row').hidden = false;
-    setLicenseBuyLink(t('license.noBuy'));
-  }
-  function showLicenseOverlay(opts) {
-    opts = opts || {};
-    setLicenseError(opts);
-    if (opts.manage) renderLicenseManageMode();
-    else renderLicenseActivationMode();
-    document.getElementById('license-overlay').hidden = false;
-    lockApp();
-    document.querySelectorAll('body > header, body > main').forEach(el => { el.inert = true; });
-  }
-  function hideLicenseOverlay() {
-    document.getElementById('license-overlay').hidden = true;
-    unlockApp();
-    document.querySelectorAll('body > header, body > main').forEach(el => { el.inert = false; });
-  }
-  async function activateLicenseKey(key) {
-    const instanceName = 'Auto Garage @ ' + (navigator.platform || 'web') + ' / ' + new Date().toISOString().slice(0, 10);
-    const json = await lsLicenseCall('/activate', { license_key: key, instance_name: instanceName });
-    if (!json || !json.activated) {
-      const apiErr = String((json && json.error) || (json && json.message) || '');
-      const isNotFound = /not.?found/i.test(apiErr);
-      const isLimitReached = /activation.?limit/i.test(apiErr);
-      const i18nKey = isNotFound ? 'license.notFound' : isLimitReached ? 'license.limitReached' : 'license.invalidKey';
-      const err = new Error(t(i18nKey)); err.i18nKey = i18nKey; err.i18nSuffix = '';
-      throw err;
-    }
-    if (LICENSE_CONFIG.productId && json.meta && String(json.meta.product_id) !== String(LICENSE_CONFIG.productId)) {
-      const err = new Error(t('license.wrongProduct')); err.i18nKey = 'license.wrongProduct'; err.i18nSuffix = '';
-      throw err;
-    }
-    return {
-      key,
-      instanceId: json.instance.id,
-      customerName: (json.meta && json.meta.customer_name) || '',
-      productId: (json.meta && json.meta.product_id) ? String(json.meta.product_id) : '',
-      activatedAt: new Date().toISOString(),
-      lastValidatedAt: new Date().toISOString(),
-    };
-  }
-  async function backgroundValidateLicense(rec) {
-    try {
-      const json = await lsLicenseCall('/validate', { license_key: rec.key, instance_id: rec.instanceId });
-      if (json && json.valid) {
-        rec.lastValidatedAt = new Date().toISOString();
-        setLicenseRecord(rec);
-      } else if (json && (json.error || json.valid === false)) {
-        setLicenseRecord(null);
-        showLicenseOverlay({ error: t('license.noLongerValid'), errorKey: 'license.noLongerValid' });
-      }
-    } catch { /* offline — fall back to grace period */ }
-  }
-  async function deactivateLicense() {
-    const rec = getLicenseRecord();
-    if (!rec) return;
-    try { await lsLicenseCall('/deactivate', { license_key: rec.key, instance_id: rec.instanceId }); } catch { /* offline */ }
-    setLicenseRecord(null);
-    showLicenseOverlay({});
-    refreshLicenseManageButton();
-  }
-  document.getElementById('license-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const input = document.getElementById('license-key-input');
-    const submit = document.getElementById('license-submit');
-    const errEl = document.getElementById('license-error');
-    const key = input.value.trim();
-    if (!key) return;
-    submit.disabled = true;
-    const originalLabel = submit.textContent;
-    submit.textContent = t('license.verifying');
-    errEl.hidden = true;
-    try {
-      const rec = await activateLicenseKey(key);
-      // Successful activation: wipe any demo data so the user starts
-      // with a clean slate.
-      if (isDemoMode()) {
-        clearAllAppData();
-        applyDemoBanner(false);
-        rebuildIndexes();
-      }
-      setLicenseRecord(rec);
-      hideLicenseOverlay();
-      input.value = '';
-      refreshLicenseManageButton();
-      safeRenderAll();
-      showToast(t('toast.licenseActivated'), 'success', 5000);
-      setTimeout(() => openModal('privacy-modal'), 400);
-    } catch (err) {
-      const i18nKey = (err && err.i18nKey) || 'license.activationError';
-      const i18nSuffix = (err && err.i18nSuffix) || '';
-      errEl.textContent = t(i18nKey) + i18nSuffix;
-      errEl.dataset.i18nKey = i18nKey;
-      errEl.dataset.i18nSuffix = i18nSuffix;
-      errEl.hidden = false;
-    } finally {
-      submit.disabled = false;
-      submit.textContent = originalLabel;
-    }
-  });
-  document.getElementById('license-deactivate-btn').addEventListener('click', async () => {
-    hideLicenseOverlay();
-    if (await showConfirm(t('confirm.deactivateLicense'))) {
-      deactivateLicense();
-      showToast(t('toast.licenseDeactivated'), 'success', 5000);
-    } else {
-      showLicenseOverlay({ manage: true, canDeactivate: true });
-    }
-  });
-  document.getElementById('license-close-btn').addEventListener('click', () => {
-    hideLicenseOverlay();
-  });
-  document.getElementById('license-manage-btn').addEventListener('click', () => {
-    const rec = getLicenseRecord();
-    if (rec) showLicenseOverlay({ manage: true, canDeactivate: true });
-    else showLicenseOverlay({});
-  });
-  function refreshLicenseManageButton() {
-    const btn = document.getElementById('license-manage-btn');
-    btn.hidden = !LICENSE_CONFIG.enabled;
-    btn.title = getLicenseRecord() ? t('license.manageBtnActive') : t('license.manageBtnInactive');
-    btn.setAttribute('aria-label', btn.title);
-  }
-
-  // ========== DEMO MODE ==========
-  function applyDemoBanner(on) {
-    const banner = document.getElementById('demo-banner');
-    const buy = document.getElementById('demo-banner-buy');
-    if (!banner) return;
-    // Demo mode only has meaning while the license gate is enabled.
-    const effective = !!on && !!LICENSE_CONFIG.enabled;
-    banner.hidden = !effective;
-    document.body.classList.toggle('demo-mode', effective);
-    if (buy) {
-      const url = activeBuyUrl();
-      buy.href = url || '#';
-      buy.textContent = activeBuyLabel();
-      buy.hidden = !url;
-    }
-  }
+  // ========== SAMPLE DATA ==========
   function sampleDataUrl(lang = currentLang) {
     return lang === 'el' ? './sample-data-el.json' : './sample-data-en.json';
   }
@@ -2891,13 +2338,13 @@
       }
     } catch { /* falls through to synthetic dataset */ }
     // 2. Fallback: generate a small synthetic dataset in-memory so the
-    //    Demo also works when the page is opened from `file://` (where
+    //    sample data also works when the page is opened from `file://` (where
     //    fetch is blocked by browser security).
-    state = normalizeState(buildSyntheticDemoData(lang));
+    state = normalizeState(buildSyntheticSampleData(lang));
     saveState();
     return true;
   }
-  function buildSyntheticDemoData(lang = currentLang) {
+  function buildSyntheticSampleData(lang = currentLang) {
     const greek = lang === 'el';
     const firstNames = greek
       ? ['Γιώργος','Μαρία','Νίκος','Ελένη','Δημήτρης','Σοφία','Κώστας','Αναστασία','Πέτρος','Ιωάννα','Στέλιος','Κατερίνα']
@@ -2950,7 +2397,7 @@
         createdAt: new Date(yr, Math.floor(Math.random() * 12), 1 + Math.floor(Math.random() * 27)).toISOString(),
       };
       // ~85% of synthetic customers get an email so the field shows up
-      // in the demo UI without making every record look identical.
+      // in the sample data without making every record look identical.
       if (Math.random() < 0.85) {
         const fn = translit(firstName);
         const ln = translit(lastName);
@@ -3039,20 +2486,12 @@
     });
     return { customers, vehicles, visits, bookings, archivedAppointments: [] };
   }
-  async function enterDemoMode() {
-    const ok = await loadSampleData();
-    if (!ok) return;
-    localStorage.setItem(DEMO_FLAG, '1');
-    applyDemoBanner(true);
-    hideLicenseOverlay();
-  }
   function clearAllAppData() {
     // Wipe app-owned localStorage entries; keep theme/blur preferences.
     localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(DEMO_FLAG);
     state = { customers: [], vehicles: [], visits: [], bookings: [], archivedAppointments: [] };
     // Reset transient view state so the user starts on a clean page 1
-    // with no leftover filters/searches from the demo session.
+    // with no leftover filters/searches from the previous session.
     Object.keys(pageState).forEach(k => { pageState[k] = 1; });
     Object.keys(listYearFilters).forEach(k => { listYearFilters[k] = ''; });
     // Also clear any stats drilldown so the Reports view doesn't try to
@@ -3064,57 +2503,6 @@
       if (input) input.value = '';
     });
   }
-  function notifyDemoBlocked() {
-    showToast(t('toast.demoBlocked'), 'warn', 5000);
-  }
-  const DEMO_BLOCKED_ACTIONS = new Set([
-    'new-customer','new-vehicle','new-visit','new-booking',
-    'delete-customer','delete-vehicle','delete-visit','delete-booking',
-    'convert-booking-to-visit',
-  ]);
-  function bootLicenseGate() {
-    if (!LICENSE_CONFIG.enabled) {
-      // Gate disabled: clear any leftover demo state so the app is
-      // fully unlocked and no actions are blocked.
-      if (isDemoMode()) localStorage.removeItem(DEMO_FLAG);
-      applyDemoBanner(false);
-      unlockApp();
-      return;
-    }
-    refreshLicenseManageButton();
-    const rec = getLicenseRecord();
-    if (rec) {
-      // Defensive: if the stored record is for a different product
-      // (e.g. LICENSE_CONFIG.productId was changed after activation),
-      // discard it and force re-activation.
-      if (LICENSE_CONFIG.productId && rec.productId &&
-          String(rec.productId) !== String(LICENSE_CONFIG.productId)) {
-        setLicenseRecord(null);
-        showLicenseOverlay({ error: t('license.storedMismatch') });
-        return;
-      }
-      // A real license takes precedence over any demo flag.
-      if (isDemoMode()) localStorage.removeItem(DEMO_FLAG);
-      applyDemoBanner(false);
-      const graceMs = LICENSE_CONFIG.offlineGraceDays * MS_PER_DAY;
-      const lastOk = new Date(rec.lastValidatedAt || 0).getTime();
-      if (Date.now() - lastOk > graceMs) {
-        showLicenseOverlay({ error: t('license.connectForVerify'), canDeactivate: true });
-      } else {
-        unlockApp();
-      }
-      backgroundValidateLicense(rec).then(refreshLicenseManageButton);
-      return;
-    }
-    if (isDemoMode()) {
-      // Continue an existing demo session without re-loading sample data.
-      applyDemoBanner(true);
-      unlockApp();
-      return;
-    }
-    showLicenseOverlay({});
-  }
-
   // ========== BLUR AMOUNTS ==========
   const BLUR_KEY = 'autoGarageBlurAmounts';
   function applyBlurAmounts(on) {
@@ -3149,9 +2537,6 @@
   }
   document.getElementById('lang-toggle').addEventListener('click', () => {
     setAppLanguage(currentLang === 'en' ? 'el' : 'en', true);
-  });
-  document.querySelectorAll('#license-lang-toggle [data-lang]').forEach(btn => {
-    btn.addEventListener('click', () => setAppLanguage(btn.dataset.lang, true));
   });
 
   // ========== OVERFLOW MENU ==========
@@ -5044,12 +4429,6 @@
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-action]');
     if (!el) return;
-    if (isDemoMode() && DEMO_BLOCKED_ACTIONS.has(el.dataset.action)) {
-      e.preventDefault();
-      e.stopPropagation();
-      notifyDemoBlocked();
-      return;
-    }
     const handler = actionHandlers[el.dataset.action];
     if (handler) handler(el, e);
   });
@@ -5356,7 +4735,6 @@
 
   document.getElementById('export-btn').addEventListener('click', exportData);
   document.getElementById('import-btn').addEventListener('click', () => {
-    if (isDemoMode()) { notifyDemoBlocked(); return; }
     document.getElementById('import-file').click();
   });
   document.getElementById('import-file').addEventListener('change', (e) => {
@@ -5371,7 +4749,7 @@
     const label = btn.querySelector('.overflow-label');
     const original = label.textContent;
     btn.disabled = true;
-    label.textContent = t('license.loading');
+    label.textContent = t('menu.loading');
     try {
       const ok = await loadSampleData();
       if (ok) {
@@ -5396,62 +4774,12 @@
     showToast(t('toast.dataCleared'), 'info');
   });
 
-  // Demo button on the license overlay.
-  const demoBtn = document.getElementById('license-demo-btn');
-  if (demoBtn) {
-    demoBtn.addEventListener('click', async () => {
-      demoBtn.disabled = true;
-      const original = demoBtn.textContent;
-      demoBtn.textContent = t('license.loading');
-      try {
-        await enterDemoMode();
-        if (isDemoMode()) {
-          rebuildIndexes();
-          renderAll();
-        }
-      } finally {
-        demoBtn.disabled = false;
-        demoBtn.textContent = original;
-      }
-    });
-  }
-  // Banner "Έχω κωδικό άδειας" → reopen the activation overlay.
-  const demoActivateBtn = document.getElementById('demo-banner-activate');
-  if (demoActivateBtn) {
-    demoActivateBtn.addEventListener('click', () => showLicenseOverlay({}));
-  }
-
-  // Boot: initialize the license gate now that renderAll is defined.
-  // - If the gate is disabled, the app boots immediately.
-  // - If a valid license exists (within grace), the app boots immediately.
-  // - Otherwise the overlay is shown and the app stays locked until
-  //   activation succeeds (which calls unlockApp() → renderAll()).
-  // Defensive cleanup: if the gate is disabled, make sure no stale
-  // demo state (localStorage flag or body class) survives from a
-  // previous session where the gate was enabled.
-  if (!LICENSE_CONFIG.enabled) {
-    localStorage.removeItem(DEMO_FLAG);
-    document.body.classList.remove('demo-mode');
-    const banner = document.getElementById('demo-banner');
-    if (banner) banner.hidden = true;
-  }
-  // Show the BMC "Buy" link in the overflow menu when the Lemon Squeezy
-  // gate is disabled and a BMC (or other alternative) URL is configured.
-  // No activation keys are involved — it's a plain external link.
-  (function refreshSupportBuyLink() {
-    const link = document.getElementById('support-buy-link');
-    const label = document.getElementById('support-buy-label');
-    if (!link) return;
-    const altUrl = LICENSE_CONFIG.purchaseUrlAlt || '';
-    const show = !LICENSE_CONFIG.enabled && !!altUrl;
-    link.hidden = !show;
-    if (show) {
-      link.href = altUrl;
-      if (label) label.textContent = LICENSE_CONFIG.purchaseUrlAltLabel || 'Buy Me a Coffee';
-    }
-  })();
+  // Remove leftovers from the former license gate / demo mode.
+  localStorage.removeItem('autoGarageLicense_v1');
+  localStorage.removeItem('autoGarageDemoMode');
   applyLang(currentLang);
-  bootLicenseGate();
+  appBooted = true;
+  safeRenderAll();
 
   // Register the service worker (PWA + offline support).
   // Only registers on http(s) — file:// is intentionally ignored.
